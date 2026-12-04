@@ -109,6 +109,10 @@ Commands run, real results:
 - Visual check (live World 1): fixed a character hidden behind the wardrobe and tall furniture under the top bar.
 - **Not verified by a human:** whether the 40 s World 1 clock is still fair with the new collision.
 
+### 2026-12-05: FIX-11 realistic, symmetrical, vivid, smaller characters
+- typecheck 0 · vitest **32/32** · build OK · `E2E_SEED_JANY=1 npx playwright test` → **15/15** (1.8 min; all 7 worlds still completable with the smaller hero)
+- Screenshots: `data/screenshots/realistic-w1.png`, `realistic-w2.png`, `realistic-finale.png`. **Not yet judged by the owner.**
+
 ### 2026-12-04 (late night): FIX-10 glossy characters + Appearance
 - Migration 004 applied on the live DB (automatic backup `before-migration-004`); health `dbMigration: 4`.
 - `npm run typecheck` → exit 0 · vitest **32/32** · `E2E_SEED_JANY=1 npx playwright test` → **15/15** (2.1 min)

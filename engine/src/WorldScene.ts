@@ -186,7 +186,7 @@ export class WorldScene extends Phaser.Scene {
       const startY = this.moveMode === 'horizontal' ? VIEW.bottom - 50 : 340;
       this.hero = this.physics.add.image(480, startY, `char-${heroChar.id}`) as Sprite;
       // VIS-HERO: the celebrant is clearly the biggest figure, in a gown with a tiara, on a golden glow
-      this.sizeCharacter(this.hero, this.moveMode === 'horizontal' ? 150 : 165);
+      this.sizeCharacter(this.hero, this.moveMode === 'horizontal' ? 122 : 134); // FIX-11: ~20% smaller → more room to roam
       this.hero.body!.setCollideWorldBounds(true);
       // FIX-08: collide with the feet only (top-down style), so she can walk close to furniture without snagging her shoulders
       this.hero.body!.setSize(this.hero.width * 0.36, this.hero.height * 0.16).setOffset(this.hero.width * 0.32, this.hero.height * 0.82);
@@ -242,7 +242,7 @@ export class WorldScene extends Phaser.Scene {
       ctx.fillRect(0, 0, 512, 512);
       c.refresh();
     }
-    this.add.image(860, 40, 'warmlight').setDisplaySize(1100, 900).setAlpha(0.14).setBlendMode(Phaser.BlendModes.SCREEN).setDepth(7990);
+    this.add.image(860, 40, 'warmlight').setDisplaySize(1100, 900).setAlpha(0.07).setBlendMode(Phaser.BlendModes.SCREEN).setDepth(7990);
     this.add.tileSprite(480, 270, 960, 540, 'grain').setAlpha(0.06).setBlendMode(Phaser.BlendModes.OVERLAY).setDepth(7995);
     // brushstroke canvas texture: short strokes in varied directions, like paint on canvas
     if (!this.textures.exists('brush')) {
@@ -269,8 +269,8 @@ export class WorldScene extends Phaser.Scene {
       const fx = this.cameras.main.postFX;
       fx.addVignette(0.5, 0.5, 0.95, 0.32);
       const cm = fx.addColorMatrix();
-      cm.saturate(0.22);
-      cm.contrast(0.1, true);
+      cm.saturate(0.42); // FIX-11 vivid colour
+      cm.contrast(0.14, true);
     }
   }
 
@@ -332,7 +332,7 @@ export class WorldScene extends Phaser.Scene {
       placed.push(p);
       this.castSpots.push(p);
       const img = this.add.image(p.x, p.y, `char-${c.id}`);
-      this.sizeCharacter(img, 118);
+      this.sizeCharacter(img, 96);
       img.setDepth(p.y);
       const tag = this.nameTag(img, c.name).setDepth(p.y + 1);
       const icon = this.add.text(p.x, p.y - 62, '💬', { fontFamily: FONT, fontSize: '24px' }).setOrigin(0.5).setVisible(false).setDepth(3000);
@@ -434,7 +434,7 @@ export class WorldScene extends Phaser.Scene {
       if (!c) return;
       const p = this.spot([{ x: 480, y: 340 }], 60);
       const img = this.add.image(p.x, p.y, `char-${c.id}`);
-      this.sizeCharacter(img, 86);
+      this.sizeCharacter(img, 70);
       const tag = this.nameTag(img, c.name);
       const wander = () => {
         const q = this.spot([], 0);
@@ -726,7 +726,7 @@ export class WorldScene extends Phaser.Scene {
       placed.push(p);
       const ring = hz ? this.add.ellipse(p.x, p.y + 30, 64, 20, 0x3e8e3e, 0.45) : null;
       const img = this.add.image(p.x, p.y, `char-${ch.id}`);
-      this.sizeCharacter(img, 88);
+      this.sizeCharacter(img, 72);
       const tag = this.nameTag(img, ch.name);
       const help = this.add.text(p.x + 26, p.y - 40, '❓', { fontFamily: FONT, fontSize: '20px' }).setOrigin(0.5);
       if (!this.cfg.reducedMotion) this.tweens.add({ targets: [img], angle: { from: -4, to: 4 }, duration: 500 + this.rand() * 300, yoyo: true, repeat: -1 });

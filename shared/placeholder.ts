@@ -46,7 +46,7 @@ const dark = (c: string, t = 0.25) => mix(c, '#000000', t);
 export function headCircle(species: string) {
   if (species === 'dog') return { x: 64, y: 50, r: 27 };
   if (species === 'cat') return { x: 64, y: 54, r: 25 };
-  return { x: 64, y: 44, r: 28 };
+  return { x: 64, y: 27, r: 19 };
 }
 
 /** Full-body figure, 128×160 viewBox, natural proportions with soft shading, transparent background. */
@@ -68,7 +68,7 @@ export function placeholderPortraitSvg(c: PlaceholderInput): string {
   const id = 'p' + h.toString(36);
   const inner = c.species === 'dog' ? dogSvg(h, accent, id, c.look) : c.species === 'cat' ? catSvg(h, accent, id, c.look) : humanSvg(h, accent, !!c.isHero, id, c.look);
   const hc = headCircle(c.species);
-  const s = 2.75;
+  const s = 77 / hc.r;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
 <defs><clipPath id="${id}clip"><circle cx="128" cy="118" r="104"/></clipPath>
 <radialGradient id="${id}bg" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="${light(accent, 0.55)}"/><stop offset="1" stop-color="${dark(accent, 0.1)}"/></radialGradient></defs>
@@ -86,103 +86,130 @@ function sphere(id: string, name: string, c: string) {
 function soft(id: string) {
   return `<filter id="${id}sf" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1"/></filter><filter id="${id}sf2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>`;
 }
-/** Big glossy eye: white with lid shadow, deep iris, pupil, two reflections, thick upper lid. */
-function eye3d(id: string, cx: number, cy: number, iris: string, lash: boolean, flip: boolean) {
-  const o = flip ? -1 : 1;
-  return `<ellipse cx="${cx}" cy="${cy}" rx="6.6" ry="8" fill="url(#${id}ew)"/>
-<ellipse cx="${cx}" cy="${cy + 1.3}" rx="4.7" ry="5.7" fill="url(#${id}ir)"/>
-<ellipse cx="${cx}" cy="${cy + 1.6}" rx="2.3" ry="3" fill="#0D0A0C"/>
-<ellipse cx="${cx}" cy="${cy + 4.6}" rx="3" ry="1.4" fill="${light(iris, 0.55)}" opacity="0.55"/>
-<circle cx="${cx + 1.9}" cy="${cy - 1.6}" r="1.8" fill="#FFFFFF"/><circle cx="${cx - 1.7}" cy="${cy + 3}" r="0.8" fill="#FFFFFF" opacity="0.85"/>
-<path d="M${cx - 6.9} ${cy - 1} Q${cx} ${cy - 10.4} ${cx + 6.9} ${cy - 1}" stroke="#1E1416" stroke-width="1.9" fill="none" stroke-linecap="round"/>
-${lash ? `<path d="M${cx + o * 6.4} ${cy - 2.6} L${cx + o * 8.8} ${cy - 4.8} M${cx + o * 5} ${cy - 5.2} L${cx + o * 6.6} ${cy - 7.8}" stroke="#1E1416" stroke-width="1.1" stroke-linecap="round"/>` : ''}`;
+/** FIX-11: boost a colour's saturation (and a touch of brightness) so clothes and coats read vivid. */
+function vivid(c: string, amt = 0.25) {
+  const n = parseInt(c.slice(1), 16);
+  let r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  if (mx === mn) return c;
+  const d = mx - mn;
+  let sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  let hue = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  hue /= 6;
+  sat = Math.min(1, sat + amt * (1 - sat) * 0.9);
+  const q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat, p = 2 * l - q;
+  const f = (t: number) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+  [r, g, b] = [f(hue + 1 / 3), f(hue), f(hue - 1 / 3)];
+  return '#' + [r, g, b].map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
 }
 
-function humanSvg(h: number, accent: string, hero: boolean, id: string, look: Partial<Character['look']> = {}) {
+/** FIX-11 realistic eye: almond shape, iris with depth, pupil, catch-light, upper lid; mirrored left/right. */
+function eyeReal(id: string, cx: number, cy: number, lash: boolean, side: -1 | 1) {
+  const o = side;
+  return `<path d="M${cx - 4.3} ${cy} Q${cx} ${cy - 3.4} ${cx + 4.3} ${cy} Q${cx} ${cy + 2.7} ${cx - 4.3} ${cy} Z" fill="url(#${id}ew)"/>
+<circle cx="${cx}" cy="${cy + 0.1}" r="2.25" fill="url(#${id}ir)"/>
+<circle cx="${cx}" cy="${cy + 0.1}" r="1.05" fill="#0D0A0C"/>
+<circle cx="${cx + 0.75}" cy="${cy - 0.75}" r="0.65" fill="#FFFFFF"/>
+<path d="M${cx - 4.5} ${cy + 0.2} Q${cx} ${cy - 3.8} ${cx + 4.5} ${cy + 0.2}" stroke="#1E1416" stroke-width="1.15" fill="none" stroke-linecap="round"/>
+<path d="M${cx - 3.6} ${cy - 3.3} Q${cx} ${cy - 5} ${cx + 3.6} ${cy - 3.3}" stroke="#000" stroke-width="0.5" fill="none" opacity="0.25"/>
+${lash ? `<path d="M${cx + o * 4.4} ${cy - 0.2} L${cx + o * 5.8} ${cy - 1.6} M${cx + o * 3.4} ${cy - 1.9} L${cx + o * 4.4} ${cy - 3.3}" stroke="#1E1416" stroke-width="0.7" stroke-linecap="round"/>` : ''}`;
+}
+
+/** FIX-11: realistic proportions (about 4 heads tall), symmetrical front pose, vivid colours. */
+function humanSvg(h: number, accent0: string, hero: boolean, id: string, look: Partial<Character['look']> = {}) {
   const skin = look.skin ?? pick(SKIN, h, 5);
   const hair = look.hair ?? pick(HAIR, h, 7);
   const iris = look.eyes ?? pick(['#6B4423', '#3F7FBF', '#4E8A4A', '#8A5A2B', '#5B6B8C'], h, 15);
-  const pants = pick(PANTS, h, 17);
+  const accent = vivid(accent0, 0.3);
+  const pants = vivid(pick(PANTS, h, 17), 0.25);
+  const lip = mix(dark(skin, 0.25), '#C8505E', 0.55);
   const curly = look.hairStyle === 'curly' || look.hairStyle === 'longCurly';
   const long = look.hairStyle === 'long' || look.hairStyle === 'longCurly' ? true : look.hairStyle === 'short' || curly ? false : hero || ((h >>> 9) & 1) === 1;
-  // big curly hair: a cloud of glossy curls around the head (behind), plus curls over the forehead (front)
-  const curl = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}ha)"/>`;
-  const curlsBack = curly
-    ? [[30, 30, 12], [26, 48, 11], [30, 64, 10], [98, 30, 12], [102, 48, 11], [98, 64, 10], [40, 14, 13], [56, 6, 13], [72, 6, 13], [88, 14, 13], [64, 2, 11]].map(([x, y, r]) => curl(x, y, r)).join('')
-    : '';
-  const curlsFront = curly
-    ? [[40, 30, 9], [50, 22, 10], [62, 20, 10], [74, 22, 10], [86, 30, 9], [36, 42, 7], [92, 42, 7]].map(([x, y, r]) => curl(x, y, r)).join('') +
-      `<path d="M44 18 Q56 10 70 12" stroke="#FFFFFF" stroke-width="3" fill="none" opacity="0.35" stroke-linecap="round" filter="url(#${id}sf)"/>`
-    : '';
   const skirt = !hero && long && ((h >>> 19) & 1) === 1;
+  const sym = (pts: number[][], f: (x: number, y: number, r: number) => string) =>
+    pts.map(([dx, y, r]) => (dx === 0 ? f(64, y, r) : f(64 - dx, y, r) + f(64 + dx, y, r))).join('');
+  const curl = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}ha)"/>`;
+  const curlsBack = curly ? sym([[0, 3, 8.5], [10, 4.5, 8.5], [18, 9.5, 8], [24, 17, 7.5], [26, 26, 7], [25, 35, 6.5]], curl) : '';
+  const curlsFront = curly ? sym([[0, 9.5, 5.5], [8, 10, 5.5], [14.5, 12.5, 5], [18.5, 18.5, 4.5]], curl) : '';
   const defs = `<defs>${soft(id)}
-${sphere(id, 'sk', skin)}${sphere(id, 'sh', accent)}${sphere(id, 'pa', pants)}${sphere(id, 'ha', hair)}${sphere(id, 'bo', '#5A3A28')}${sphere(id, 'go', '#F2C14E')}${sphere(id, 'ge', '#E0457B')}
-<radialGradient id="${id}ir" cx="50%" cy="62%" r="62%"><stop offset="0" stop-color="${light(iris, 0.6)}"/><stop offset="0.55" stop-color="${iris}"/><stop offset="1" stop-color="${dark(iris, 0.55)}"/></radialGradient>
-<linearGradient id="${id}ew" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9D4DA"/><stop offset="0.35" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F4F0F2"/></linearGradient>
+${sphere(id, 'sk', skin)}${sphere(id, 'sh', accent)}${sphere(id, 'pa', pants)}${sphere(id, 'ha', hair)}${sphere(id, 'bo', '#4A2E20')}${sphere(id, 'go', '#F5C84A')}${sphere(id, 'ge', '#E8336F')}
+<radialGradient id="${id}fa" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="${light(skin, 0.12)}"/><stop offset="0.7" stop-color="${skin}"/><stop offset="1" stop-color="${dark(skin, 0.22)}"/></radialGradient>
+<radialGradient id="${id}ir" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="${light(iris, 0.55)}"/><stop offset="0.6" stop-color="${iris}"/><stop offset="1" stop-color="${dark(iris, 0.6)}"/></radialGradient>
+<linearGradient id="${id}ew" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8D2D6"/><stop offset="0.45" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F2EDEF"/></linearGradient>
 </defs>`;
-  const spec = (x: number, y: number, rx: number, ry: number, o = 0.45) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#FFFFFF" opacity="${o}" filter="url(#${id}sf)"/>`;
+  const spec = (x: number, y: number, rx: number, ry: number, o = 0.4) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#FFFFFF" opacity="${o}" filter="url(#${id}sf)"/>`;
   let lower: string;
   if (hero) {
-    lower = `<path d="M50 104 Q64 98 78 104 Q90 128 95 146 Q64 156 33 146 Q38 128 50 104 Z" fill="url(#${id}sh)"/>
-<path d="M57 108 Q52 128 47 146 M71 108 Q76 128 81 146" stroke="${dark(accent, 0.28)}" stroke-width="1.2" fill="none" opacity="0.5" filter="url(#${id}sf)"/>
-${spec(52, 122, 3.5, 14, 0.35)}
-<path d="M34 142 Q64 152 94 142 L95 147 Q64 157 33 147 Z" fill="url(#${id}go)"/>
-<ellipse cx="55" cy="151" rx="7" ry="4.2" fill="url(#${id}ge)"/><ellipse cx="73" cy="151" rx="7" ry="4.2" fill="url(#${id}ge)"/>`;
+    lower = `<path d="M49 90 Q64 86 79 90 Q90 118 95 147 Q64 155 33 147 Q38 118 49 90 Z" fill="url(#${id}sh)"/>
+<path d="M58 94 Q55 120 51 148 M70 94 Q73 120 77 148 M64 93 L64 150" stroke="${dark(accent, 0.3)}" stroke-width="1" fill="none" opacity="0.45" filter="url(#${id}sf)"/>
+${spec(54, 112, 3, 14, 0.3)}${spec(74, 112, 3, 14, 0.18)}
+<path d="M34 143 Q64 151 94 143 L95 148 Q64 156 33 148 Z" fill="url(#${id}go)"/>
+<ellipse cx="57" cy="151.5" rx="6" ry="3.6" fill="url(#${id}ge)"/><ellipse cx="71" cy="151.5" rx="6" ry="3.6" fill="url(#${id}ge)"/>`;
   } else {
     const legs = skirt
-      ? `<rect x="53" y="118" width="9" height="26" rx="4.5" fill="url(#${id}sk)"/><rect x="66" y="118" width="9" height="26" rx="4.5" fill="url(#${id}sk)"/>`
-      : `<rect x="51" y="110" width="12" height="34" rx="6" fill="url(#${id}pa)"/><rect x="65" y="110" width="12" height="34" rx="6" fill="url(#${id}pa)"/>`;
+      ? `<rect x="54" y="116" width="8" height="30" rx="4" fill="url(#${id}sk)"/><rect x="66" y="116" width="8" height="30" rx="4" fill="url(#${id}sk)"/>`
+      : `<rect x="52" y="96" width="11" height="50" rx="5" fill="url(#${id}pa)"/><rect x="65" y="96" width="11" height="50" rx="5" fill="url(#${id}pa)"/>
+<path d="M64 99 L64 140" stroke="${dark(pants, 0.35)}" stroke-width="1" opacity="0.4"/>`;
     lower = `${legs}
-${skirt ? `<path d="M47 106 L81 106 Q90 118 89 126 Q64 132 39 126 Q38 118 47 106 Z" fill="url(#${id}pa)"/>${spec(50, 114, 3, 6, 0.35)}` : ''}
-<ellipse cx="56" cy="147" rx="9" ry="6" fill="url(#${id}bo)"/><ellipse cx="72" cy="147" rx="9" ry="6" fill="url(#${id}bo)"/>
-${spec(53, 144.5, 3, 1.6, 0.6)}${spec(69, 144.5, 3, 1.6, 0.6)}`;
+${skirt ? `<path d="M47 95 L81 95 Q88 110 89 120 Q64 125 39 120 Q40 110 47 95 Z" fill="url(#${id}pa)"/>${spec(52, 106, 2.5, 6, 0.3)}${spec(76, 106, 2.5, 6, 0.18)}` : ''}
+<ellipse cx="57" cy="148" rx="7.5" ry="4.5" fill="url(#${id}bo)"/><ellipse cx="71" cy="148" rx="7.5" ry="4.5" fill="url(#${id}bo)"/>
+${spec(55, 146.3, 2.5, 1.2, 0.5)}${spec(69, 146.3, 2.5, 1.2, 0.5)}`;
   }
   const hairBack = long
-    ? `<path d="M35 42 Q28 84 38 104 Q46 110 53 100 L52 64 Z" fill="url(#${id}ha)"/><path d="M93 42 Q100 84 90 104 Q82 110 75 100 L76 64 Z" fill="url(#${id}ha)"/>`
+    ? `<path d="M47.5 18 Q43 46 46 74 Q50.5 79 55.5 73 Q55 56 56.5 42 Z" fill="url(#${id}ha)"/><path d="M80.5 18 Q85 46 82 74 Q77.5 79 72.5 73 Q73 56 71.5 42 Z" fill="url(#${id}ha)"/>
+<path d="M49.5 40 Q48.5 56 50 70 M78.5 40 Q79.5 56 78 70" stroke="#FFFFFF" stroke-width="1" fill="none" opacity="0.18"/>`
     : '';
   const tiara = hero
-    ? `<circle cx="64" cy="12" r="11" fill="#FFF3B0" opacity="0.45" filter="url(#${id}sf2)"/>
-<path d="M47 21 L51 9 L57 16 L64 3 L71 16 L77 9 L81 21 Q64 15 47 21 Z" fill="url(#${id}go)" stroke="#9A7422" stroke-width="0.6"/>
-<circle cx="64" cy="13" r="3" fill="url(#${id}ge)"/><circle cx="63" cy="12" r="0.9" fill="#FFFFFF"/><circle cx="51" cy="12.5" r="1.4" fill="#7FD3FF"/><circle cx="77" cy="12.5" r="1.4" fill="#7FD3FF"/>`
+    ? `<ellipse cx="64" cy="7" rx="13" ry="6" fill="#FFF3B0" opacity="0.5" filter="url(#${id}sf2)"/>
+<path d="M52.5 13 L55 4.5 L59.3 9.5 L64 1 L68.7 9.5 L73 4.5 L75.5 13 Q64 10 52.5 13 Z" fill="url(#${id}go)" stroke="#9A7422" stroke-width="0.5"/>
+<circle cx="64" cy="8.6" r="1.9" fill="url(#${id}ge)"/><circle cx="63.4" cy="8" r="0.6" fill="#FFFFFF"/><circle cx="56" cy="9.8" r="0.9" fill="#7FD3FF"/><circle cx="72" cy="9.8" r="0.9" fill="#7FD3FF"/>`
     : '';
   const belt = hero
-    ? `<path d="M48 80 Q62 92 80 104" stroke="url(#${id}go)" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="64" cy="92" r="3" fill="url(#${id}ge)"/>`
-    : `<path d="M45 104 Q64 109 83 104 L83 109 Q64 114 45 109 Z" fill="#3A2418"/><rect x="60" y="104.5" width="8" height="6.5" rx="1.5" fill="none" stroke="#F2C14E" stroke-width="1.6"/>`;
+    ? `<path d="M48 88 Q64 93 80 88 L80 92 Q64 97 48 92 Z" fill="url(#${id}go)"/><circle cx="64" cy="93" r="2.4" fill="url(#${id}ge)"/>
+<path d="M54 52 Q64 60 74 52" stroke="url(#${id}go)" stroke-width="1.6" fill="none"/>`
+    : `<path d="M46 93 Q64 97 82 93 L82 98 Q64 102 46 98 Z" fill="#3A2418"/><rect x="60.5" y="94.5" width="7" height="5.5" rx="1.2" fill="none" stroke="#F2C14E" stroke-width="1.3"/>`;
   return `${defs}
-<ellipse cx="64" cy="154" rx="27" ry="5" fill="#000" opacity="0.25" filter="url(#${id}sf)"/>
-${hairBack}${curlsBack}
+<ellipse cx="64" cy="153" rx="24" ry="4.5" fill="#000" opacity="0.28" filter="url(#${id}sf)"/>
+${curlsBack}
 ${lower}
-<path d="M46 84 Q46 75 55 74 L73 74 Q82 75 82 84 L84 108 Q64 115 44 108 Z" fill="url(#${id}sh)"/>
-${spec(53, 86, 4, 9)}
+<rect x="37.5" y="76" width="7" height="20" rx="3.5" fill="url(#${id}sk)"/><rect x="83.5" y="76" width="7" height="20" rx="3.5" fill="url(#${id}sk)"/>
+<ellipse cx="41" cy="98" rx="3.8" ry="4.8" fill="url(#${id}sk)"/><ellipse cx="87" cy="98" rx="3.8" ry="4.8" fill="url(#${id}sk)"/>
+<path d="M45 60 Q45 52 53 51 L75 51 Q83 52 83 60 L82 96 Q64 100 46 96 Z" fill="url(#${id}sh)"/>
+<rect x="36.5" y="53" width="9" height="28" rx="4.5" fill="url(#${id}sh)"/><rect x="82.5" y="53" width="9" height="28" rx="4.5" fill="url(#${id}sh)"/>
+<path d="M53 51 Q64 58 75 51" stroke="${dark(accent, 0.3)}" stroke-width="1.2" fill="none" opacity="0.6"/>
+${spec(52, 64, 3, 8, 0.35)}${spec(76, 64, 3, 8, 0.15)}
 ${belt}
-${look.pearls ? Array.from({ length: 11 }, (_, i) => { const t = (i / 10) * Math.PI; return `<circle cx="${(64 - Math.cos(t) * 13).toFixed(1)}" cy="${(76 + Math.sin(t) * 7).toFixed(1)}" r="1.8" fill="#FFFDF6" stroke="#D9CDB8" stroke-width="0.4"/>`; }).join('') : ''}
-<rect x="33" y="77" width="12" height="30" rx="6" fill="url(#${id}sh)" transform="rotate(14 39 79)"/>
-<rect x="83" y="77" width="12" height="30" rx="6" fill="url(#${id}sh)" transform="rotate(-14 89 79)"/>
-<circle cx="35.5" cy="108" r="6" fill="url(#${id}sk)"/><circle cx="92.5" cy="108" r="6" fill="url(#${id}sk)"/>
-<ellipse cx="64" cy="76" rx="19" ry="6" fill="#000000" opacity="0.3" filter="url(#${id}sf2)"/>
-<circle cx="35.5" cy="47" r="6.2" fill="url(#${id}sk)"/><circle cx="92.5" cy="47" r="6.2" fill="url(#${id}sk)"/>
-<ellipse cx="64" cy="44" rx="29" ry="30" fill="url(#${id}sk)"/>
-<ellipse cx="47.5" cy="57.5" rx="6" ry="3.6" fill="#FF6F8A" opacity="0.4" filter="url(#${id}sf)"/><ellipse cx="80.5" cy="57.5" rx="6" ry="3.6" fill="#FF6F8A" opacity="0.4" filter="url(#${id}sf)"/>
-${eye3d(id, 52.5, 47, iris, long, true)}
-${eye3d(id, 75.5, 47, iris, long, false)}
-<path d="M45.5 35.5 Q52 31.5 58.5 34.5 M69.5 34.5 Q76 31.5 82.5 35.5" stroke="${dark(hair, 0.1)}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-<ellipse cx="64" cy="56.5" rx="3.8" ry="3" fill="${dark(skin, 0.08)}"/><ellipse cx="62.8" cy="55.4" rx="1.4" ry="0.9" fill="#FFFFFF" opacity="0.7"/>
-<path d="M56.5 62.5 Q64 70.5 71.5 62.5 Q64 65.5 56.5 62.5 Z" fill="#7A2434"/><ellipse cx="64" cy="66.2" rx="3.4" ry="1.5" fill="#F28A9B"/>
-${curly ? curlsFront : `<path d="M34 47 Q29 10 64 8 Q99 10 94 47 Q90 32 82 27 Q78 36 67 34 Q72 28 70 22 Q60 33 45 31 Q40 37 34 47 Z" fill="url(#${id}ha)"/>
-<path d="M44 21 Q60 10 82 17" stroke="#FFFFFF" stroke-width="4" fill="none" opacity="0.4" stroke-linecap="round" filter="url(#${id}sf)"/>
-${spec(48, 28, 6, 3, 0.25)}`}
-${look.earrings ? `<circle cx="34" cy="55.5" r="3" fill="none" stroke="url(#${id}go)" stroke-width="1.5"/><circle cx="94" cy="55.5" r="3" fill="none" stroke="url(#${id}go)" stroke-width="1.5"/>` : ''}
-${look.pearls ? `<circle cx="34" cy="55" r="1.4" fill="#E9C770"/><ellipse cx="34" cy="59.5" rx="2.6" ry="3.2" fill="#FFFDF6" stroke="#D9CDB8" stroke-width="0.5"/><circle cx="94" cy="55" r="1.4" fill="#E9C770"/><ellipse cx="94" cy="59.5" rx="2.6" ry="3.2" fill="#FFFDF6" stroke="#D9CDB8" stroke-width="0.5"/>` : ''}
-${look.facialHair ? `<path d="M55 61.5 Q60 58.5 64 60.5 Q68 58.5 73 61.5 Q68 61 64 62.3 Q60 61 55 61.5 Z" fill="${hair}" opacity="0.85"/><path d="M60 70 Q64 74.5 68 70 Q64 72 60 70 Z" fill="${hair}" opacity="0.8"/>` : ''}
-${look.glasses ? `<g fill="#FFFFFF" fill-opacity="0.12" stroke="#2A2024" stroke-width="1.8"><rect x="43" y="39" width="19" height="16" rx="6"/><rect x="66" y="39" width="19" height="16" rx="6"/></g><path d="M62 45 Q64 43 66 45 M43 44 L35 42 M85 44 L93 42" stroke="#2A2024" stroke-width="1.6" fill="none"/><path d="M46 42 L50 40" stroke="#FFFFFF" stroke-width="1.2" opacity="0.7"/><path d="M69 42 L73 40" stroke="#FFFFFF" stroke-width="1.2" opacity="0.7"/>` : ''}
-${look.hairClip ? `<path d="M76 18 L88 30" stroke="#E9C770" stroke-width="2" stroke-linecap="round"/><circle cx="87" cy="29" r="3" fill="#FFFDF6"/><circle cx="86" cy="28" r="1" fill="#FFFFFF"/><circle cx="87" cy="29" r="3" fill="none" stroke="#D9CDB8" stroke-width="0.6"/>` : ''}
+<rect x="58" y="38" width="12" height="15" rx="4" fill="url(#${id}sk)"/>
+<ellipse cx="64" cy="45" rx="7" ry="3" fill="${dark(skin, 0.35)}" opacity="0.45" filter="url(#${id}sf)"/>
+${look.pearls ? Array.from({ length: 11 }, (_, i) => { const t = (i / 10) * Math.PI; return `<circle cx="${(64 - Math.cos(t) * 8.5).toFixed(1)}" cy="${(51 + Math.sin(t) * 6).toFixed(1)}" r="1.15" fill="#FFFDF6" stroke="#D9CDB8" stroke-width="0.3"/>`; }).join('') : ''}
+${hairBack}
+${curly ? '' : `<ellipse cx="64" cy="19" rx="18.5" ry="15.5" fill="url(#${id}ha)"/>`}
+<ellipse cx="47.6" cy="28" rx="2.8" ry="4.5" fill="url(#${id}sk)"/><ellipse cx="80.4" cy="28" rx="2.8" ry="4.5" fill="url(#${id}sk)"/>
+<path d="M48 24 Q48 7.5 64 7.5 Q80 7.5 80 24 Q80 37 73 43.5 Q64 49 55 43.5 Q48 37 48 24 Z" fill="url(#${id}fa)"/>
+<ellipse cx="53.5" cy="34.5" rx="3.4" ry="2" fill="#FF5C7A" opacity="0.22" filter="url(#${id}sf)"/><ellipse cx="74.5" cy="34.5" rx="3.4" ry="2" fill="#FF5C7A" opacity="0.22" filter="url(#${id}sf)"/>
+${eyeReal(id, 57.6, 27, long, -1)}
+${eyeReal(id, 70.4, 27, long, 1)}
+<path d="M53 21.8 Q57.5 19.6 61.8 21.2 M66.2 21.2 Q70.5 19.6 75 21.8" stroke="${dark(hair, 0.1)}" stroke-width="1.35" fill="none" stroke-linecap="round"/>
+<path d="M62.6 28.5 Q62 32.2 61.6 33.3 Q64 34.9 66.4 33.3 Q66 32.2 65.4 28.5" fill="${dark(skin, 0.14)}" opacity="0.3"/>
+<path d="M63.6 28.5 L63.4 32" stroke="#FFFFFF" stroke-width="0.8" opacity="0.35" stroke-linecap="round"/>
+<ellipse cx="62.7" cy="33.6" rx="0.75" ry="0.45" fill="${dark(skin, 0.5)}"/><ellipse cx="65.3" cy="33.6" rx="0.75" ry="0.45" fill="${dark(skin, 0.5)}"/>
+<path d="M60 38 Q62 36.9 64 37.6 Q66 36.9 68 38 Q64 38.9 60 38 Z" fill="${lip}"/>
+<path d="M60.4 38.3 Q64 41.6 67.6 38.3 Q64 39.3 60.4 38.3 Z" fill="${light(lip, 0.18)}"/>
+<ellipse cx="64" cy="39.6" rx="1.3" ry="0.45" fill="#FFFFFF" opacity="0.35"/>
+${curly ? curlsFront : `<path d="M46.5 30 Q44 3.5 64 3 Q84 3.5 81.5 30 Q80 19 73.5 15 Q68 15.2 64 12.2 Q60 15.2 54.5 15 Q48 19 46.5 30 Z" fill="url(#${id}ha)"/>
+<path d="M53 11 Q58 7.6 62 8.4 M66 8.4 Q70 7.6 75 11" stroke="#FFFFFF" stroke-width="1.6" fill="none" opacity="0.35" stroke-linecap="round" filter="url(#${id}sf)"/>`}
+${look.earrings ? `<circle cx="47.6" cy="34" r="1.7" fill="none" stroke="url(#${id}go)" stroke-width="0.9"/><circle cx="80.4" cy="34" r="1.7" fill="none" stroke="url(#${id}go)" stroke-width="0.9"/>` : ''}
+${look.pearls ? `<circle cx="47.6" cy="32.6" r="0.8" fill="#E9C770"/><ellipse cx="47.6" cy="35" rx="1.5" ry="1.9" fill="#FFFDF6" stroke="#D9CDB8" stroke-width="0.3"/><circle cx="80.4" cy="32.6" r="0.8" fill="#E9C770"/><ellipse cx="80.4" cy="35" rx="1.5" ry="1.9" fill="#FFFDF6" stroke="#D9CDB8" stroke-width="0.3"/>` : ''}
+${look.facialHair ? `<path d="M59.3 36.8 Q64 34.8 68.7 36.8 Q64 36.3 59.3 36.8 Z" fill="${hair}" opacity="0.9"/><path d="M61.4 42.6 Q64 46 66.6 42.6 Q64 43.6 61.4 42.6 Z" fill="${hair}" opacity="0.85"/>` : ''}
+${look.glasses ? `<g fill="#FFFFFF" fill-opacity="0.12" stroke="#2A2024" stroke-width="0.95"><rect x="52.4" y="23.4" width="10.4" height="7.4" rx="2.4"/><rect x="65.2" y="23.4" width="10.4" height="7.4" rx="2.4"/></g><path d="M62.8 26 Q64 25 65.2 26 M52.4 26 L48.5 25.4 M75.6 26 L79.5 25.4" stroke="#2A2024" stroke-width="0.9" fill="none"/><path d="M54 25 L56 24 M66.8 25 L68.8 24" stroke="#FFFFFF" stroke-width="0.7" opacity="0.7"/>` : ''}
+${look.hairClip ? `<circle cx="52.5" cy="15" r="1.5" fill="#FFFDF6" stroke="#D9CDB8" stroke-width="0.3"/><circle cx="75.5" cy="15" r="1.5" fill="#FFFDF6" stroke="#D9CDB8" stroke-width="0.3"/>` : ''}
 ${tiara}`;
 }
 
 /** For pets the Appearance colours mean: skin = fur, hair = ears / markings, eyes = eyes. */
 function dogSvg(h: number, accent: string, id: string, look: Partial<Character['look']> = {}) {
-  const fur = look.skin ?? pick(DOG, h, 5);
-  const ear = look.hair ?? pick(DOG, h, 11);
+  const fur = vivid(look.skin ?? pick(DOG, h, 5), 0.15);
+  const ear = vivid(look.hair ?? pick(DOG, h, 11), 0.15);
   const lum = (c: string) => 0.3 * parseInt(c.slice(1, 3), 16) + 0.59 * parseInt(c.slice(3, 5), 16) + 0.11 * parseInt(c.slice(5, 7), 16);
   // patch over one eye: automatic dogs by chance; set looks when the markings colour clearly differs from the coat
   // light coat + clearly different markings → patch over one eye; darker markings on a mid/dark coat → dark muzzle (shepherd-type mask)
@@ -205,7 +232,7 @@ ${spec(50, 108, 4, 8, 0.3)}
 <path d="M44 90 Q64 98 84 90 L84 96 Q64 104 44 96 Z" fill="url(#${id}co)"/><circle cx="64" cy="102" r="4.2" fill="url(#${id}go)"/>
 <ellipse cx="64" cy="90" rx="20" ry="5" fill="#000" opacity="0.25" filter="url(#${id}sf2)"/>
 <ellipse cx="64" cy="50" rx="30" ry="27" fill="url(#${id}fu)"/>
-${spot ? `<ellipse cx="77" cy="42" rx="11" ry="10" fill="${ear}" opacity="0.85"/>` : ''}
+${spot ? `<ellipse cx="51" cy="43" rx="10.5" ry="10" fill="${ear}" opacity="0.88"/><ellipse cx="77" cy="43" rx="10.5" ry="10" fill="${ear}" opacity="0.88"/>` : ''}
 ${look.hairStyle === 'short'
   ? `<path d="M38 40 Q30 14 36 4 Q50 14 56 28 Z" fill="url(#${id}ea)"/><path d="M90 40 Q98 14 92 4 Q78 14 72 28 Z" fill="url(#${id}ea)"/><path d="M40 34 Q36 18 38 12 Q47 19 51 28 Z" fill="${light(ear, 0.35)}" opacity="0.7"/><path d="M88 34 Q92 18 90 12 Q81 19 77 28 Z" fill="${light(ear, 0.35)}" opacity="0.7"/>`
   : `<path d="M38 34 Q22 36 24 68 Q30 78 40 64 Q42 48 38 34 Z" fill="url(#${id}ea)"/><path d="M90 34 Q106 36 104 68 Q98 78 88 64 Q86 48 90 34 Z" fill="url(#${id}ea)"/>`}
@@ -221,7 +248,7 @@ ${spec(50, 34, 9, 4, 0.35)}`;
 function catSvg(h: number, accent: string, id: string, look: Partial<Character['look']> = {}) {
   // Cats: skin = coat, hair = chest/muzzle/paws (white for a tuxedo) or face & ears for 'curly' (pointed);
   // pattern via hairStyle: long = tabby stripes, short = plain, curly = pointed (darker face mask and ears).
-  const fur = look.skin ?? pick(CAT, h, 5);
+  const fur = vivid(look.skin ?? pick(CAT, h, 5), 0.15);
   const pattern = look.hairStyle ?? 'auto';
   const stripe = pattern === 'long' || (pattern === 'auto' && ((h >>> 13) & 1) === 1);
   const pointed = pattern === 'curly';
@@ -235,7 +262,7 @@ function catSvg(h: number, accent: string, id: string, look: Partial<Character['
 <ellipse cx="64" cy="86" rx="16" ry="14" fill="url(#${id}fu)"/>
 <ellipse cx="64" cy="118" rx="23" ry="32" fill="url(#${id}fu)"/>
 <ellipse cx="64" cy="118" rx="11" ry="22" fill="url(#${id}ch)"/>
-${pointed ? `<ellipse cx="50" cy="104" rx="10" ry="13" fill="url(#${id}pt)" opacity="0.9"/><ellipse cx="80" cy="124" rx="9" ry="11" fill="#7A7068" opacity="0.75"/>` : ''}
+${pointed ? `<ellipse cx="47" cy="104" rx="8" ry="12" fill="url(#${id}pt)" opacity="0.9"/><ellipse cx="81" cy="104" rx="8" ry="12" fill="url(#${id}pt)" opacity="0.9"/><ellipse cx="48" cy="128" rx="6" ry="8" fill="#7A7068" opacity="0.7"/><ellipse cx="80" cy="128" rx="6" ry="8" fill="#7A7068" opacity="0.7"/>` : ''}
 ${stripe ? `<path d="M42 106 Q47 108 50 104 M41 116 Q47 118 51 114 M42 126 Q47 128 51 124 M86 106 Q81 108 78 104 M87 116 Q81 118 77 114 M86 126 Q81 128 77 124" stroke="${dark(fur, 0.35)}" stroke-width="2.4" fill="none" stroke-linecap="round"/>` : ''}
 <rect x="53" y="128" width="9" height="22" rx="4.5" fill="url(#${id}fu)"/><rect x="66" y="128" width="9" height="22" rx="4.5" fill="url(#${id}fu)"/>
 <ellipse cx="57.5" cy="149.5" rx="6.5" ry="4" fill="url(#${id}ch)"/><ellipse cx="70.5" cy="149.5" rx="6.5" ry="4" fill="url(#${id}ch)"/>
@@ -245,7 +272,7 @@ ${stripe ? `<path d="M42 106 Q47 108 50 104 M41 116 Q47 118 51 114 M42 126 Q47 1
 <path d="M43 42 Q43 28 46 25 Q51 29 55 35 Z" fill="url(#${id}pk)"/><path d="M85 42 Q85 28 82 25 Q77 29 73 35 Z" fill="url(#${id}pk)"/>
 <ellipse cx="64" cy="54" rx="27" ry="24" fill="url(#${id}fu)"/>
 ${stripe ? `<path d="M56 33 L58 42 M64 31 L64 42 M72 33 L70 42 M38 52 L46 53 M38 58 L45 57 M90 52 L82 53 M90 58 L83 57" stroke="${dark(fur, 0.35)}" stroke-width="2.6" stroke-linecap="round"/>` : ''}
-${pointed ? `<path d="M64 34 Q50 34 42 44 Q40 56 48 62 Q56 52 64 50 Z" fill="url(#${id}pt)" opacity="0.9"/><path d="M64 34 Q76 34 84 42 Q88 50 84 56 Q74 48 64 50 Z" fill="${dark(point, 0.1)}" opacity="0.55"/>` : ''}
+${pointed ? `<path d="M61 32 Q48 32 41 42 Q40 52 47 56 Q54 48 61 46 Z" fill="url(#${id}pt)" opacity="0.9"/><path d="M67 32 Q80 32 87 42 Q88 52 81 56 Q74 48 67 46 Z" fill="url(#${id}pt)" opacity="0.9"/>` : ''}
 <ellipse cx="64" cy="64" rx="12" ry="8" fill="url(#${id}ch)"/>
 <path d="M45 52 Q52 42 59 52 Q52 60 45 52 Z" fill="url(#${id}ce)"/><path d="M69 52 Q76 42 83 52 Q76 60 69 52 Z" fill="url(#${id}ce)"/>
 <ellipse cx="52" cy="52" rx="1.6" ry="5" fill="#0D0A0C"/><ellipse cx="76" cy="52" rx="1.6" ry="5" fill="#0D0A0C"/>

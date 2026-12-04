@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-05 — realistic, symmetrical, vivid, smaller characters (FIX-11)
+- Realistic proportions and faces; symmetrical pose and markings; vivid clothes/coats and scene colour; characters ~20% smaller.
+
 ## 2026-12-04 (late night) — glossy characters and Appearance (FIX-10)
 - Glossy 3D-movie-style characters (rounded shading, specular highlights, big glossy eyes).
 - Creator → Characters → **Appearance**: skin/fur, hair, eyes, hair style (incl. big curly), earrings, hair clip, pearls, moustache & goatee.
