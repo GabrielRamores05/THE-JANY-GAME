@@ -130,7 +130,7 @@ export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; m
     title: 'Practice',
     subtitle: '',
     dnaLink: '',
-    theme: { sky: '#E9DDF7', ground: '#B8E6A8', accent: '#FFDC96', decor: ['🎈', '🎁', '🌼'] },
+    theme: { sky: '#E9DDF7', ground: '#B8E6A8', accent: '#FFDC96', scene: 'meadow', decor: ['🎈', '🎁', '🌼'] },
     backgroundAssetId: project.settings.titleBackgroundAssetId,
     musicAssetId: null,
     cast: project.settings.messengerCharacterId ? [{ characterId: project.settings.messengerCharacterId, line: 'You can talk to friends by walking close and pressing Space! Now grab that star!' }] : [],

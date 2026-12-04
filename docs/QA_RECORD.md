@@ -93,6 +93,12 @@ Commands run, real results:
 
 **Not verified:** whether the clocks and heart counts feel right to a human. The autopilot only proves each stage can be completed. This needs the owner's playtest.
 
+### 2026-12-04 (night, latest): FIX-07 realistic look
+- `npm run typecheck` → exit 0 · `npx vitest run` → **32/32** · `npm run build` → OK · `E2E_SEED_JANY=1 npx playwright test` → **15/15** (2.9 min) · `npm audit` → 0
+- Visual check of the live project (screenshots at 1366×768): Worlds 1–6 with the new scenery and characters; finale reunion. Found and fixed: the "Bugs/Fixes" column titles were unreadable on the dark city (they now have a white label); the emoji crown duplicated the drawn tiara; the market cobbles were too busy; the nose was asymmetric.
+- Live data: `private/jany/apply-scenes.ts` set `theme.scene` on the 7 worlds (merge only). The service was restarted first, so the new schema field is stored.
+- **Not verified:** how real uploaded photos look on the new bodies (no real photos yet; the head-circle placement is shared code and covered by the build only).
+
 ### Defects found and fixed this session
 | ID | Defect | Found by | Fix |
 |---|---|---|---|
@@ -136,5 +142,5 @@ Commands run, real results:
 | L-9 | ~~GitHub push not done~~ Done (GH-01): private `egx77/GIFTQUEST`, audited before each push | — | — |
 | L-10 | ~~Phaser graphics soft on large screens~~ Fixed (FIX-06): rendered at 2× (1920×1080) | — | — |
 | L-12 | Clock/heart values are first guesses (autopilot timing only), not tuned by a human | Gameplay | Owner playtest → adjust in Creator → ⚠️ Risk |
-| L-13 | Characters are still simple generated cartoons; "more realistic" art needs real portraits/sprites or a new drawn style | Visual | Owner uploads + next visual-polish slice |
+| L-13 | Generated characters are now semi-realistic (FIX-07); real faces need the owner's photos | Content | Owner uploads any time |
 | L-11 | Real full screen on an external display and actual audio output could not be verified automatically | Rehearsal | Guide §E checklist on the laptop and projector |

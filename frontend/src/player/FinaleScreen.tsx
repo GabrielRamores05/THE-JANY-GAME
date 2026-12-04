@@ -102,7 +102,6 @@ export function FinaleScreen({ project, muted, reducedMotion, preview, onReplay,
                   {side(others.slice(0, half), 0)}
                   {hero && (
                     <div className="reunion-hero">
-                      <div className="crown emoji">👑</div>
                       <CharacterFigure project={project} c={hero} className="hero-figure" />
                       <div className="hero-name">⭐ {hero.name} ⭐</div>
                     </div>

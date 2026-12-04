@@ -90,6 +90,16 @@ export function WorldsSection({ ctx }: { ctx: WorkspaceCtx }) {
                   <input type="color" value={d.theme.accent} onChange={(e) => setD({ ...d, theme: { ...d.theme, accent: e.target.value.toUpperCase() } })} style={{ height: 40, width: '100%' }} />
                 </Field>
               </div>
+              <Field label="Scenery (drawn behind the play area; an uploaded background replaces it)">
+                <select value={d.theme.scene} onChange={(e) => setD({ ...d, theme: { ...d.theme, scene: e.target.value as typeof d.theme.scene } })}>
+                  <option value="meadow">🌳 Meadow / park</option>
+                  <option value="house">🏠 Inside a house</option>
+                  <option value="village">🏘️ Village</option>
+                  <option value="farm">🚜 Farm</option>
+                  <option value="market">🎪 Market / festival</option>
+                  <option value="city">🏙️ City</option>
+                </select>
+              </Field>
               <Field label="Scenery (emoji, separated by spaces)" hint="Placeholder decorations drawn when there is no background image.">
                 <input value={d.theme.decor.join(' ')} onChange={(e) => setD({ ...d, theme: { ...d.theme, decor: e.target.value.split(/\s+/).filter(Boolean).slice(0, 12) } })} />
               </Field>

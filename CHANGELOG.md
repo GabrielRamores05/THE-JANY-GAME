@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-04 (night, latest) — realistic look (FIX-07)
+- Semi-realistic generated characters (people, dogs, cats; celebrant in a gown with a tiara). Photos/portraits uploaded later become their faces.
+- Drawn scenery per world (`theme.scene`: house, meadow, village, farm, market, city) with a Creator selector; vignette; river with depth.
+- Readable match-column titles; no emoji crown over the tiara.
+
 ## 2026-12-04 (night, later) — owner feedback: risk in every stage, celebrant in focus
 - **FIX-04 Risk for every challenge:** clock and/or hearts (Creator → Worlds & Challenges → ⚠️ Risk). Failing shows "Time's up!" / "Out of hearts!" → **Try again** restarts the stage with a new arrangement. DB migration 003 (`challenges.risk`), with an automatic backup first.
 - **FIX-01** World 1: 15-chore pool, 6 per try, 40 s. **FIX-02** furniture spots are solid (walk up to them, not over them).

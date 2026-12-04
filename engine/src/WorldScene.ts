@@ -5,6 +5,7 @@
 import Phaser from 'phaser';
 import { hashString } from '../../shared/placeholder.ts';
 import type { Character, MechanicConfig, Token } from '../../shared/schema.ts';
+import { drawScenery } from './scenery.ts';
 import { artPlan, drawCircleImage, headCircle, placeholderSpriteUrl } from './art.ts';
 import { setSfxMuted, sfx } from './sfx.ts';
 import { RENDER_SCALE, VIEW, type CharacterRef, type WorldRunConfig } from './types.ts';
@@ -177,16 +178,14 @@ export class WorldScene extends Phaser.Scene {
     if (this.moveMode !== 'none') {
       const startY = this.moveMode === 'horizontal' ? VIEW.bottom - 50 : 340;
       this.hero = this.physics.add.image(480, startY, `char-${heroChar.id}`) as Sprite;
-      // VIS-HERO: the celebrant is clearly the biggest figure (others ~74px), with a golden glow and a crown
-      this.sizeCharacter(this.hero, this.moveMode === 'horizontal' ? 128 : 138);
+      // VIS-HERO: the celebrant is clearly the biggest figure, in a gown with a tiara, on a golden glow
+      this.sizeCharacter(this.hero, this.moveMode === 'horizontal' ? 150 : 165);
       this.hero.body!.setCollideWorldBounds(true);
       this.hero.body!.setSize(this.hero.width * 0.6, this.hero.height * 0.5).setOffset(this.hero.width * 0.2, this.hero.height * 0.45);
       const glow = this.add.ellipse(this.hero.x, this.hero.y, 110, 30, 0xffdc96, 0.75).setStrokeStyle(3, 0xc9a24a, 0.9);
-      const crown = this.add.text(this.hero.x, this.hero.y, '👑', { fontFamily: FONT, fontSize: '30px' }).setOrigin(0.5, 1);
       this.updaters.push(() => {
         const h = this.hero;
         glow.setPosition(h.x, h.y + h.displayHeight / 2 - 8).setDepth(h.y - 1);
-        crown.setPosition(h.x, h.y - h.displayHeight / 2 + 8).setDepth(h.y + 1);
       });
       this.heroHint = this.add.text(0, 0, '', { fontFamily: TEXT_FONT, fontSize: '15px', color: '#29213F', backgroundColor: '#FFFFFFDD', padding: { x: 6, y: 3 } }).setOrigin(0.5, 1).setDepth(2000).setVisible(false);
     }
@@ -214,26 +213,10 @@ export class WorldScene extends Phaser.Scene {
       bg.setScale(Math.max(960 / bg.width, 540 / bg.height));
       return;
     }
-    const g = this.add.graphics();
-    const sky = Phaser.Display.Color.HexStringToColor(t.sky).color;
-    const ground = Phaser.Display.Color.HexStringToColor(t.ground).color;
-    g.fillGradientStyle(sky, sky, 0xffffff, 0xffffff, 1);
-    g.fillRect(0, 0, 960, VIEW.top + 10);
-    g.fillStyle(ground, 1);
-    g.fillRoundedRect(-20, VIEW.top - 10, 1000, 600, 40);
-    // soft pattern
-    g.fillStyle(0xffffff, 0.12);
-    for (let i = 0; i < 40; i++) g.fillCircle(this.rand() * 960, VIEW.top + 20 + this.rand() * 370, 8 + this.rand() * 24);
-    // hills
-    g.fillStyle(Phaser.Display.Color.HexStringToColor(t.accent).color, 0.35);
-    for (let i = 0; i < 5; i++) g.fillEllipse(i * 240 + 60, VIEW.top + 4, 300, 70);
-    // clouds
-    for (let i = 0; i < 4; i++) {
-      const cl = this.add.text(80 + i * 240 + this.rand() * 60, 20 + this.rand() * 60, '☁️', { fontFamily: FONT, fontSize: '42px' }).setAlpha(0.9);
-      if (!reducedMotion) this.tweens.add({ targets: cl, x: cl.x + 40, duration: 6000 + i * 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    }
-    const decor = t.decor.length ? t.decor : ['🌳', '🌼'];
-    for (let i = 0; i < 14; i++) {
+    drawScenery(this, t.scene ?? 'meadow', t, this.rand, reducedMotion);
+    // a few of the world's decor items along the edges (fewer than before: the scenery now does the work)
+    const decor = t.decor;
+    for (let i = 0; i < (decor.length ? 6 : 0); i++) {
       const edge = i % 2 === 0;
       const x = edge ? (this.rand() < 0.5 ? 20 + this.rand() * 60 : 880 + this.rand() * 60) : 60 + this.rand() * 840;
       const y = edge ? VIEW.top + 20 + this.rand() * 340 : this.rand() < 0.5 ? VIEW.top + 6 + this.rand() * 20 : VIEW.bottom - 4 + this.rand() * 18;
@@ -279,7 +262,7 @@ export class WorldScene extends Phaser.Scene {
       const p = this.spot(placed, 140);
       placed.push(p);
       const img = this.add.image(p.x, p.y, `char-${c.id}`);
-      this.sizeCharacter(img, 92);
+      this.sizeCharacter(img, 118);
       img.setDepth(p.y);
       const tag = this.nameTag(img, c.name).setDepth(p.y + 1);
       const icon = this.add.text(p.x, p.y - 62, '💬', { fontFamily: FONT, fontSize: '24px' }).setOrigin(0.5).setVisible(false).setDepth(3000);
@@ -381,7 +364,7 @@ export class WorldScene extends Phaser.Scene {
       if (!c) return;
       const p = this.spot([{ x: 480, y: 340 }], 60);
       const img = this.add.image(p.x, p.y, `char-${c.id}`);
-      this.sizeCharacter(img, 70);
+      this.sizeCharacter(img, 86);
       const tag = this.nameTag(img, c.name);
       const wander = () => {
         const q = this.spot([], 0);
@@ -616,7 +599,7 @@ export class WorldScene extends Phaser.Scene {
       placed.push(p);
       const ring = hz ? this.add.ellipse(p.x, p.y + 30, 64, 20, 0x3e8e3e, 0.45) : null;
       const img = this.add.image(p.x, p.y, `char-${ch.id}`);
-      this.sizeCharacter(img, 74);
+      this.sizeCharacter(img, 88);
       const tag = this.nameTag(img, ch.name);
       const help = this.add.text(p.x + 26, p.y - 40, '❓', { fontFamily: FONT, fontSize: '20px' }).setOrigin(0.5);
       if (!this.cfg.reducedMotion) this.tweens.add({ targets: [img], angle: { from: -4, to: 4 }, duration: 500 + this.rand() * 300, yoyo: true, repeat: -1 });
@@ -700,7 +683,8 @@ export class WorldScene extends Phaser.Scene {
   private drawHazard(kind: 'river' | 'cliff', top: number) {
     const g = this.add.graphics().setDepth(top - 5);
     if (kind === 'river') {
-      g.fillStyle(0x4aa3df, 1).fillRect(0, top, 960, 540 - top);
+      g.fillGradientStyle(0x5db4e8, 0x5db4e8, 0x2f7fb8, 0x2f7fb8, 1).fillRect(0, top, 960, 540 - top);
+      g.fillStyle(0x6b8f3a, 1).fillRect(0, top - 4, 960, 6);
       g.fillStyle(0xffffff, 0.5);
       for (let x = 0; x < 960; x += 60) g.fillEllipse(x + 30, top + 22 + ((x / 60) % 2) * 14, 34, 6);
       g.lineStyle(6, 0x2c7fb8, 1).lineBetween(0, top, 960, top);
@@ -811,8 +795,8 @@ export class WorldScene extends Phaser.Scene {
     const ys = c.pairs.map((_, i) => VIEW.top + 20 + h / 2 + i * (h + 12));
     const rightOrder = [...c.pairs].sort((a, b) => hashString(a.id + this.cfg.world.id) - hashString(b.id + this.cfg.world.id));
     if (n > 1 && rightOrder.every((p, i) => p.id === c.pairs[i].id)) rightOrder.push(rightOrder.shift()!);
-    if (c.leftTitle) this.add.text(230, VIEW.top - 14, c.leftTitle, { fontFamily: TEXT_FONT, fontSize: '18px', color: '#29213F', fontStyle: 'bold' }).setOrigin(0.5);
-    if (c.rightTitle) this.add.text(730, VIEW.top - 14, c.rightTitle, { fontFamily: TEXT_FONT, fontSize: '18px', color: '#29213F', fontStyle: 'bold' }).setOrigin(0.5);
+    if (c.leftTitle) this.add.text(230, VIEW.top - 14, c.leftTitle, { fontFamily: TEXT_FONT, fontSize: '18px', color: '#29213F', fontStyle: 'bold', backgroundColor: '#FFFFFFE6', padding: { x: 10, y: 3 } }).setOrigin(0.5).setDepth(5000);
+    if (c.rightTitle) this.add.text(730, VIEW.top - 14, c.rightTitle, { fontFamily: TEXT_FONT, fontSize: '18px', color: '#29213F', fontStyle: 'bold', backgroundColor: '#FFFFFFE6', padding: { x: 10, y: 3 } }).setOrigin(0.5).setDepth(5000);
     const lines = this.add.graphics().setDepth(-1);
     type CardState = { pairId: string; side: 'L' | 'R'; ct: Phaser.GameObjects.Container; draw: (f: number, s: number) => void; matched: boolean };
     const cards: CardState[] = [];

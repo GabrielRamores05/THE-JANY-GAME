@@ -4,7 +4,7 @@
  *   2. cartoon portrait or actual photo → placed as the head of a cartoon body ("photo bobblehead")
  *   3. generated cartoon placeholder
  */
-import { placeholderSpriteSvg } from '../../shared/placeholder.ts';
+import { headCircle as sharedHead, placeholderSpriteSvg } from '../../shared/placeholder.ts';
 import type { CharacterRef } from './types.ts';
 
 export function svgDataUrlBase64(svg: string): string {
@@ -33,11 +33,10 @@ export function artPlan(c: CharacterRef, assetUrl: (id: string | null | undefine
   return { mode: 'placeholder' };
 }
 
-/** Head circle position within the 256×320 placeholder body, per species. */
+/** Head circle within the 256×320 body texture (2× the shared 128×160 figure). */
 export function headCircle(species: string) {
-  if (species === 'dog') return { x: 128, y: 128, r: 70 };
-  if (species === 'cat') return { x: 128, y: 124, r: 66 };
-  return { x: 128, y: 120, r: 72 };
+  const h = sharedHead(species);
+  return { x: h.x * 2, y: h.y * 2, r: h.r * 2 };
 }
 
 /** Draw `img` cropped to a circle (cover-fit) on ctx. */

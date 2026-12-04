@@ -54,7 +54,7 @@ export function newWorld(id: string, sortOrder: number, mechanic: MechanicId = '
     title: `World ${sortOrder}`,
     subtitle: '',
     dnaLink: '',
-    theme: { sky: '#BDE3FF', ground: '#9BD67A', accent: '#FFDC96', decor: ['🌳', '🌼'] },
+    theme: { sky: '#BDE3FF', ground: '#9BD67A', accent: '#FFDC96', scene: 'meadow', decor: ['🌳', '🌼'] },
     backgroundAssetId: null,
     musicAssetId: null,
     cast: [],

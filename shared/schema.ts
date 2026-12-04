@@ -221,6 +221,8 @@ export const zTheme = z.object({
   sky: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#BDE3FF'),
   ground: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#9BD67A'),
   accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#FFDC96'),
+  /** FIX-06: drawn setting for the world (scenery behind the play area). */
+  scene: z.enum(['meadow', 'house', 'city', 'farm', 'market', 'village']).default('meadow'),
   /** Decorative emoji scattered on the map as placeholder scenery. */
   decor: z.array(str(16)).max(12).default([]),
 });
@@ -236,7 +238,7 @@ export const zWorld = z.object({
   subtitle: str(120).default(''),
   /** Which Celebrant DNA fact this world is based on (personalization traceability). */
   dnaLink: str(200).default(''),
-  theme: zTheme.default({ sky: '#BDE3FF', ground: '#9BD67A', accent: '#FFDC96', decor: [] }),
+  theme: zTheme.default({ sky: '#BDE3FF', ground: '#9BD67A', accent: '#FFDC96', scene: 'meadow', decor: [] }),
   backgroundAssetId: zId.nullable().default(null),
   musicAssetId: zId.nullable().default(null),
   cast: z.array(zCastMember).max(30).default([]),
