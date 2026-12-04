@@ -32,6 +32,8 @@ export const sfx = {
   rescue: () => (tone(523, 0.1, 'square', 0, 0.06), tone(784, 0.14, 'square', 0.08, 0.06)),
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', i * 0.12)),
   talk: () => tone(600, 0.05, 'sine', 0, 0.05),
+  tick: () => tone(1100, 0.05, 'square', 0, 0.04),
+  timeUp: () => [523, 392, 262].forEach((f, i) => tone(f, 0.22, 'sawtooth', i * 0.14, 0.05)),
 };
 
 /** Settings → Sound test (DEV-018): plays a short jingle even when muted, to check speakers / HDMI / TV audio. */

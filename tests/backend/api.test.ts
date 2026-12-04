@@ -30,7 +30,7 @@ describe('health & security', () => {
   it('reports health with DB migration applied', async () => {
     const r = await req('GET', '/api/v1/health');
     expect(r.statusCode).toBe(200);
-    expect(r.json()).toMatchObject({ ok: true, dbMigration: 2, projects: 0 });
+    expect(r.json()).toMatchObject({ ok: true, dbMigration: 3, projects: 0 });
   });
   it('rejects foreign Host headers (DNS rebinding) and cross-site writes', async () => {
     expect((await t.app.inject({ method: 'GET', url: '/api/v1/health', headers: { host: 'evil.example' } })).statusCode).toBe(403);

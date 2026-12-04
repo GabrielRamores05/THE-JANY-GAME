@@ -15,6 +15,7 @@ export async function playThrough(page: Page, id: string) {
   const worlds = [...project.worlds].sort((a: any, b: any) => a.sortOrder - b.sortOrder);
   // acceptance #15: gameplay never contacts anything outside the loopback origin
   const external: string[] = [];
+  const attempts: string[] = [];
   page.on('request', (r) => {
     const u = new URL(r.url());
     if (!['data:', 'blob:'].includes(u.protocol) && u.hostname !== '127.0.0.1') external.push(r.url());
@@ -33,8 +34,17 @@ export async function playThrough(page: Page, id: string) {
     const skip = page.getByRole('button', { name: 'Skip' });
     if (await skip.isVisible({ timeout: 1500 }).catch(() => false)) await skip.click();
     await expect(page.locator('.hud .objective')).toContainText(w.title);
-    await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible({ timeout: 90_000 });
-    await page.getByRole('button', { name: 'Continue' }).click();
+    // FIX-04: a stage can be lost (clock / hearts). Then "Try again" starts a new arrangement.
+    const cont = page.getByRole('button', { name: 'Continue' });
+    const again = page.getByRole('button', { name: 'Try again' });
+    for (let tries = 1; ; tries++) {
+      await expect(cont.or(again)).toBeVisible({ timeout: 120_000 });
+      if (await cont.isVisible()) break;
+      expect(tries, `${w.title}: autopilot failed 4 attempts in a row`).toBeLessThan(4);
+      attempts.push(`${w.title}: retry ${tries}`);
+      await again.click();
+    }
+    await cont.click();
     if (await skip.isVisible({ timeout: 1500 }).catch(() => false)) await skip.click();
     await expect(page.locator('.map-node', { hasText: w.title }).first()).toHaveClass(/done/);
   }
@@ -51,6 +61,7 @@ export async function playThrough(page: Page, id: string) {
   expect(sawBirthday, 'birthday message shown').toBe(true);
   await expect(page.getByRole('button', { name: 'Replay finale' })).toBeVisible();
   expect(external, 'no external network requests').toEqual([]);
+  if (attempts.length) console.log('autopilot retries: ' + attempts.join('; '));
   return project;
 }
 
@@ -220,6 +231,60 @@ test('TST-01: preview test tools — direct world, finale preview, give keys, re
   await page.goto(`/#/play/${id}`);
   await expect(page.getByRole('button', { name: /Play Adventure|Continue Adventure/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Test tools/ })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('FIX-01/02/04: timed collect — solid furniture; when the clock runs out the stage fails and restarts with a new arrangement', async ({ page }) => {
+  const id = await projectId(page, DEMO);
+  const proj = (await (await page.request.get(`/api/v1/projects/${id}`)).json());
+  const w = proj.worlds.find((x: any) => x.challenge.config.mechanic === 'collect');
+  expect(w).toBeTruthy();
+  const pool = Array.from({ length: 6 }, (_, i) => ({ id: `t${i}`, label: `Thing ${i}`, icon: '⭐', assetId: null }));
+  const zones = pool.map((t) => ({ id: `${t.id}-spot`, label: `${t.label} spot`, icon: '🗄️', assetId: null }));
+  const timed = { ...w, challenge: { ...w.challenge, risk: { timeLimitSec: 6, lives: null }, config: { ...w.challenge.config, items: pool, dropZones: zones, wanderers: null, itemsPerRound: 2, solidSpots: true } } };
+  const put = await page.request.put(`/api/v1/projects/${id}/worlds/${w.id}`, { data: timed, headers: { origin: 'http://127.0.0.1:4299', 'x-expected-revision': String(proj.revision) } });
+  expect(put.ok()).toBe(true);
+  expect((await put.json()).worlds.find((x: any) => x.id === w.id).challenge.risk).toEqual({ timeLimitSec: 6, lives: null });
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`/#/preview/${id}/world/${w.id}`); // no autopilot: the player stands still
+  const clock = page.locator('.hud .clock');
+  await expect(clock).toContainText('0:0');
+  await expect(page.locator('.hud .count')).toHaveText('0/2');
+  // pausing stops the clock
+  await page.keyboard.press('Escape');
+  const frozen = await clock.textContent();
+  await page.waitForTimeout(2000);
+  expect(await clock.textContent()).toBe(frozen);
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await expect(page.getByRole('alertdialog')).toContainText("Time's up", { timeout: 12_000 });
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(clock).toContainText('try 2');
+  await expect(page.locator('.hud .count')).toHaveText('0/2');
+  // restore the demo world for later tests
+  const cur = (await (await page.request.get(`/api/v1/projects/${id}`)).json());
+  await page.request.put(`/api/v1/projects/${id}/worlds/${w.id}`, { data: w, headers: { origin: 'http://127.0.0.1:4299', 'x-expected-revision': String(cur.revision) } });
+  expect(errors).toEqual([]);
+});
+
+test('FIX-03/04: rescue with a river — hearts are lost when a character falls in; out of hearts = try again', async ({ page }) => {
+  const id = await projectId(page, DEMO);
+  const proj = (await (await page.request.get(`/api/v1/projects/${id}`)).json());
+  // the synthetic demo has no rescue world: turn its first world into one temporarily (restored below)
+  const w = [...proj.worlds].sort((x: any, y: any) => x.sortOrder - y.sortOrder)[0];
+  const cast = proj.characters.filter((c: any) => c.id !== proj.settings.heroCharacterId).slice(0, 3).map((c: any) => c.id);
+  const risky = { ...w, challenge: { ...w.challenge, risk: { timeLimitSec: null, lives: 1 }, config: { mechanic: 'rescue', characterIds: cast, wanderers: null, hazard: { kind: 'river', drift: 3 } } } };
+  const put = await page.request.put(`/api/v1/projects/${id}/worlds/${w.id}`, { data: risky, headers: { origin: 'http://127.0.0.1:4299', 'x-expected-revision': String(proj.revision) } });
+  expect(put.ok()).toBe(true);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`/#/preview/${id}/world/${w.id}`);
+  await expect(page.locator('.hud .hearts')).toHaveAttribute('aria-label', '1 of 1 hearts left');
+  await expect(page.getByRole('alertdialog')).toContainText('Out of hearts', { timeout: 40_000 });
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('.hud .hearts')).toHaveAttribute('aria-label', '1 of 1 hearts left');
+  const cur = (await (await page.request.get(`/api/v1/projects/${id}`)).json());
+  await page.request.put(`/api/v1/projects/${id}/worlds/${w.id}`, { data: w, headers: { origin: 'http://127.0.0.1:4299', 'x-expected-revision': String(cur.revision) } });
   expect(errors).toEqual([]);
 });
 

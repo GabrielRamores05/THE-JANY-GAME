@@ -41,6 +41,17 @@ These buttons change **test progress only**. They never change your game, charac
 - **Continue Adventure** on the title screen resumes where you left off.
 - **New Game** clears that mode's progress only (Preview or Play), after asking first.
 
+## Difficulty: clocks, hearts and "try again"
+Every world can have **risk**: Creator → **Worlds & Challenges** → choose a world → **⚠️ Risk**.
+- **⏱ Time limit in seconds:** leave it empty for no clock.
+- **❤️ Hearts:** a heart is lost for a wrong match or step, a missed treat, or a dog falling into the river.
+- When the clock runs out or the hearts are gone, the stage **starts over with a new arrangement** (Try again). Keys already earned are kept.
+- World 1: **Items per try** (more items than this means new things each try) and **Spots are solid furniture**.
+- World 2: **In danger** (river or cliff) and the **drift speed**.
+- World 4: **Mischief** (kittens kick yarn away) and **Hide-and-seek** (kittens hide it).
+
+Save, then use **▶ Test this world**. Tell me if a stage feels too easy or too hard.
+
 ## Testing character and media replacements
 1. Creator → **Characters** → choose someone → **Upload / Replace** in a slot: photo, cartoon portrait, in-game sprite, voice or video. Record the permission in the same card.
 2. Open Preview. If it is already open, use **Test tools → ⟳ Reload content**.

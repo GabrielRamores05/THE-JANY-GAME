@@ -160,6 +160,7 @@ export function WorldsSection({ ctx }: { ctx: WorkspaceCtx }) {
             </div>
             <p className="small muted">{MECHANIC_INFO[cfg.mechanic].description}</p>
             <MechanicEditor ctx={ctx} cfg={cfg} onChange={setCfg} />
+            <RiskEditor value={d.challenge.risk} mechanic={cfg.mechanic} onChange={(risk) => setD({ ...d, challenge: { ...d.challenge, risk } })} />
           </div>
 
           <div className="row" style={{ justifyContent: 'space-between', marginTop: 16 }}>
@@ -268,6 +269,21 @@ function MechanicEditor({ ctx, cfg, onChange }: { ctx: WorkspaceCtx; cfg: Mechan
               </div>
             )}
             <Wanderers ctx={ctx} value={cfg.wanderers} onChange={(w) => onChange({ ...cfg, wanderers: w })} />
+            <Field label={`Items per try (empty = all ${cfg.items.length}). More items than this = new things each try.`}>
+              <input
+                type="number"
+                min={1}
+                max={cfg.items.length}
+                value={cfg.itemsPerRound ?? ''}
+                aria-label="Items per try"
+                onChange={(e) => onChange({ ...cfg, itemsPerRound: e.target.value ? Math.max(1, Math.min(cfg.items.length, Math.round(Number(e.target.value)))) : null })}
+              />
+            </Field>
+            {cfg.dropZones.length > 0 && (
+              <label className="check">
+                <input type="checkbox" checked={cfg.solidSpots} onChange={(e) => onChange({ ...cfg, solidSpots: e.target.checked })} /> Spots are solid furniture (walk up to them; can't walk over them)
+              </label>
+            )}
           </div>
         </div>
       );
@@ -278,6 +294,22 @@ function MechanicEditor({ ctx, cfg, onChange }: { ctx: WorkspaceCtx; cfg: Mechan
           <div className="label">Characters to rescue (each counts once)</div>
           <CharacterChips project={project} selected={cfg.characterIds} filter={(c) => !c.isHero} onToggle={(id) => onChange({ ...cfg, characterIds: cfg.characterIds.includes(id) ? cfg.characterIds.filter((x) => x !== id) : [...cfg.characterIds, id] })} />
           <p className="small muted">{cfg.characterIds.length} selected.</p>
+          <label className="check" style={{ marginTop: 8 }}>
+            <input type="checkbox" checked={!!cfg.hazard} onChange={(e) => onChange({ ...cfg, hazard: e.target.checked ? { kind: 'river', drift: 1 } : null })} /> In danger: they drift toward a river or cliff (rescue the closest ones first!)
+          </label>
+          {cfg.hazard && (
+            <div className="grid cols-2" style={{ marginTop: 8 }}>
+              <Field label="Danger">
+                <select value={cfg.hazard.kind} onChange={(e) => onChange({ ...cfg, hazard: { ...cfg.hazard!, kind: e.target.value as 'river' | 'cliff' } })}>
+                  <option value="river">🌊 River</option>
+                  <option value="cliff">⛰️ Cliff edge</option>
+                </select>
+              </Field>
+              <Field label={`Drift speed: ${cfg.hazard.drift.toFixed(1)}× (higher = harder)`}>
+                <input type="range" min={0.2} max={3} step={0.1} value={cfg.hazard.drift} onChange={(e) => onChange({ ...cfg, hazard: { ...cfg.hazard!, drift: Number(e.target.value) } })} />
+              </Field>
+            </div>
+          )}
         </>
       );
     case 'catch':
@@ -355,20 +387,63 @@ function MechanicEditor({ ctx, cfg, onChange }: { ctx: WorkspaceCtx; cfg: Mechan
   }
 }
 
-function Wanderers({ ctx, value, onChange }: { ctx: WorkspaceCtx; value: { characterIds: string[]; mischief: boolean } | null; onChange: (v: { characterIds: string[]; mischief: boolean } | null) => void }) {
+type WanderersValue = { characterIds: string[]; mischief: boolean; hide: boolean };
+function Wanderers({ ctx, value, onChange }: { ctx: WorkspaceCtx; value: WanderersValue | null; onChange: (v: WanderersValue | null) => void }) {
   return (
     <div style={{ marginTop: 14 }}>
       <label className="check">
-        <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked ? { characterIds: [], mischief: false } : null)} /> Characters wander around this world
+        <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked ? { characterIds: [], mischief: false, hide: false } : null)} /> Characters wander around this world
       </label>
       {value && (
         <div style={{ marginTop: 8 }}>
           <CharacterChips project={ctx.project} selected={value.characterIds} filter={(c) => !c.isHero} onToggle={(id) => onChange({ ...value, characterIds: value.characterIds.includes(id) ? value.characterIds.filter((x) => x !== id) : [...value.characterIds, id] })} />
           <label className="check" style={{ marginTop: 8 }}>
-            <input type="checkbox" checked={value.mischief} onChange={(e) => onChange({ ...value, mischief: e.target.checked })} /> Playful mischief: they sometimes move an item (never causes failure)
+            <input type="checkbox" checked={value.mischief} onChange={(e) => onChange({ ...value, mischief: e.target.checked })} /> Mischief: they kick items away
+          </label>
+          <label className="check" style={{ marginTop: 4 }}>
+            <input type="checkbox" checked={value.hide} onChange={(e) => onChange({ ...value, hide: e.target.checked })} /> Hide-and-seek: they hide items (nearly invisible until you get close)
           </label>
         </div>
       )}
+    </div>
+  );
+}
+
+/** FIX-04: risk for any challenge — a clock and/or hearts. Failing restarts the stage with a new arrangement. */
+function RiskEditor({ value, mechanic, onChange }: { value: { timeLimitSec: number | null; lives: number | null }; mechanic: MechanicId; onChange: (v: { timeLimitSec: number | null; lives: number | null }) => void }) {
+  const loses: Record<MechanicId, string> = {
+    collect: 'no heart rule (use the clock)',
+    rescue: 'a heart when someone falls into the river/cliff',
+    catch: 'a heart for every missed item',
+    match: 'a heart for every wrong pair',
+    order: 'a heart for every wrong step',
+    dialogue: 'no heart rule (use the clock)',
+  };
+  return (
+    <div className="card" style={{ marginTop: 14, borderLeft: '6px solid #b3261e' }}>
+      <b>⚠️ Risk — if the player fails, this stage starts over with a new arrangement</b>
+      <div className="grid cols-2" style={{ marginTop: 8 }}>
+        <Field label="⏱ Time limit in seconds (empty = no clock)">
+          <input
+            type="number"
+            min={5}
+            max={900}
+            value={value.timeLimitSec ?? ''}
+            aria-label="Time limit in seconds"
+            onChange={(e) => onChange({ ...value, timeLimitSec: e.target.value ? Math.max(5, Math.min(900, Math.round(Number(e.target.value)))) : null })}
+          />
+        </Field>
+        <Field label={`❤️ Hearts (empty = none) — loses ${loses[mechanic]}`}>
+          <input
+            type="number"
+            min={1}
+            max={9}
+            value={value.lives ?? ''}
+            aria-label="Hearts"
+            onChange={(e) => onChange({ ...value, lives: e.target.value ? Math.max(1, Math.min(9, Math.round(Number(e.target.value)))) : null })}
+          />
+        </Field>
+      </div>
     </div>
   );
 }

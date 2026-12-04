@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-04 (night, later) — owner feedback: risk in every stage, celebrant in focus
+- **FIX-04 Risk for every challenge:** clock and/or hearts (Creator → Worlds & Challenges → ⚠️ Risk). Failing shows "Time's up!" / "Out of hearts!" → **Try again** restarts the stage with a new arrangement. DB migration 003 (`challenges.risk`), with an automatic backup first.
+- **FIX-01** World 1: 15-chore pool, 6 per try, 40 s. **FIX-02** furniture spots are solid (walk up to them, not over them).
+- **FIX-03** Rescue danger (river/cliff): dogs drift toward it; a fall costs a heart; warning rings. World 2: river, 90 s, 3 hearts.
+- **FIX-05** Kittens kick **and hide** yarn (World 4, 60 s). Wrong matches/order steps and missed treats cost hearts (Worlds 3, 5–7).
+- **VIS-HERO** Celebrant bigger in every world (👑, golden glow); finale reunion shows her full body in the centre with everyone around her.
+- **FIX-06** Game canvas rendered at 2× (sharp on TVs/projectors).
+- **Tests:** 32 unit/API, 15 E2E.
+
 ## 2026-12-04 (night) — desktop testing phase
 - **TST-01 Test tools (Preview only):** play any world, preview the finale, prologue, map, title, give all keys, reset test progress, reload content, open the Creator. Deep links `#/preview/<id>/world/<wid>` and `/finale`. Creator buttons **▶ Test this world** and **🏰 Preview finale**. Preview progress may complete worlds in any order.
 - **SAFE-01:** automatic backup before database migrations; the launcher restarts the service after program updates.

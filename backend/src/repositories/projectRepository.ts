@@ -146,7 +146,7 @@ export class ProjectRepository {
         backgroundAssetId: r.background_asset_id,
         musicAssetId: r.music_asset_id,
         cast: j(r.cast_members, []),
-        challenge: { id: c.id, title: c.title, objective: c.objective, config: j(c.config, {}), rewardId: c.reward_id },
+        challenge: { id: c.id, title: c.title, objective: c.objective, config: j(c.config, {}), rewardId: c.reward_id, risk: { timeLimitSec: null, lives: null, ...j(c.risk, {}) } },
       };
     });
 
@@ -340,11 +340,11 @@ export class ProjectRepository {
       this.db.prepare('DELETE FROM challenges WHERE project_id = ? AND world_id = ? AND id <> ?').run(pid, w.id, c.id);
       this.db
         .prepare(
-          `INSERT INTO challenges (project_id, id, world_id, title, objective, mechanic, target, config, reward_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO challenges (project_id, id, world_id, title, objective, mechanic, target, config, reward_id, risk) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(project_id, id) DO UPDATE SET world_id=excluded.world_id, title=excluded.title, objective=excluded.objective,
-             mechanic=excluded.mechanic, target=excluded.target, config=excluded.config, reward_id=excluded.reward_id`,
+             mechanic=excluded.mechanic, target=excluded.target, config=excluded.config, reward_id=excluded.reward_id, risk=excluded.risk`,
         )
-        .run(pid, c.id, w.id, c.title, c.objective, c.config.mechanic, challengeTarget(w), JSON.stringify(c.config), c.rewardId);
+        .run(pid, c.id, w.id, c.title, c.objective, c.config.mechanic, challengeTarget(w), JSON.stringify(c.config), c.rewardId, JSON.stringify(c.risk ?? {}));
       if (holder) this.compactWorldOrder(pid);
     });
   }

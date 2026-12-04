@@ -134,8 +134,10 @@ export type Token = z.infer<typeof zToken>;
 const zWanderers = z
   .object({
     characterIds: z.array(zId).max(30).default([]),
-    /** If true, wanderers occasionally nudge an uncollected item to a new spot. */
+    /** If true, wanderers occasionally kick an uncollected item to a new spot. */
     mischief: z.boolean().default(false),
+    /** FIX-05: wanderers may also HIDE an item: it turns almost invisible until the hero comes close. */
+    hide: z.boolean().default(false),
   })
   .nullable()
   .default(null);
@@ -146,17 +148,26 @@ export const zCollectConfig = z.object({
   /** Optional "return to marked spot" variant: item i must be delivered to dropZones[i]. */
   dropZones: z.array(zToken).max(40).default([]),
   wanderers: zWanderers,
+  /** Optional: each round draws this many item(+spot) pairs at random from `items` (used as a pool). null = all items. */
+  itemsPerRound: z.number().int().min(1).max(40).nullable().default(null),
+  /** Marked spots are solid furniture (FIX-02): the hero walks up to them and cannot walk over them. */
+  solidSpots: z.boolean().default(true),
 });
 export const zRescueConfig = z.object({
   mechanic: z.literal('rescue'),
   /** Characters to rescue; each counts once. */
   characterIds: z.array(zId).min(1).max(40),
   wanderers: zWanderers,
+  /** FIX-03: characters drift toward a river/cliff; one that reaches it falls (costs a heart when the challenge has hearts). */
+  hazard: z
+    .object({ kind: z.enum(['river', 'cliff']).default('river'), drift: z.number().min(0.2).max(3).default(1) })
+    .nullable()
+    .default(null),
 });
 export const zCatchConfig = z.object({
   mechanic: z.literal('catch'),
   items: z.array(zToken).min(1).max(20),
-  /** How many items must be caught. Missed items simply fall again (no failure). */
+  /** How many items must be caught. A missed item falls again; with hearts (challenge.risk.lives) it also costs a heart. */
   target: z.number().int().min(1).max(50).default(8),
   /** Fall speed multiplier; 1 = gentle default. */
   speed: z.number().min(0.3).max(3).default(1),
@@ -195,6 +206,13 @@ export const zChallenge = z.object({
   objective: str(300).default(''),
   config: zMechanicConfig,
   rewardId: zId.nullable().default(null),
+  /** FIX-04 risk for any mechanic: a clock and/or hearts. Running out = the stage starts over with a new arrangement. */
+  risk: z
+    .object({
+      timeLimitSec: z.number().int().min(5).max(900).nullable().default(null),
+      lives: z.number().int().min(1).max(9).nullable().default(null),
+    })
+    .default({ timeLimitSec: null, lives: null }),
 });
 export type Challenge = z.infer<typeof zChallenge>;
 

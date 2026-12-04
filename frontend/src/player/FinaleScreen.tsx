@@ -4,6 +4,7 @@ import type { Greeting, Project } from '../../../shared/schema.ts';
 import { assetUrl } from '../api/client.ts';
 import { charById, portraitUrl } from '../lib/art.ts';
 import { DialogueScene } from './DialogueScene.tsx';
+import { CharacterFigure } from '../components/CharacterFigure.tsx';
 
 type Props = { project: Project; muted: boolean; reducedMotion: boolean; preview: boolean; onReplay: () => void; onExit: () => void };
 type Step = { kind: 'scenes' } | { kind: 'reunion' } | { kind: 'keys' } | { kind: 'narrator' } | { kind: 'greeting'; g: Greeting } | { kind: 'reasons' } | { kind: 'gift' } | { kind: 'birthday' } | { kind: 'credits' };
@@ -81,14 +82,35 @@ export function FinaleScreen({ project, muted, reducedMotion, preview, onReplay,
             <h2 className="big-msg" style={{ fontSize: '4cqw', marginBottom: '2cqw' }}>
               {f.title}
             </h2>
-            <div className="reunion">
-              {reunion.map((c, k) => (
-                <div className="m" key={c.id} style={{ animationDelay: reducedMotion ? '0s' : `${k * 0.08}s` }}>
-                  <img src={portraitUrl(project, c)} alt="" />
-                  <div className="n">{c.name}</div>
+            {(() => {
+              // VIS-HERO: the celebrant stands big in the middle, full body; everyone gathers around her
+              const hero = charById(project, project.settings.heroCharacterId);
+              const others = reunion.filter((c) => c.id !== hero?.id);
+              const half = Math.ceil(others.length / 2);
+              const side = (list: typeof others, off: number) => (
+                <div className="reunion side">
+                  {list.map((c, k) => (
+                    <div className="m" key={c.id} style={{ animationDelay: reducedMotion ? '0s' : `${0.4 + (k + off) * 0.06}s` }}>
+                      <img src={portraitUrl(project, c)} alt="" />
+                      <div className="n">{c.name}</div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              );
+              return (
+                <div className="reunion-stage">
+                  {side(others.slice(0, half), 0)}
+                  {hero && (
+                    <div className="reunion-hero">
+                      <div className="crown emoji">👑</div>
+                      <CharacterFigure project={project} c={hero} className="hero-figure" />
+                      <div className="hero-name">⭐ {hero.name} ⭐</div>
+                    </div>
+                  )}
+                  {side(others.slice(half), half)}
+                </div>
+              );
+            })()}
           </>
         )}
         {step.kind === 'keys' && (
@@ -129,11 +151,7 @@ export function FinaleScreen({ project, muted, reducedMotion, preview, onReplay,
         {step.kind === 'birthday' && (
           <>
             {charById(project, project.settings.heroCharacterId) && (
-              <img
-                src={portraitUrl(project, charById(project, project.settings.heroCharacterId)!)}
-                alt=""
-                style={{ width: '20cqw', height: '20cqw', borderRadius: '50%', border: '1cqw solid #fff', boxShadow: '0 0 0 .6cqw #FFDC96', objectFit: 'cover', marginBottom: '2cqw' }}
-              />
+              <CharacterFigure project={project} c={charById(project, project.settings.heroCharacterId)!} className="hero-figure birthday" />
             )}
             <h1 className="big-msg">{f.birthdayMessage || project.title}</h1>
           </>

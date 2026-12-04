@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { startWorld, type EngineHandle } from '../../../engine/src/index.ts';
+import type { RiskState } from '../../../engine/src/types.ts';
 import type { Project, World } from '../../../shared/schema.ts';
 import { assetUrl } from '../api/client.ts';
 
@@ -20,6 +21,8 @@ export function WorldStage({ project, world, settings, tutorial, onComplete, onE
   const host = useRef<HTMLDivElement>(null);
   const engine = useRef<EngineHandle | null>(null);
   const [count, setCount] = useState({ done: 0, target: 1 });
+  const [risk, setRisk] = useState<RiskState | null>(null);
+  const [failed, setFailed] = useState<null | 'time' | 'lives'>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [paused, setPaused] = useState(false);
   const [touch, setTouch] = useState(isTouch());
@@ -40,6 +43,8 @@ export function WorldStage({ project, world, settings, tutorial, onComplete, onE
       qaAutopilot: new URLSearchParams(location.search).get('qa') === '1',
       callbacks: {
         onProgress: (done, target) => setCount({ done, target }),
+        onRisk: (r) => setRisk(r),
+        onFail: (reason) => setFailed(reason),
         onComplete: () => completeRef.current(),
         onToast: (t) => {
           setToast(t);
@@ -87,6 +92,18 @@ export function WorldStage({ project, world, settings, tutorial, onComplete, onE
         <div className="hud-box count" aria-live="polite">
           {count.done}/{count.target}
         </div>
+        {risk?.secondsLeft != null && (
+          <div className={`hud-box clock${risk.secondsLeft <= 10 ? ' hurry' : ''}`} aria-live="off" title="Finish before the clock runs out">
+            ⏱ {Math.floor(risk.secondsLeft / 60)}:{String(risk.secondsLeft % 60).padStart(2, '0')}
+            {risk.attempt > 1 && <small> · try {risk.attempt}</small>}
+          </div>
+        )}
+        {risk?.lives != null && (
+          <div className="hud-box hearts" title={`${risk.livesLeft} of ${risk.lives} hearts left`} aria-label={`${risk.livesLeft} of ${risk.lives} hearts left`}>
+            {Array.from({ length: risk.lives }, (_, i) => (i < (risk.livesLeft ?? 0) ? '❤️' : '🤍')).join('')}
+            {risk.secondsLeft == null && risk.attempt > 1 && <small> · try {risk.attempt}</small>}
+          </div>
+        )}
         <div className="spacer" />
         <button className="icon-btn" title={settings.muted ? 'Sound on' : 'Mute'} onClick={() => onSettings({ muted: !settings.muted })}>
           {settings.muted ? '🔇' : '🔊'}
@@ -97,6 +114,31 @@ export function WorldStage({ project, world, settings, tutorial, onComplete, onE
       </div>
       {toast && <div className="toast">{toast}</div>}
       {touch && needsMove && !paused && <TouchControls engine={engine} horizontal={mech === 'catch'} dash={settings.dashEnabled && project.settings.abilities.dash} />}
+      {failed && (
+        <div className="overlay">
+          <div className="panel fail-panel" role="alertdialog" aria-label="Stage failed">
+            <div className="fail-icon">{failed === 'time' ? '⏰' : '💔'}</div>
+            <h2>{failed === 'time' ? "Time's up!" : 'Out of hearts!'}</h2>
+            <p>Every hero stumbles sometimes. This stage starts over — with a brand-new challenge.</p>
+            <div className="opts">
+              <button
+                className="p-btn gold"
+                autoFocus
+                onClick={() => {
+                  setFailed(null);
+                  setCount({ done: 0, target: count.target });
+                  engine.current?.retry();
+                }}
+              >
+                Try again
+              </button>
+              <button className="p-btn" onClick={onExit}>
+                Back to map
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {paused && (
         <div className="overlay">
           <div className="panel">

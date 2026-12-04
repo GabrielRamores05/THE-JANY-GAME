@@ -138,7 +138,8 @@ export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; m
       id: '__practice-ch',
       title: 'Practice',
       objective: `Walk to the ${project.settings.prologue.practiceItem.label} and pick it up.`,
-      config: { mechanic: 'collect', items: [project.settings.prologue.practiceItem], dropZones: [], wanderers: null },
+      config: { mechanic: 'collect', items: [project.settings.prologue.practiceItem], dropZones: [], wanderers: null, itemsPerRound: null, solidSpots: true },
+      risk: { timeLimitSec: null, lives: null },
       rewardId: null,
     },
   };

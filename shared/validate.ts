@@ -77,7 +77,13 @@ export function validateProject(p: Project): Issue[] {
         err(`${cfg}.dropZones`, 'DROPZONE_MISMATCH', `${w.title}: each item needs exactly one marked spot (${c.items.length} items, ${c.dropZones.length} spots).`);
       c.items.forEach((t, j) => refAsset(`${cfg}.items[${j}].assetId`, t.assetId, 'image'));
       c.wanderers?.characterIds.forEach((id, j) => refChar(`${cfg}.wanderers.characterIds[${j}]`, id));
+      if (c.itemsPerRound && c.itemsPerRound > c.items.length)
+        warn(`${cfg}.itemsPerRound`, 'ITEMS_PER_ROUND', `${w.title}: ${c.itemsPerRound} items per round, but only ${c.items.length} items exist — all are used each round.`);
+      if (ch.risk.timeLimitSec && c.itemsPerRound && c.itemsPerRound >= c.items.length)
+        warn(`${cfg}.itemsPerRound`, 'TIMED_SAME_ITEMS', `${w.title}: a new try brings back the same items (in new places). Add more items than "items per round" for new things each try.`);
     }
+    if (ch.risk.lives && (c.mechanic === 'collect' || c.mechanic === 'dialogue' || (c.mechanic === 'rescue' && !c.hazard)))
+      warn(`${base}.challenge.risk.lives`, 'LIVES_UNUSED', `${w.title}: hearts are set, but this challenge has no way to lose one (add a clock, or a river/cliff for rescues).`);
     if (c.mechanic === 'rescue') {
       c.characterIds.forEach((id, j) => refChar(`${cfg}.characterIds[${j}]`, id));
       if (new Set(c.characterIds).size !== c.characterIds.length) err(`${cfg}.characterIds`, 'DUPLICATE_TARGET', `${w.title}: a character is listed twice.`);

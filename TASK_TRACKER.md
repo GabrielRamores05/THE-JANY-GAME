@@ -47,6 +47,10 @@ Legend: [ ] pending · [~] in progress · [x] done (evidence in `docs/QA_RECORD.
 - [x] Preview test tools + deep links + Creator shortcuts (TST-01)
 - [x] Backup before DB migrations; launcher restarts after updates (SAFE-01)
 - [x] Owner testing guide `docs/OWNER_TESTING_GUIDE.md`
+- [x] FIX-01…05 risk in every stage (clock/hearts, fail → try again with new arrangement), solid furniture, river rescue, kittens hiding yarn
+- [x] VIS-HERO celebrant bigger + full body in the finale; FIX-06 2× rendering
+- [ ] Owner: playtest the new clocks/hearts and tune them (Creator → ⚠️ Risk)
+- [ ] Visual polish slice (FIX-06 continued): richer world scenery and finer character art; real portraits/sprites from the owner
 - [ ] Owner: play and evaluate (fun, visuals, characters, story, difficulty, controls, finale, Creator) → feedback
 - [ ] Developer: iterate on the feedback
 

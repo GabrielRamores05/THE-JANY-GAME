@@ -78,6 +78,21 @@ E2E tests (isolated data folder, port 4299):
 
 **Test-method limits:** the playthroughs use the **QA autopilot** (`?qa=1`), which steers the hero and selects cards through the real mechanics. It proves every world is completable and that state saves. It does **not** judge fun, difficulty, readability or pacing; that is the owner's playtest. Offline is checked by inspecting requests, not by unplugging the network.
 
+### 2026-12-04 (night, later): owner feedback FIX-01…06, VIS-HERO
+Commands run, real results:
+- `npm run typecheck` → exit 0
+- `npx vitest run` → **32/32** (6 files); the health check now reports `dbMigration: 3`
+- `npm run build` → OK
+- `E2E_SEED_JANY=1 npx playwright test` → **15/15** passed (1.9 min), including:
+  - *FIX-01/02/04 timed collect*: the clock shows; pausing freezes it; at 0 the "Time's up" panel appears; **Try again** shows "try 2" with the count reset
+  - *FIX-03/04 river rescue*: with 1 heart and fast drift, a character falls in → "Out of hearts" → Try again restores the heart
+  - *Main project, all 7 worlds* with the new clocks and hearts: completed by the autopilot (the loop clicks **Try again** if an attempt fails; at most 3 retries per world are allowed)
+- `npm audit` → 0 vulnerabilities
+- Live database: migration 003 ran with an automatic `before-migration-003` backup; `private/jany/apply-risk.ts` took a `before-risk-update` backup and then set the risk values on the 7 worlds (merge only; other edits kept).
+- Visual check (screenshots at 1366×768, live project): World 1 furniture + clock; World 2 river, hearts, warning rings; World 4 kittens + clock; finale reunion with the full-body celebrant in the centre. Found and fixed: a rescued dog covered the hero's face (followers now keep their distance and stay behind her).
+
+**Not verified:** whether the clocks and heart counts feel right to a human. The autopilot only proves each stage can be completed. This needs the owner's playtest.
+
 ### Defects found and fixed this session
 | ID | Defect | Found by | Fix |
 |---|---|---|---|
@@ -119,5 +134,7 @@ E2E tests (isolated data folder, port 4299):
 | L-7 | Touch controls not tested on a real touch device | Minor | Desktop Chrome is the target |
 | L-8 | Transfer import replaces everything (no merge); editing on two PCs in parallel would lose changes | Process | Edit on one PC at a time (guide §B) |
 | L-9 | ~~GitHub push not done~~ Done (GH-01): private `egx77/GIFTQUEST`, audited before each push | — | — |
-| L-10 | Phaser in-world graphics render at 960×540 and are scaled up: slightly soft on very large screens (no distortion). Dialogue, menus and finale are crisp. | Minor visual | Acceptable for Dec 9; a higher internal resolution is possible later |
+| L-10 | ~~Phaser graphics soft on large screens~~ Fixed (FIX-06): rendered at 2× (1920×1080) | — | — |
+| L-12 | Clock/heart values are first guesses (autopilot timing only), not tuned by a human | Gameplay | Owner playtest → adjust in Creator → ⚠️ Risk |
+| L-13 | Characters are still simple generated cartoons; "more realistic" art needs real portraits/sprites or a new drawn style | Visual | Owner uploads + next visual-polish slice |
 | L-11 | Real full screen on an external display and actual audio output could not be verified automatically | Rehearsal | Guide §E checklist on the laptop and projector |

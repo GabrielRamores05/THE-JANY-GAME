@@ -19,9 +19,11 @@ export function defaultMechanicConfig(m: MechanicId): MechanicConfig {
         items: [1, 2, 3].map((i) => ({ id: `item-${i}`, label: `Item ${i}`, icon: '⭐', assetId: null })),
         dropZones: [],
         wanderers: null,
+        itemsPerRound: null,
+        solidSpots: true,
       };
     case 'rescue':
-      return { mechanic: 'rescue', characterIds: [], wanderers: null };
+      return { mechanic: 'rescue', characterIds: [], wanderers: null, hazard: null };
     case 'catch':
       return { mechanic: 'catch', items: [{ id: 'treat', label: 'Treat', icon: '🍪', assetId: null }], target: 8, speed: 1 };
     case 'match':
@@ -56,7 +58,7 @@ export function newWorld(id: string, sortOrder: number, mechanic: MechanicId = '
     backgroundAssetId: null,
     musicAssetId: null,
     cast: [],
-    challenge: { id: `${id}-challenge`, title: 'Challenge', objective: '', config: defaultMechanicConfig(mechanic), rewardId: null },
+    challenge: { id: `${id}-challenge`, title: 'Challenge', objective: '', config: defaultMechanicConfig(mechanic), rewardId: null, risk: { timeLimitSec: null, lives: null } },
   };
 }
 
