@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04 (night, final) — painted look (FIX-09)
+- Painterly characters: expressive glossy eyes, layered hair, cel-shading, rim light, boots and belts, texture filter.
+- Atmosphere: mountains in haze, sun rays, light motes, rich painted meadow, brush texture, colour grade.
+
 ## 2026-12-04 (night, last) — storybook detail (FIX-08)
 - Drawn furniture for put-away spots; gold "belongs here" badges; outlined labels; no pasted edge decor.
 - Breathing and walking animation; painted grain and warm light.

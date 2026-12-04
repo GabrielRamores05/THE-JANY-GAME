@@ -240,8 +240,36 @@ export class WorldScene extends Phaser.Scene {
       ctx.fillRect(0, 0, 512, 512);
       c.refresh();
     }
-    this.add.image(860, 40, 'warmlight').setDisplaySize(1100, 900).setAlpha(0.28).setBlendMode(Phaser.BlendModes.SCREEN).setDepth(7990);
+    this.add.image(860, 40, 'warmlight').setDisplaySize(1100, 900).setAlpha(0.14).setBlendMode(Phaser.BlendModes.SCREEN).setDepth(7990);
     this.add.tileSprite(480, 270, 960, 540, 'grain').setAlpha(0.06).setBlendMode(Phaser.BlendModes.OVERLAY).setDepth(7995);
+    // brushstroke canvas texture: short strokes in varied directions, like paint on canvas
+    if (!this.textures.exists('brush')) {
+      const c = this.textures.createCanvas('brush', 512, 512)!;
+      const ctx = c.getContext();
+      ctx.fillStyle = 'rgb(128,128,128)';
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 2600; i++) {
+        const x = Math.random() * 512, y = Math.random() * 512, a = (Math.random() - 0.5) * 1.2 + (Math.random() < 0.5 ? 0.6 : -0.9);
+        const l = 6 + Math.random() * 16, v = 128 + (Math.random() - 0.5) * 70;
+        ctx.strokeStyle = `rgba(${v},${v},${v},0.55)`;
+        ctx.lineWidth = 1 + Math.random() * 2.5;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+        ctx.stroke();
+      }
+      c.refresh();
+    }
+    this.add.tileSprite(480, 270, 960, 540, 'brush').setAlpha(0.07).setBlendMode(Phaser.BlendModes.OVERLAY).setDepth(7996);
+    // cinematic grade (WebGL only): gentle vignette, richer colour and contrast
+    if (this.game.renderer.type === Phaser.WEBGL && !this.cfg.reducedMotion) {
+      const fx = this.cameras.main.postFX;
+      fx.addVignette(0.5, 0.5, 0.95, 0.32);
+      const cm = fx.addColorMatrix();
+      cm.saturate(0.22);
+      cm.contrast(0.1, true);
+    }
   }
 
   private drawBackground() {

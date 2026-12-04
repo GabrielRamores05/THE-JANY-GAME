@@ -109,6 +109,15 @@ Commands run, real results:
 - Visual check (live World 1): fixed a character hidden behind the wardrobe and tall furniture under the top bar.
 - **Not verified by a human:** whether the 40 s World 1 clock is still fair with the new collision.
 
+### 2026-12-04 (night, final): FIX-09 painted look
+- `npm run typecheck` → exit 0 · vitest **32/32** · build OK · `E2E_SEED_JANY=1 npx playwright test` → **15/15** (1.8 min) · npm audit 0
+- Visual iterations at 1366×768 on the live project:
+  1. Bloom made the scene foggy → removed.
+  2. Rays and warm light over the characters washed them out → moved behind them and reduced.
+  3. The meadow was pale → repainted.
+  4. Close-up (760 px): the rim light was too hard and the hair cap too thin → softened and given volume.
+- **Not verified by a human:** whether the owner finds this close enough to the reference.
+
 ### Defects found and fixed this session
 | ID | Defect | Found by | Fix |
 |---|---|---|---|

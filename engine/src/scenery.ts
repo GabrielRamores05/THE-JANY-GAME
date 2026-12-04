@@ -30,6 +30,8 @@ export function drawScenery(scene: Phaser.Scene, kind: SceneKind, theme: Theme, 
     else if (kind === 'market') drawCobbles(g, ground, rand);
     else drawGrass(g, ground, rand);
   }
+  if (kind !== 'house' && kind !== 'city') drawSunRays(scene, reducedMotion);
+  drawMotes(scene, kind, reducedMotion);
   // soft vignette for depth
   const v = scene.add.graphics().setDepth(-1500);
   v.fillGradientStyle(0x000000, 0x000000, 0x000000, 0x000000, 0, 0, 0.22, 0.22).fillRect(0, 440, 960, 100);
@@ -38,7 +40,9 @@ export function drawScenery(scene: Phaser.Scene, kind: SceneKind, theme: Theme, 
 }
 
 function drawSky(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics, sky: number, rand: () => number, reducedMotion: boolean) {
-  g.fillGradientStyle(dark(sky, 0.08), dark(sky, 0.08), light(sky, 0.55), light(sky, 0.55), 1).fillRect(0, 0, 960, H + 20);
+  const top = mix(dark(sky, 0.12), 0x5b7fc7, 0.25);
+  g.fillGradientStyle(top, top, sky, sky, 1).fillRect(0, 0, 960, H * 0.55);
+  g.fillGradientStyle(sky, sky, mix(light(sky, 0.5), 0xffe2b0, 0.45), mix(light(sky, 0.5), 0xffe2b0, 0.45), 1).fillRect(0, H * 0.55, 960, H * 0.45 + 20);
   for (let r = 90; r > 10; r -= 16) g.fillStyle(0xfff4d6, 0.08).fillCircle(830, 46, r); // sun glow
   g.fillStyle(0xfffbe8, 0.95).fillCircle(830, 46, 18);
   for (let i = 0; i < 4; i++) {
@@ -51,7 +55,55 @@ function drawSky(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics, sky: numbe
   }
 }
 
+function drawMountains(g: Phaser.GameObjects.Graphics, sky: number, rand: () => number) {
+  // distant painted mountains in blue haze, snow on the peaks
+  const far = mix(light(sky, 0.2), 0x8fa3c8, 0.45), near = mix(far, 0x6f7fa3, 0.35);
+  for (const [col, base, hMin, hMax, step] of [[far, H - 6, 70, 120, 150], [near, H + 2, 40, 80, 120]] as const) {
+    for (let x = -80; x < 1040; x += step * (0.7 + rand() * 0.6)) {
+      const hgt = hMin + rand() * (hMax - hMin), w = step * (1.2 + rand() * 0.6);
+      g.fillStyle(col, 1).fillTriangle(x - w / 2, base, x, base - hgt, x + w / 2, base);
+      g.fillStyle(light(col, 0.18), 1).fillTriangle(x, base - hgt, x + w / 2, base, x + w * 0.12, base);
+      if (col === far) g.fillStyle(0xffffff, 0.85).fillTriangle(x - w * 0.12, base - hgt * 0.72, x, base - hgt, x + w * 0.12, base - hgt * 0.72);
+    }
+  }
+  g.fillGradientStyle(light(sky, 0.6), light(sky, 0.6), light(sky, 0.6), light(sky, 0.6), 0, 0, 0.75, 0.75).fillRect(0, H - 60, 960, 70); // haze
+}
+
+function drawSunRays(scene: Phaser.Scene, reducedMotion: boolean) {
+  const r = scene.add.graphics().setDepth(-1800).setBlendMode(Phaser.BlendModes.ADD);
+  for (let i = 0; i < 7; i++) {
+    const a = 1.75 + i * 0.16, len = 900;
+    const x2 = 830 + Math.cos(a) * len, y2 = 46 + Math.sin(a) * len;
+    const x3 = 830 + Math.cos(a + 0.06) * len, y3 = 46 + Math.sin(a + 0.06) * len;
+    r.fillStyle(0xfff1c8, 0.05).fillTriangle(830, 46, x2, y2, x3, y3);
+  }
+  if (!reducedMotion) scene.tweens.add({ targets: r, alpha: { from: 1, to: 0.55 }, duration: 3800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+}
+
+function drawMotes(scene: Phaser.Scene, kind: SceneKind, reducedMotion: boolean) {
+  if (!scene.textures.exists('mote')) {
+    const c = scene.textures.createCanvas('mote', 32, 32)!;
+    const ctx = c.getContext();
+    const gr = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(255,255,240,1)');
+    gr.addColorStop(0.35, 'rgba(255,244,200,0.6)');
+    gr.addColorStop(1, 'rgba(255,240,200,0)');
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, 32, 32);
+    c.refresh();
+  }
+  if (reducedMotion) return;
+  // floating pollen / dust in the light (glowing fireflies in the city)
+  scene.add.particles(0, 0, 'mote', {
+    x: { min: 0, max: 960 }, y: { min: H - 40, max: 540 },
+    lifespan: 7000, speedX: { min: -8, max: 8 }, speedY: { min: -14, max: -4 },
+    scale: { start: 0.35, end: 0.1 }, alpha: { start: 0.85, end: 0 },
+    frequency: 260, quantity: 1, blendMode: 'ADD', tint: kind === 'city' ? 0x9fe3ff : 0xfff1c8,
+  }).setDepth(7985);
+}
+
 function drawHills(g: Phaser.GameObjects.Graphics, sky: number, ground: number, rand: () => number, kind: SceneKind) {
+  drawMountains(g, sky, rand);
   const far = mix(ground, light(sky, 0.4), 0.6), mid = mix(ground, sky, 0.3);
   g.fillStyle(far, 1);
   for (let i = 0; i < 6; i++) g.fillEllipse(i * 200 - 40 + rand() * 60, H + 8, 320, 90 + rand() * 30);
@@ -68,15 +120,23 @@ function drawHills(g: Phaser.GameObjects.Graphics, sky: number, ground: number, 
 }
 
 function drawGrass(g: Phaser.GameObjects.Graphics, ground: number, rand: () => number) {
-  g.fillGradientStyle(dark(ground, 0.1), dark(ground, 0.1), light(ground, 0.08), light(ground, 0.08), 1).fillRect(0, H + 14, 960, 540 - H);
-  for (let i = 0; i < 36; i++) g.fillStyle(rand() < 0.5 ? 0xffffff : 0x000000, 0.04).fillEllipse(rand() * 960, H + 30 + rand() * 380, 80 + rand() * 160, 24 + rand() * 40);
-  for (let i = 0; i < 900; i++) {
+  // painted meadow: rich green, lighter in the distance, deeper in the foreground, with sunlit and shaded patches
+  const far = mix(ground, 0x7fb860, 0.35), nearC = mix(ground, 0x2f6b25, 0.55);
+  g.fillGradientStyle(far, far, nearC, nearC, 1).fillRect(0, H + 14, 960, 540 - H);
+  for (let i = 0; i < 26; i++) g.fillStyle(0xfff3b0, 0.07 + rand() * 0.05).fillEllipse(rand() * 960, H + 40 + rand() * 340, 120 + rand() * 220, 30 + rand() * 50);
+  for (let i = 0; i < 22; i++) g.fillStyle(0x163d14, 0.08 + rand() * 0.06).fillEllipse(rand() * 960, H + 60 + rand() * 340, 140 + rand() * 200, 26 + rand() * 40);
+  for (let i = 0; i < 1500; i++) {
     const x = rand() * 960, y = H + 18 + rand() * (540 - H), k = (y - H) / (540 - H);
-    g.lineStyle(1 + k, rand() < 0.5 ? dark(ground, 0.2) : light(ground, 0.18), 0.55);
-    g.lineBetween(x, y, x + (rand() * 4 - 2), y - (3 + k * 6) * (0.6 + rand() * 0.6));
+    const len = (3 + k * 9) * (0.6 + rand() * 0.6), lean = rand() * 5 - 2.5;
+    g.lineStyle(1 + k * 1.4, dark(mix(far, nearC, k), 0.25), 0.55).lineBetween(x, y, x + lean, y - len);
+    if (rand() < 0.35) g.lineStyle(1, light(mix(far, nearC, k), 0.35), 0.6).lineBetween(x + lean * 0.6, y - len * 0.6, x + lean, y - len);
   }
-  const fl = [0xffffff, 0xfff176, 0xf8bbd0, 0xb39ddb];
-  for (let i = 0; i < 60; i++) g.fillStyle(fl[i % fl.length], 0.9).fillCircle(rand() * 960, H + 24 + rand() * 360, 1.4 + rand() * 1.4);
+  const fl = [0xffffff, 0xfff176, 0xf8bbd0, 0xb39ddb, 0xffab91];
+  for (let i = 0; i < 90; i++) {
+    const x = rand() * 960, y = H + 24 + rand() * 380, r = 1.4 + rand() * 1.8 * ((y - H) / 380 + 0.4);
+    g.fillStyle(0x2f6b25, 0.6).fillCircle(x + 0.6, y + 0.8, r);
+    g.fillStyle(fl[i % fl.length], 0.95).fillCircle(x, y, r);
+  }
 }
 
 function drawPavement(g: Phaser.GameObjects.Graphics, ground: number, rand: () => number) {
