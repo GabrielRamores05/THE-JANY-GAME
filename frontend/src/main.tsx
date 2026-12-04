@@ -1,0 +1,31 @@
+import { StrictMode, useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import './styles/tokens.css';
+import { Dashboard } from './creator/Dashboard.tsx';
+import { Workspace } from './creator/Workspace.tsx';
+import { PlayerApp } from './player/PlayerApp.tsx';
+
+/** Minimal hash router: #/  ·  #/project/:id/:section  ·  #/play/:id  ·  #/preview/:id */
+function useRoute() {
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const on = () => setHash(location.hash);
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+}
+
+function App() {
+  const [a, b, c] = useRoute();
+  if (a === 'play' && b) return <PlayerApp key={'play' + b} projectId={b} mode="play" />;
+  if (a === 'preview' && b) return <PlayerApp key={'prev' + b} projectId={b} mode="preview" />;
+  if (a === 'project' && b) return <Workspace key={b} projectId={b} section={c ?? 'overview'} />;
+  return <Dashboard />;
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

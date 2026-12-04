@@ -1,0 +1,80 @@
+/* GIFTQUEST design tokens (UX-001: plum & gold creator, cute cartoon player). DEV-013: plain CSS. */
+:root {
+  --plum-900: #1c1630;
+  --plum-800: #29213f;
+  --plum-700: #3b2f5c;
+  --plum-600: #4f3f7a;
+  --plum-500: #6a55a0;
+  --lavender-100: #f6f1fc;
+  --lavender-200: #e9ddf7;
+  --lavender-300: #d8c6f0;
+  --gold-200: #fff1d0;
+  --gold-300: #ffdc96;
+  --gold-500: #f2b84b;
+  --gold-700: #c9a24a;
+  --white: #ffffff;
+  --ink: #241c36;
+  --muted: #6b6082;
+  --ok: #2f8a4c;
+  --ok-bg: #dff5e4;
+  --warn: #9a6400;
+  --warn-bg: #fff2d6;
+  --err: #b3261e;
+  --err-bg: #fde4e2;
+  --info-bg: #e7f0ff;
+
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --shadow-1: 0 2px 8px rgba(41, 33, 63, 0.12);
+  --shadow-2: 0 10px 30px rgba(41, 33, 63, 0.22);
+  --focus: 0 0 0 3px var(--gold-300), 0 0 0 5px var(--plum-800);
+
+  --font-ui: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-play: 'Trebuchet MS', 'Segoe UI', 'Comic Sans MS', system-ui, sans-serif;
+  --font-emoji: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background: var(--lavender-100);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
