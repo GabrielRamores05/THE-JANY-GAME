@@ -4,6 +4,7 @@
 - Glossy 3D-movie-style characters (rounded shading, specular highlights, big glossy eyes).
 - Creator → Characters → **Appearance**: skin/fur, hair, eyes, hair style (incl. big curly), earrings, hair clip, pearls, moustache & goatee.
 - Migration 004 (`characters.look`).
+- Appearance also offers glasses and a long-curly hair style.
 
 ## 2026-12-04 (night, final) — painted look (FIX-09)
 - Painterly characters: expressive glossy eyes, layered hair, cel-shading, rim light, boots and belts, texture filter.

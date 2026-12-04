@@ -107,13 +107,14 @@ export const zCharacter = z.object({
       skin: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().default(null),
       hair: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().default(null),
       eyes: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().default(null),
-      hairStyle: z.enum(['auto', 'long', 'short', 'curly']).default('auto'),
+      hairStyle: z.enum(['auto', 'long', 'short', 'curly', 'longCurly']).default('auto'),
       earrings: z.boolean().default(false),
       hairClip: z.boolean().default(false),
       pearls: z.boolean().default(false),
       facialHair: z.boolean().default(false),
+      glasses: z.boolean().default(false),
     })
-    .default({ skin: null, hair: null, eyes: null, hairStyle: 'auto', earrings: false, hairClip: false, pearls: false, facialHair: false }),
+    .default({ skin: null, hair: null, eyes: null, hairStyle: 'auto', earrings: false, hairClip: false, pearls: false, facialHair: false, glasses: false }),
   assets: z.partialRecord(z.enum(CHARACTER_SLOTS), zId.nullable()).default({}),
 });
 export type Character = z.infer<typeof zCharacter>;

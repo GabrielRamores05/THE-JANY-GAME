@@ -103,8 +103,8 @@ function humanSvg(h: number, accent: string, hero: boolean, id: string, look: Pa
   const hair = look.hair ?? pick(HAIR, h, 7);
   const iris = look.eyes ?? pick(['#6B4423', '#3F7FBF', '#4E8A4A', '#8A5A2B', '#5B6B8C'], h, 15);
   const pants = pick(PANTS, h, 17);
-  const curly = look.hairStyle === 'curly';
-  const long = look.hairStyle === 'long' ? true : look.hairStyle === 'short' || curly ? false : hero || ((h >>> 9) & 1) === 1;
+  const curly = look.hairStyle === 'curly' || look.hairStyle === 'longCurly';
+  const long = look.hairStyle === 'long' || look.hairStyle === 'longCurly' ? true : look.hairStyle === 'short' || curly ? false : hero || ((h >>> 9) & 1) === 1;
   // big curly hair: a cloud of glossy curls around the head (behind), plus curls over the forehead (front)
   const curl = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}ha)"/>`;
   const curlsBack = curly
@@ -174,6 +174,7 @@ ${spec(48, 28, 6, 3, 0.25)}`}
 ${look.earrings ? `<circle cx="34" cy="55.5" r="3" fill="none" stroke="url(#${id}go)" stroke-width="1.5"/><circle cx="94" cy="55.5" r="3" fill="none" stroke="url(#${id}go)" stroke-width="1.5"/>` : ''}
 ${look.pearls ? `<circle cx="34" cy="55" r="1.4" fill="#E9C770"/><ellipse cx="34" cy="59.5" rx="2.6" ry="3.2" fill="#FFFDF6" stroke="#D9CDB8" stroke-width="0.5"/><circle cx="94" cy="55" r="1.4" fill="#E9C770"/><ellipse cx="94" cy="59.5" rx="2.6" ry="3.2" fill="#FFFDF6" stroke="#D9CDB8" stroke-width="0.5"/>` : ''}
 ${look.facialHair ? `<path d="M55 61.5 Q60 58.5 64 60.5 Q68 58.5 73 61.5 Q68 61 64 62.3 Q60 61 55 61.5 Z" fill="${hair}" opacity="0.85"/><path d="M60 70 Q64 74.5 68 70 Q64 72 60 70 Z" fill="${hair}" opacity="0.8"/>` : ''}
+${look.glasses ? `<g fill="#FFFFFF" fill-opacity="0.12" stroke="#2A2024" stroke-width="1.8"><rect x="43" y="39" width="19" height="16" rx="6"/><rect x="66" y="39" width="19" height="16" rx="6"/></g><path d="M62 45 Q64 43 66 45 M43 44 L35 42 M85 44 L93 42" stroke="#2A2024" stroke-width="1.6" fill="none"/><path d="M46 42 L50 40" stroke="#FFFFFF" stroke-width="1.2" opacity="0.7"/><path d="M69 42 L73 40" stroke="#FFFFFF" stroke-width="1.2" opacity="0.7"/>` : ''}
 ${look.hairClip ? `<path d="M76 18 L88 30" stroke="#E9C770" stroke-width="2" stroke-linecap="round"/><circle cx="87" cy="29" r="3" fill="#FFFDF6"/><circle cx="86" cy="28" r="1" fill="#FFFFFF"/><circle cx="87" cy="29" r="3" fill="none" stroke="#D9CDB8" stroke-width="0.6"/>` : ''}
 ${tiara}`;
 }

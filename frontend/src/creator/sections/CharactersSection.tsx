@@ -116,6 +116,7 @@ export function CharactersSection({ ctx }: { ctx: WorkspaceCtx }) {
                       <option value="long">Long</option>
                       <option value="short">Short</option>
                       <option value="curly">Big curly</option>
+                      <option value="longCurly">Long curly</option>
                     </select>
                   </Field>
                 )}
@@ -138,6 +139,11 @@ export function CharactersSection({ ctx }: { ctx: WorkspaceCtx }) {
               {d.species === 'human' && (
                 <label className="check">
                   <input type="checkbox" checked={d.look.facialHair} onChange={(e) => setD({ ...d, look: { ...d.look, facialHair: e.target.checked } })} /> Moustache &amp; goatee
+                </label>
+              )}
+              {d.species === 'human' && (
+                <label className="check">
+                  <input type="checkbox" checked={d.look.glasses} onChange={(e) => setD({ ...d, look: { ...d.look, glasses: e.target.checked } })} /> Glasses
                 </label>
               )}
             </div>
