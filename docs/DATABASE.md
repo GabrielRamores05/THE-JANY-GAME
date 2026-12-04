@@ -16,7 +16,7 @@
 
 ## Migrations
 - Files: `backend/src/db/migrations/NNN_name.sql`, applied in numeric order, each inside a transaction. Applied versions are recorded in `schema_migrations(version, name, applied_at)`.
-- Current: **001_init** (schema version 1). `GET /api/v1/health` reports `dbMigration`.
+- Current: **002_greeting_sample** (adds `greetings.is_sample`, CNT-06), after **001_init** (schema version 1). `GET /api/v1/health` reports `dbMigration`.
 - Adding a change means a **new** file (`002_….sql`). Never edit an applied migration. Bump `SCHEMA_VERSION` in `shared/schema.ts` only when the project JSON contract changes, and add an upgrade step to `packageService.parse` for older packages (newer packages are refused).
 - Command: `node backend/src/cli.ts migrate`.
 
@@ -52,3 +52,6 @@ Import checks the entry-name whitelist, sizes, each file's SHA-256 against the m
 ## Backups
 `POST /api/v1/backups`, the CLI `backup [label]`, `BACKUP_JANY_GAME.cmd`, or automatically once a day when the launcher starts. Each backup contains `giftquest.sqlite` (made with `VACUUM INTO`, a consistent snapshot), a copy of `media/`, and `manifest.json`.
 Restore (`POST /api/v1/backups/:name/restore` or `restore <name>`) first makes a `before-restore` safety backup, then swaps in the DB and media and reopens the database.
+
+## Transfer file (`*.gqtransfer`, DEV-016)
+Whole-installation move to another PC: a `VACUUM INTO` DB snapshot, all of `media/`, and the gitignored `private/` folder, zipped with a `transfer.json` SHA-256 manifest. With a passphrase the zip is encrypted with AES-256-GCM, using a key derived by scrypt (N=2^15) from a random salt. Import checks the format, the allowed paths (no traversal), the manifest membership and every checksum **before** changing anything. It then takes a `before-restore` safety backup (which includes a copy of `private/`) and restores through the normal backup path. CLI: `transfer-export [out]`, `transfer-import <file>`; the passphrase is read from `GIFTQUEST_TRANSFER_PASSPHRASE`. Import refuses to run while the service is running.

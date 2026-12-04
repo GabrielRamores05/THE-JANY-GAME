@@ -6,7 +6,7 @@ Legend: [ ] pending · [~] in progress · [x] done (evidence in `docs/QA_RECORD.
 - [x] Inspect Starter Kit; verify checksums; environment check — 2026-12-04
 - [x] Readiness assessment — `docs/DEVELOPMENT_READINESS_ASSESSMENT.md`
 - [x] Owner authorisation; DEV-009…DEV-015; content decisions — 2026-12-04
-- [ ] Owner: confirm the presentation device (acceptance #17)
+- [x] Presentation device confirmed: separate Windows laptop (DEV-016)
 
 ## P0 — foundation (DEV-015) · FR-001, FR-002
 - [x] Local git, .gitignore (private/, data/, exports, secrets, builds)
@@ -33,7 +33,8 @@ Legend: [ ] pending · [~] in progress · [x] done (evidence in `docs/QA_RECORD.
 - [x] Private seed: 28 characters (H01–H09, D01–D12, C01–C07), 7 worlds per Annex B, 7 keys, prologue, intros, finale
 - [x] Messenger = a configurable existing dog; W6–7 family cast configurable
 - [ ] Owner: photos / cartoon portraits / sprites + permissions (Creator → Characters)
-- [ ] Owner: authentic greetings (Creator → Finale & Greetings → approve)
+- [x] 9 labelled sample greetings (CNT-06), preview-only
+- [ ] Owner: replace samples with authentic greetings (untick sample, approve)
 - [ ] Owner (optional): 22 reasons, gift reveal, music, backgrounds
 - [ ] Content freeze target Dec 7 18:00 (editing still allowed Dec 8)
 
@@ -42,12 +43,20 @@ Legend: [ ] pending · [~] in progress · [x] done (evidence in `docs/QA_RECORD.
 - [x] Tests: API 17, unit 7, E2E 8 (full 7-world run, editors, UI export/import, UI backup/restore, offline assertion, privacy guard)
 - [x] Docs: README, AGENTS, CLAUDE, amendments, database, traceability, QA record
 
+## Laptop transfer (DEV-016/017)
+- [x] Transfer file (encrypted, checksummed) + EXPORT_/IMPORT_PERSONAL_CONTENT launchers
+- [x] Full-screen mode; screen-size check; offline resources verified; Node 24 pinned
+- [x] Install/transfer/recovery guide `docs/INSTALL_AND_TRANSFER.md`
+- [x] Clean-clone install + transfer rehearsal on the desktop
+- [ ] Owner: create private GitHub repo → authorise push (developer then adds the remote and pushes)
+- [ ] Owner: laptop install (guide §A) + transfer (§B)
+
 ## Dec 8 — integration & rehearsal
 - [ ] Manual backup before editing (BACKUP_JANY_GAME)
 - [ ] Owner full human playthrough (fun, difficulty, readability) → fix list
 - [ ] Restore rehearsal on real data via the UI (then restore the latest)
 - [ ] Unplugged-network run
-- [ ] Presentation-device run: launcher + full playthrough + sound check
+- [ ] Laptop run: guide §C checklist (offline, full screen, projector, full playthrough, sound)
 - [ ] Export a `.giftquest.zip` safety copy to a private USB stick (owner)
 - [ ] Minor: replace `confirm()` in Story with a modal (L-4)
 

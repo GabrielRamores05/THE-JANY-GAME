@@ -14,12 +14,14 @@ GIFTQUEST turns someone's story into a small, cute, cartoon video game. A **Crea
 | Stop the game service | double-click `STOP_JANY_GAME.cmd` |
 | Make a backup now | double-click `BACKUP_JANY_GAME.cmd` (also automatic once a day on start) |
 | Restore a backup | Creator → **Export & Backup** → *Restore…* (a safety backup is taken first) |
-| Move a game to another PC | Creator → **Export & Backup** → *Export* (a `.giftquest.zip`), then *Import* on the other PC (import always creates a copy) |
+| **Set up the presentation laptop** | Follow **`docs/INSTALL_AND_TRANSFER.md`**: clone the program, double-click START, then move your content with `EXPORT_PERSONAL_CONTENT.cmd` (desktop) → USB → `IMPORT_PERSONAL_CONTENT.cmd` (laptop) |
+| Move one game to another PC | Creator → **Export & Backup** → *Export* (a `.giftquest.zip`), then *Import* on the other PC (import always creates a copy) |
+| Full screen | **Full Screen** on the title screen, the ⛶ button bottom-right, or press `F` (Esc leaves) |
 | Replace a photo or cartoon | Creator → **Characters** → choose the person or pet → *Upload / Replace* in a slot |
 
 **Recovery:** if the launcher shows a red PROBLEM, follow its instructions. The usual fix is to run `STOP_JANY_GAME`, then `START_JANY_GAME` again, or restart the PC. The address must stay `127.0.0.1:4222`. Your data stays in `data\` and `data\backups\`. Logs are in `data\logs\`.
 
-**Controls:** arrow keys or WASD to move, Space to talk, Shift to dash (optional), Esc to pause. Touch screens get on-screen controls.
+**Controls:** arrow keys or WASD to move, Space to talk, Shift to dash (optional), Esc to pause, F for full screen. Touch screens get on-screen controls.
 
 ## For developers
 See **AGENTS.md** for the rules, the code map and the commands. Key documents:

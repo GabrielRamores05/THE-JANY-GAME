@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-04 (late) — laptop transfer, sample greetings, full screen
+- **DEV-016 transfer file:** `EXPORT_PERSONAL_CONTENT.cmd` / `IMPORT_PERSONAL_CONTENT.cmd` move the DB, media and `private/` as one encrypted, checksummed `.gqtransfer` file; safety backup before import; CLI `transfer-export`/`transfer-import`.
+- **DEV-017:** full-screen mode (button, title menu, `F`); screen-size check script; Node 24 pinned (`engines`, `.nvmrc`).
+- **CNT-06:** greetings get an `isSample` flag (migration 002), labelled in the Creator and preview, hidden from the player unless approved; 9 private sample greetings.
+- **Fixed D-3:** malformed requests returned 500 instead of 4xx.
+- **Docs:** `docs/INSTALL_AND_TRANSFER.md`; DECISION_LOG DEV-016/017, CNT-06/07, DEV-011 amended; QA record.
+- **Tests:** 27 unit/API, 10 E2E; clean-clone install rehearsal.
+
 ## 2026-12-04 (night) — playable release candidate
 - **Creator Dashboard:** dashboard; and the workspace sections Overview/checklist, Game Settings, Celebrant DNA, Characters (5 replaceable slots), Story & Dialogue, Worlds & Challenges, Rewards, Finale & Greetings, Asset Library, Export & Backup.
 - **Player:** title, prologue dialogue, practice area, world map with keys, world intros, Phaser challenges with HUD/pause/retry/mute, reward screen, finale sequence, credits/replay; preview mode with separate progress.

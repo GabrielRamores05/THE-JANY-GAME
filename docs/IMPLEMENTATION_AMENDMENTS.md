@@ -43,3 +43,10 @@ Chrome ──http://127.0.0.1:4222──►  Fastify (backend/src/app.ts)
 - DEV-015 added backend, DB, storage and launcher work that the IndexedDB plan did not have. On **Dec 4** the following are done and tested: foundation, backend, SQLite, storage, frontend, engine, the full creator, all 7 worlds with 28 characters, the finale, export/import, backup/restore and the launcher. This is ahead of the Dec 5–7 milestones.
 - **The remaining risk is content and human validation, not code:** real photos and cartoon art (all characters are generated placeholders), authentic family greetings (none yet), optional music, an owner playthrough for fun and difficulty, and the **presentation-device test** (acceptance #17).
 - Mitigations: the daily automatic backup on launch; a manual backup before Dec 8 editing; a rehearsal on Dec 8 on the presentation device; the content freeze target Dec 7 18:00 with editing still possible on Dec 8.
+
+## 6. Owner responses of 2026-12-04 (DEV-016, DEV-017, CNT-06, CNT-07)
+- **Presentation device = a separate Windows laptop.** The program goes by private GitHub (no push until authorised). Personal content goes by the encrypted transfer file on USB. Setup, transfer, rehearsal and recovery: `docs/INSTALL_AND_TRANSFER.md`. A clean-clone install with transfer import was rehearsed on the desktop in a different folder (see QA record). The real laptop run is still pending (acceptance #17).
+- **Doc 05/08 impact:** deployment is now "clone + first-run `npm ci` + transfer import" instead of copying the folder. L-6 (first install needs internet) stays and is covered by step A of the guide.
+- **Doc 07 impact:** new checks: transfer round trip, encryption, tamper and traversal rejection (unit); sample-greeting labelling and full-screen (E2E); clean-clone rehearsal (manual, recorded).
+- **Content:** sample greetings (CNT-06) are flagged end to end and never shown to the player unless explicitly approved. Placeholders continue under CNT-07 / DEV-014.
+- **Schedule:** no change to Dec 9. Owner tasks: create the private repo and authorise the push; install on the laptop; transfer; rehearse by Dec 8.

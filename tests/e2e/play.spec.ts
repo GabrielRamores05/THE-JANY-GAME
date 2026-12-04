@@ -84,6 +84,28 @@ test('FR-019: unapproved greeting hidden in play, shown in preview', async ({ pa
   expect(prev.greetings.length).toBeGreaterThan(play.greetings.length);
 });
 
+test('CNT-06: sample greetings are labelled in the Creator, preview-only', async ({ page }) => {
+  const id = await projectId(page, DEMO);
+  const play = (await (await page.request.get(`/api/v1/projects/${id}/snapshot?mode=play`)).json()).project;
+  expect(play.greetings.some((g: { isSample: boolean }) => g.isSample)).toBe(false);
+  await page.goto(`/#/project/${id}/finale`);
+  await expect(page.getByText('SAMPLE GREETING').first()).toBeVisible();
+  const boxes = page.getByRole('checkbox', { name: /Sample text/ });
+  const checked = await boxes.evaluateAll((els) => els.filter((e) => (e as HTMLInputElement).checked).length);
+  expect(checked).toBe(1); // demo has exactly one sample greeting (g3)
+});
+
+test('Full-screen mode toggles from the player', async ({ page }) => {
+  const id = await projectId(page, DEMO);
+  await page.goto(`/#/preview/${id}`);
+  const btn = page.locator('.fs-btn');
+  await expect(btn).toBeVisible();
+  await btn.click();
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  await page.keyboard.press('f');
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+});
+
 test('DEV-014: character portrait replaced through the creator without code changes', async ({ page }) => {
   const id = await projectId(page, DEMO);
   await page.goto(`/#/project/${id}/characters`);

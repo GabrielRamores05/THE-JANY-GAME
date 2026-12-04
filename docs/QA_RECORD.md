@@ -4,6 +4,23 @@ Results are **actual** runs on the development PC: Windows 11 Pro, Node 24.15.0,
 
 ## Run log
 
+### 2026-12-04 (late): laptop transfer, sample greetings, full screen (DEV-016/017, CNT-06)
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `npm run typecheck` | **0 errors** |
+| Unit + API | `npm test` | **27/27 passed** (4 files; new: transfer round trip with encryption and wrong passphrase, tamper/extra-entry/traversal rejection, malformed request → 4xx) |
+| Build | `npm run build` | OK; scan of `dist/` finds **no external resource URLs** (only spec/doc strings such as w3.org namespaces) and no web fonts |
+| E2E (Chrome) | `E2E_SEED_JANY=1 npx playwright test` | **10/10 passed** (new: 9 sample greetings labelled in the Creator and absent from play; 10 full-screen on/off via button and `F`) |
+| Audit | `npm audit --omit=dev` | 0 vulnerabilities |
+| **Clean-clone install rehearsal** (on the desktop, simulating the laptop) | `git clone` into a different folder **with spaces** → `npm ci` (31 s) → encrypted transfer export from the real data → wrong passphrase (rejected, nothing changed) → correct passphrase → `npm run build` → the clone's own E2E suite → serve the imported DB on a test port | **PASS.** The clone contains no `private/` or `data/`. After import: 2 projects, Jany project 28 characters, 4 private files restored, safety backup created. Clone E2E **8/8** (it was cloned before the 2 newest tests were added) incl. the 7-world run seeded from the *transferred* private files. Imported DB served: preview 9 sample greetings, play 0. Listener bound to 127.0.0.1 only. No dev-PC paths in the logs. **Media transfer** is proven by the unit test only, because the real project has no uploads yet. |
+| Screen sizes | `node scripts/screen-sizes.mjs <dir>` | 1024×768, 1280×800, 1366×768, 1536×864 @125 %, 1920×1080, 2560×1600 @150 %: the 16:9 stage scales and letterboxes with **no scrolling**. Screenshots reviewed. |
+| Launcher | parse check of `scripts/launcher.ps1` | 0 parse errors. The interactive EXPORT/IMPORT wrappers were **not** run by double-click (they prompt for a passphrase); the CLI commands they call were run above. **OWNER** to try them. |
+
+### Defects found and fixed (late session)
+| ID | Defect | Found by | Fix |
+|---|---|---|---|
+| D-3 | A DELETE request carrying `content-type: application/json` with an empty body returned **500** instead of 4xx | Applying the sample greetings via the API | Framework 4xx errors keep their status (`errors.ts`); regression test added |
+
 ### 2026-12-04 (night): P1, content seed and launcher
 | Check | Command | Result |
 |---|---|---|
@@ -48,21 +65,23 @@ E2E tests (isolated data folder, port 4299):
 | 9 | All 28 records present | **PASS** | E2E 5 (9 humans, 12 dogs, 7 cats) |
 | 10 | Progress and rewards saved | **PASS** | API; E2E 5 |
 | 11 | Finale reachable | **PASS** | E2E 2 and 5 reach the credits |
-| 12 | Greetings presented | **PARTIAL** | Mechanism works (demo greeting shown; unapproved hidden). **No authentic Jany greetings supplied yet**; the seed has one hidden placeholder. |
+| 12 | Greetings presented | **PARTIAL** | Mechanism works: approved greetings shown, unapproved hidden. 9 **sample** greetings are labelled in the Creator and preview and hidden from the player (CNT-06, E2E 9). **No authentic greetings yet.** |
 | 13 | Export and import work | **PASS** | API round trip with media; tamper and traversal rejected; E2E 7 via the UI |
 | 14 | Backups restore | **PASS (test data)** | API + E2E 8 via the UI. Rehearse on the real data on Dec 8. |
 | 15 | Works offline during gameplay | **PASS (request inspection)** | E2E 2 and 5: zero external requests. Unplugged run: Dec 8. |
 | 16 | Engine runs a second project without core changes | **PASS** | The demo project plays start → finale on the same build |
-| 17 | Intended device tested | **NOT DONE** | Only the development PC so far. Owner to confirm whether this PC is the presentation device; otherwise run the launcher and a playthrough there. |
+| 17 | Intended device tested | **NOT DONE** | Presentation device = separate Windows laptop (DEV-016). A clean-clone install + transfer was rehearsed on the desktop only. **Owner:** install on the laptop and run the checklist in `docs/INSTALL_AND_TRANSFER.md` §C by Dec 8. |
 | 18 | No private assets in git or sent externally | **PASS** | `privacy.test.ts`; no git remote; loopback binding; E2E no external requests |
 
 ## Open limitations
 | ID | Item | Severity | Plan |
 |---|---|---|---|
 | L-1 | All characters use generated cartoon placeholders (no photos or art yet) | Content | Owner uploads via Characters (no rebuild needed) |
-| L-2 | No authentic greetings yet | Content | Enter them in Finale & Greetings and tick approved |
+| L-2 | No authentic greetings yet (9 labelled samples in place) | Content | Replace each sample's text, untick “sample”, tick approved |
 | L-3 | No music supplied; sound effects are synthesised; sound is muted by default | Content | Optional |
 | L-4 | The Story section uses a browser `confirm()` to delete a scene | Minor UX | Replace with a modal |
 | L-5 | Running the launcher with its output piped (e.g. `… \| Select-String`) waits on the server's inherited handle | Dev-only | A normal double-click is unaffected (verified) |
-| L-6 | First install needs internet for `npm ci` (already done on this PC) | Deployment | Copy the whole folder incl. `node_modules`, or install once online |
+| L-6 | First install needs internet for `npm ci` | Deployment | Install on the laptop while online (guide step A); play is offline |
 | L-7 | Touch controls not tested on a real touch device | Minor | Desktop Chrome is the target |
+| L-8 | Transfer import replaces everything (no merge); editing on two PCs in parallel would lose changes | Process | Edit on one PC at a time (guide §B) |
+| L-9 | GitHub push not done; no remote configured | Waiting | Owner confirms the private repo and authorises the push |
