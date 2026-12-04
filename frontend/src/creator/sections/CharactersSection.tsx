@@ -86,9 +86,60 @@ export function CharactersSection({ ctx }: { ctx: WorkspaceCtx }) {
               <Field label="Relationship">
                 <Text value={d.relationship} onChange={(v) => setD({ ...d, relationship: v })} placeholder="e.g. Sister, Best friend, Family dog" />
               </Field>
-              <Field label="Placeholder colour">
+              <Field label="Clothes colour">
                 <input type="color" value={d.color ?? '#B49BE0'} onChange={(e) => setD({ ...d, color: e.target.value })} style={{ height: 40, width: '100%' }} />
               </Field>
+            </div>
+            {/* FIX-10: appearance of the drawn figure, so it can resemble the real person (until a photo/sprite is uploaded) */}
+            <div className="card" style={{ marginBottom: 12 }}>
+              <b>🎨 Appearance of the drawn character</b>
+              <p className="small muted">Make the figure look like the real person or pet. Empty = picked automatically. An uploaded photo or portrait becomes the face.</p>
+              <div className="grid cols-2">
+                {(['skin', 'hair', 'eyes'] as const).map((k) => (
+                  <Field key={k} label={{ skin: d.species === 'human' ? 'Skin tone' : 'Fur colour', hair: d.species === 'human' ? 'Hair colour' : 'Ears / markings', eyes: 'Eye colour' }[k]}>
+                    <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                      <input type="color" aria-label={k} value={d.look[k] ?? '#888888'} onChange={(e) => setD({ ...d, look: { ...d.look, [k]: e.target.value.toUpperCase() } })} style={{ height: 36, width: 64 }} />
+                      {d.look[k] ? (
+                        <button className="btn small" onClick={() => setD({ ...d, look: { ...d.look, [k]: null } })}>
+                          Auto
+                        </button>
+                      ) : (
+                        <span className="small muted">auto</span>
+                      )}
+                    </div>
+                  </Field>
+                ))}
+                {d.species === 'human' && (
+                  <Field label="Hair style">
+                    <select value={d.look.hairStyle} onChange={(e) => setD({ ...d, look: { ...d.look, hairStyle: e.target.value as Character['look']['hairStyle'] } })}>
+                      <option value="auto">Auto</option>
+                      <option value="long">Long</option>
+                      <option value="short">Short</option>
+                      <option value="curly">Big curly</option>
+                    </select>
+                  </Field>
+                )}
+              </div>
+              {d.species === 'human' && (
+                <label className="check">
+                  <input type="checkbox" checked={d.look.earrings} onChange={(e) => setD({ ...d, look: { ...d.look, earrings: e.target.checked } })} /> Earrings
+                </label>
+              )}
+              {d.species === 'human' && (
+                <label className="check">
+                  <input type="checkbox" checked={d.look.hairClip} onChange={(e) => setD({ ...d, look: { ...d.look, hairClip: e.target.checked } })} /> Hair clip
+                </label>
+              )}
+              {d.species === 'human' && (
+                <label className="check">
+                  <input type="checkbox" checked={d.look.pearls} onChange={(e) => setD({ ...d, look: { ...d.look, pearls: e.target.checked } })} /> Pearl earrings &amp; necklace
+                </label>
+              )}
+              {d.species === 'human' && (
+                <label className="check">
+                  <input type="checkbox" checked={d.look.facialHair} onChange={(e) => setD({ ...d, look: { ...d.look, facialHair: e.target.checked } })} /> Moustache &amp; goatee
+                </label>
+              )}
             </div>
             <Field label="Story role">
               <Text value={d.role} onChange={(v) => setD({ ...d, role: v })} placeholder="e.g. Kingdom guide, Chef" />

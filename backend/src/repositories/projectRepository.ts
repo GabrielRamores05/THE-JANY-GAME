@@ -7,6 +7,7 @@ import type { Db } from '../db/database.ts';
 import { tx } from '../db/database.ts';
 import {
   SCHEMA_VERSION,
+  zCharacter,
   zFinale,
   zGameSettings,
   zProfile,
@@ -119,6 +120,7 @@ export class ProjectRepository {
       isHero: !!r.is_hero,
       sortOrder: r.sort_order,
       color: r.color,
+      look: zCharacter.shape.look.parse(j(r.look, {})),
       assets: slots.get(r.id) ?? {},
     }));
 
@@ -288,13 +290,13 @@ export class ProjectRepository {
     tx(this.db, () => {
       this.db
         .prepare(
-          `INSERT INTO characters (project_id, id, name, species, relationship, role, description, permission, is_hero, sort_order, color)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO characters (project_id, id, name, species, relationship, role, description, permission, is_hero, sort_order, color, look)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(project_id, id) DO UPDATE SET name=excluded.name, species=excluded.species, relationship=excluded.relationship,
              role=excluded.role, description=excluded.description, permission=excluded.permission, is_hero=excluded.is_hero,
-             sort_order=excluded.sort_order, color=excluded.color`,
+             sort_order=excluded.sort_order, color=excluded.color, look=excluded.look`,
         )
-        .run(pid, c.id, c.name, c.species, c.relationship, c.role, c.description, c.permission, b(c.isHero), c.sortOrder, c.color);
+        .run(pid, c.id, c.name, c.species, c.relationship, c.role, c.description, c.permission, b(c.isHero), c.sortOrder, c.color, JSON.stringify(c.look ?? {}));
       this.db.prepare('DELETE FROM character_assets WHERE project_id = ? AND character_id = ?').run(pid, c.id);
       const ins = this.db.prepare('INSERT INTO character_assets (project_id, character_id, slot, asset_id) VALUES (?, ?, ?, ?)');
       for (const [slot, aid] of Object.entries(c.assets)) if (aid) ins.run(pid, c.id, slot, aid);

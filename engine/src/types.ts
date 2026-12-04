@@ -41,7 +41,7 @@ export type EngineHandle = {
   setVirtualInput(input: { x: number; y: number; action?: boolean; dash?: boolean }): void;
 };
 
-export type CharacterRef = Pick<Character, 'id' | 'name' | 'species' | 'color' | 'isHero' | 'assets'>;
+export type CharacterRef = Pick<Character, 'id' | 'name' | 'species' | 'color' | 'isHero' | 'assets'> & { look?: Character['look'] };
 
 /** Render scale (FIX-06): the canvas is drawn at 2× the 960×540 logical size so it stays sharp on TVs/projectors. */
 export const RENDER_SCALE = 2;

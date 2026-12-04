@@ -101,6 +101,19 @@ export const zCharacter = z.object({
   sortOrder: z.number().int().default(0),
   /** Placeholder colour (hex) used by the generated cartoon placeholder. */
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().default(null),
+  /** FIX-10: appearance of the generated figure, so it can resemble the real person/pet. null/auto = picked from the name. */
+  look: z
+    .object({
+      skin: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().default(null),
+      hair: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().default(null),
+      eyes: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().default(null),
+      hairStyle: z.enum(['auto', 'long', 'short', 'curly']).default('auto'),
+      earrings: z.boolean().default(false),
+      hairClip: z.boolean().default(false),
+      pearls: z.boolean().default(false),
+      facialHair: z.boolean().default(false),
+    })
+    .default({ skin: null, hair: null, eyes: null, hairStyle: 'auto', earrings: false, hairClip: false, pearls: false, facialHair: false }),
   assets: z.partialRecord(z.enum(CHARACTER_SLOTS), zId.nullable()).default({}),
 });
 export type Character = z.infer<typeof zCharacter>;

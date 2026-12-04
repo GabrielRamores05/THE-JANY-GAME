@@ -63,7 +63,7 @@ export function newWorld(id: string, sortOrder: number, mechanic: MechanicId = '
 }
 
 export function newCharacter(id: string, name: string, species: Character['species'], sortOrder: number): Character {
-  return { id, name, species, relationship: '', role: '', description: '', permission: 'pending', isHero: false, sortOrder, color: null, assets: {} };
+  return { id, name, species, relationship: '', role: '', description: '', permission: 'pending', isHero: false, sortOrder, color: null, look: { skin: null, hair: null, eyes: null, hairStyle: 'auto', earrings: false, hairClip: false, pearls: false, facialHair: false }, assets: {} };
 }
 
 export type NewProjectInput = {
