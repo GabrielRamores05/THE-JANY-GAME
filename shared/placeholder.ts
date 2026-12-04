@@ -46,7 +46,7 @@ const dark = (c: string, t = 0.25) => mix(c, '#000000', t);
 export function headCircle(species: string) {
   if (species === 'dog') return { x: 64, y: 50, r: 27 };
   if (species === 'cat') return { x: 64, y: 54, r: 25 };
-  return { x: 64, y: 27, r: 19 };
+  return { x: 64, y: 34, r: 24 };
 }
 
 /** Full-body figure, 128×160 viewBox, natural proportions with soft shading, transparent background. */
@@ -58,7 +58,12 @@ export function placeholderSpriteSvg(c: PlaceholderInput): string {
   if (c.species === 'dog') body = dogSvg(h, accent, id, c.look);
   else if (c.species === 'cat') body = catSvg(h, accent, id, c.look);
   else body = humanSvg(h, accent, !!c.isHero, id, c.look);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 160" width="128" height="160">${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 160" width="128" height="160"><defs>${outline(id)}</defs><g filter="url(#${id}ol)">${body}</g></svg>`;
+}
+
+/** FIX-13: clean dark cartoon outline around the whole figure. */
+function outline(id: string) {
+  return `<filter id="${id}ol" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.1" result="d"/><feFlood flood-color="#2A1E2E"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
 }
 
 /** Round head-and-shoulders portrait with name banner, 256×256. */
@@ -73,7 +78,7 @@ export function placeholderPortraitSvg(c: PlaceholderInput): string {
 <defs><clipPath id="${id}clip"><circle cx="128" cy="118" r="104"/></clipPath>
 <radialGradient id="${id}bg" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="${light(accent, 0.55)}"/><stop offset="1" stop-color="${dark(accent, 0.1)}"/></radialGradient></defs>
 <circle cx="128" cy="118" r="108" fill="#FFFFFF"/><circle cx="128" cy="118" r="104" fill="url(#${id}bg)"/>
-<g clip-path="url(#${id}clip)"><g transform="translate(${128 - hc.x * s},${118 - hc.y * s}) scale(${s})">${inner}</g></g>
+${outline(id)}<g clip-path="url(#${id}clip)"><g filter="url(#${id}ol)"><g transform="translate(${128 - hc.x * s},${118 - hc.y * s}) scale(${s})">${inner}</g></g></g>
 <rect x="38" y="206" width="180" height="38" rx="19" fill="#29213F"/>
 <text x="128" y="231" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFDC96" text-anchor="middle">${escapeXml(c.name.slice(0, 16))}</text>
 </svg>`;
@@ -81,7 +86,9 @@ export function placeholderPortraitSvg(c: PlaceholderInput): string {
 
 /** FIX-10 glossy 3D look: every rounded form is lit from the upper left, with a soft specular highlight. */
 function sphere(id: string, name: string, c: string) {
-  return `<radialGradient id="${id}${name}" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="${light(c, 0.26)}"/><stop offset="0.28" stop-color="${light(c, 0.05)}"/><stop offset="0.7" stop-color="${c}"/><stop offset="1" stop-color="${dark(c, 0.42)}"/></radialGradient>`;
+  // FIX-13 cel shading: flat base colour with one crisp, cooler shadow band (light from the upper left) and a thin lit rim
+  const sh = mix(dark(c, 0.3), '#3A2A6A', 0.12);
+  return `<linearGradient id="${id}${name}" gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="104" y2="0"><stop offset="0" stop-color="${light(c, 0.18)}"/><stop offset="0.24" stop-color="${light(c, 0.18)}"/><stop offset="0.24" stop-color="${c}"/><stop offset="0.7" stop-color="${c}"/><stop offset="0.7" stop-color="${sh}"/><stop offset="1" stop-color="${sh}"/></linearGradient>`;
 }
 function soft(id: string) {
   return `<filter id="${id}sf" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1"/></filter><filter id="${id}sf2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>`;
@@ -93,28 +100,28 @@ function vivid(c: string, amt = 0.25, maxL = 1) {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
   if (mx === mn) return c;
   const d = mx - mn;
+  if (d < 0.08) return c; // near-greys and creams stay as they are
   let sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
   let hue = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
   hue /= 6;
   sat = Math.min(1, sat + amt * (1 - sat) * 0.9);
   // pastel clothes → a deeper version of the same colour (whites and greys stay as they are)
-  const L = sat > 0.15 ? Math.min(l, maxL) : l;
+  const L = d > 0.18 ? Math.min(l, maxL) : l;
   const q = L < 0.5 ? L * (1 + sat) : L + sat - L * sat, p = 2 * L - q;
   const f = (t: number) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
   [r, g, b] = [f(hue + 1 / 3), f(hue), f(hue - 1 / 3)];
   return '#' + [r, g, b].map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
 }
 
-/** FIX-11 realistic eye: almond shape, iris with depth, pupil, catch-light, upper lid; mirrored left/right. */
+/** FIX-13 cartoon eye: large outlined oval, big iris and pupil, bright catch-light; mirrored left/right. */
 function eyeReal(id: string, cx: number, cy: number, lash: boolean, side: -1 | 1) {
   const o = side;
-  return `<path d="M${cx - 4.3} ${cy} Q${cx} ${cy - 3.4} ${cx + 4.3} ${cy} Q${cx} ${cy + 2.7} ${cx - 4.3} ${cy} Z" fill="url(#${id}ew)"/>
-<circle cx="${cx}" cy="${cy + 0.1}" r="2.25" fill="url(#${id}ir)"/>
-<circle cx="${cx}" cy="${cy + 0.1}" r="1.05" fill="#0D0A0C"/>
-<circle cx="${cx + 0.75}" cy="${cy - 0.75}" r="0.65" fill="#FFFFFF"/>
-<path d="M${cx - 4.5} ${cy + 0.2} Q${cx} ${cy - 3.8} ${cx + 4.5} ${cy + 0.2}" stroke="#1E1416" stroke-width="1.15" fill="none" stroke-linecap="round"/>
-<path d="M${cx - 3.6} ${cy - 3.3} Q${cx} ${cy - 5} ${cx + 3.6} ${cy - 3.3}" stroke="#000" stroke-width="0.5" fill="none" opacity="0.25"/>
-${lash ? `<path d="M${cx + o * 4.4} ${cy - 0.2} L${cx + o * 5.8} ${cy - 1.6} M${cx + o * 3.4} ${cy - 1.9} L${cx + o * 4.4} ${cy - 3.3}" stroke="#1E1416" stroke-width="0.7" stroke-linecap="round"/>` : ''}`;
+  return `<ellipse cx="${cx}" cy="${cy}" rx="3.5" ry="4.4" fill="#FFFFFF" stroke="#2A1E2E" stroke-width="0.7"/>
+<ellipse cx="${cx + o * 0.3}" cy="${cy + 0.5}" rx="2.5" ry="3.3" fill="url(#${id}ir)"/>
+<ellipse cx="${cx + o * 0.3}" cy="${cy + 0.7}" rx="1.3" ry="1.9" fill="#120C10"/>
+<ellipse cx="${cx + o * 0.3 + 0.9}" cy="${cy - 0.8}" rx="0.9" ry="1.1" fill="#FFFFFF"/>
+<path d="M${cx - 3.8} ${cy - 1.8} Q${cx} ${cy - 5.6} ${cx + 3.8} ${cy - 1.8}" stroke="#2A1E2E" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+${lash ? `<path d="M${cx + o * 3.4} ${cy - 2.6} L${cx + o * 5} ${cy - 3.8}" stroke="#2A1E2E" stroke-width="0.9" stroke-linecap="round"/>` : ''}`;
 }
 
 /** FIX-11: realistic proportions (about 4 heads tall), symmetrical front pose, vivid colours. */
@@ -130,16 +137,16 @@ function humanSvg(h: number, accent0: string, hero: boolean, id: string, look: P
   const skirt = !hero && long && ((h >>> 19) & 1) === 1;
   const sym = (pts: number[][], f: (x: number, y: number, r: number) => string) =>
     pts.map(([dx, y, r]) => (dx === 0 ? f(64, y, r) : f(64 - dx, y, r) + f(64 + dx, y, r))).join('');
-  const curl = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}ha)"/>`;
+  const curl = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}ha)" stroke="${dark(hair, 0.45)}" stroke-width="0.7"/><path d="M${x - r * 0.5} ${y - r * 0.35} Q${x} ${y - r * 0.75} ${x + r * 0.45} ${y - r * 0.4}" stroke="${light(hair, 0.35)}" stroke-width="0.8" fill="none"/>`;
   const curlsBack = curly ? sym([[0, 3, 8.5], [10, 4.5, 8.5], [18, 9.5, 8], [24, 17, 7.5], [26, 26, 7], [25, 35, 6.5]], curl) : '';
   const curlsFront = curly ? sym([[0, 9.5, 5.5], [8, 10, 5.5], [14.5, 12.5, 5], [18.5, 18.5, 4.5]], curl) : '';
   const defs = `<defs>${soft(id)}
 ${sphere(id, 'sk', skin)}${sphere(id, 'sh', accent)}${sphere(id, 'pa', pants)}${sphere(id, 'ha', hair)}${sphere(id, 'bo', '#4A2E20')}${sphere(id, 'go', '#F5C84A')}${sphere(id, 'ge', '#E8336F')}
-<radialGradient id="${id}fa" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="${light(skin, 0.12)}"/><stop offset="0.7" stop-color="${skin}"/><stop offset="1" stop-color="${dark(skin, 0.22)}"/></radialGradient>
-<radialGradient id="${id}ir" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="${light(iris, 0.55)}"/><stop offset="0.6" stop-color="${iris}"/><stop offset="1" stop-color="${dark(iris, 0.6)}"/></radialGradient>
+<linearGradient id="${id}fa" gradientUnits="userSpaceOnUse" x1="48" y1="0" x2="80" y2="0"><stop offset="0" stop-color="${skin}"/><stop offset="0.8" stop-color="${skin}"/><stop offset="0.8" stop-color="${mix(dark(skin, 0.16), '#7A4A6A', 0.12)}"/><stop offset="1" stop-color="${mix(dark(skin, 0.16), '#7A4A6A', 0.12)}"/></linearGradient>
+<linearGradient id="${id}ir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${dark(iris, 0.35)}"/><stop offset="0.45" stop-color="${iris}"/><stop offset="1" stop-color="${light(iris, 0.35)}"/></linearGradient>
 <linearGradient id="${id}ew" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8D2D6"/><stop offset="0.45" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F2EDEF"/></linearGradient>
 </defs>`;
-  const spec = (x: number, y: number, rx: number, ry: number, o = 0.4) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#FFFFFF" opacity="${o}" filter="url(#${id}sf)"/>`;
+  const spec = (_x: number, _y: number, _rx: number, _ry: number, _o = 0.4) => ''; // FIX-13 cel look: no glossy blobs
   let lower: string;
   if (hero) {
     lower = `<path d="M49 90 Q64 86 79 90 Q90 118 95 147 Q64 155 33 147 Q38 118 49 90 Z" fill="url(#${id}sh)"/>
@@ -172,8 +179,8 @@ ${spec(55, 146.3, 2.5, 1.2, 0.5)}${spec(69, 146.3, 2.5, 1.2, 0.5)}`;
     : `<path d="M46 93 Q64 97 82 93 L82 98 Q64 102 46 98 Z" fill="#3A2418"/><rect x="60.5" y="94.5" width="7" height="5.5" rx="1.2" fill="none" stroke="#F2C14E" stroke-width="1.3"/>`;
   return `${defs}
 <ellipse cx="64" cy="153" rx="24" ry="4.5" fill="#000" opacity="0.28" filter="url(#${id}sf)"/>
-${curlsBack}
-${lower}
+<g transform="translate(0 12) translate(64 46) scale(1.25) translate(-64 -46)">${curlsBack}</g>
+<g transform="translate(0 18.6) scale(1 0.88)">${lower}
 <rect x="37.5" y="76" width="7" height="20" rx="3.5" fill="url(#${id}sk)"/><rect x="83.5" y="76" width="7" height="20" rx="3.5" fill="url(#${id}sk)"/>
 <ellipse cx="41" cy="98" rx="3.8" ry="4.8" fill="url(#${id}sk)"/><ellipse cx="87" cy="98" rx="3.8" ry="4.8" fill="url(#${id}sk)"/>
 <path d="M45 60 Q45 52 53 51 L75 51 Q83 52 83 60 L82 96 Q64 100 46 96 Z" fill="url(#${id}sh)"/>
@@ -183,21 +190,18 @@ ${spec(52, 64, 3, 8, 0.35)}${spec(76, 64, 3, 8, 0.15)}
 ${belt}
 <rect x="58" y="38" width="12" height="15" rx="4" fill="url(#${id}sk)"/>
 <ellipse cx="64" cy="45" rx="7" ry="3" fill="${dark(skin, 0.35)}" opacity="0.45" filter="url(#${id}sf)"/>
-${look.pearls ? Array.from({ length: 11 }, (_, i) => { const t = (i / 10) * Math.PI; return `<circle cx="${(64 - Math.cos(t) * 8.5).toFixed(1)}" cy="${(51 + Math.sin(t) * 6).toFixed(1)}" r="1.15" fill="#FFFDF6" stroke="#D9CDB8" stroke-width="0.3"/>`; }).join('') : ''}
-${hairBack}
+${look.pearls ? Array.from({ length: 11 }, (_, i) => { const t = (i / 10) * Math.PI; return `<circle cx="${(64 - Math.cos(t) * 8.5).toFixed(1)}" cy="${(51 + Math.sin(t) * 6).toFixed(1)}" r="1.15" fill="#FFFDF6" stroke="#D9CDB8" stroke-width="0.3"/>`; }).join('') : ''}</g>
+<g transform="translate(0 12) translate(64 46) scale(1.25) translate(-64 -46)">${hairBack}
 ${curly ? '' : `<ellipse cx="64" cy="19" rx="18.5" ry="15.5" fill="url(#${id}ha)"/>`}
 <ellipse cx="47.6" cy="28" rx="2.8" ry="4.5" fill="url(#${id}sk)"/><ellipse cx="80.4" cy="28" rx="2.8" ry="4.5" fill="url(#${id}sk)"/>
 <path d="M48 24 Q48 7.5 64 7.5 Q80 7.5 80 24 Q80 37 73 43.5 Q64 49 55 43.5 Q48 37 48 24 Z" fill="url(#${id}fa)"/>
 <ellipse cx="53.5" cy="34.5" rx="3.4" ry="2" fill="#FF5C7A" opacity="0.22" filter="url(#${id}sf)"/><ellipse cx="74.5" cy="34.5" rx="3.4" ry="2" fill="#FF5C7A" opacity="0.22" filter="url(#${id}sf)"/>
-${eyeReal(id, 57.6, 27, long, -1)}
-${eyeReal(id, 70.4, 27, long, 1)}
-<path d="M53 21.8 Q57.5 19.6 61.8 21.2 M66.2 21.2 Q70.5 19.6 75 21.8" stroke="${dark(hair, 0.1)}" stroke-width="1.35" fill="none" stroke-linecap="round"/>
-<path d="M62.6 28.5 Q62 32.2 61.6 33.3 Q64 34.9 66.4 33.3 Q66 32.2 65.4 28.5" fill="${dark(skin, 0.14)}" opacity="0.3"/>
-<path d="M63.6 28.5 L63.4 32" stroke="#FFFFFF" stroke-width="0.8" opacity="0.35" stroke-linecap="round"/>
-<ellipse cx="62.7" cy="33.6" rx="0.75" ry="0.45" fill="${dark(skin, 0.5)}"/><ellipse cx="65.3" cy="33.6" rx="0.75" ry="0.45" fill="${dark(skin, 0.5)}"/>
-<path d="M60 38 Q62 36.9 64 37.6 Q66 36.9 68 38 Q64 38.9 60 38 Z" fill="${lip}"/>
-<path d="M60.4 38.3 Q64 41.6 67.6 38.3 Q64 39.3 60.4 38.3 Z" fill="${light(lip, 0.18)}"/>
-<ellipse cx="64" cy="39.6" rx="1.3" ry="0.45" fill="#FFFFFF" opacity="0.35"/>
+${eyeReal(id, 57.2, 27.5, long, -1)}
+${eyeReal(id, 70.8, 27.5, long, 1)}
+<path d="M53 20.6 Q57.3 18.4 61.6 20 M66.4 20 Q70.7 18.4 75 20.6" stroke="${dark(hair, 0.1)}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<path d="M63.2 31.5 Q64 33.6 65.4 33" stroke="${dark(skin, 0.4)}" stroke-width="0.8" fill="none" stroke-linecap="round"/>
+<path d="M60 37.6 Q64 41.2 68 37.6 Q64 38.6 60 37.6 Z" fill="#8A2A3A" stroke="#2A1E2E" stroke-width="0.5"/>
+<path d="M61.3 38.4 Q64 39.4 66.7 38.4" stroke="${lip}" stroke-width="0.8" fill="none" opacity="0.8"/>
 ${curly ? curlsFront : `<path d="M46.5 30 Q44 3.5 64 3 Q84 3.5 81.5 30 Q80 19 73.5 15 Q68 15.2 64 12.2 Q60 15.2 54.5 15 Q48 19 46.5 30 Z" fill="url(#${id}ha)"/>
 <path d="M53 11 Q58 7.6 62 8.4 M66 8.4 Q70 7.6 75 11" stroke="#FFFFFF" stroke-width="1.6" fill="none" opacity="0.35" stroke-linecap="round" filter="url(#${id}sf)"/>`}
 ${look.earrings ? `<circle cx="47.6" cy="34" r="1.7" fill="none" stroke="url(#${id}go)" stroke-width="0.9"/><circle cx="80.4" cy="34" r="1.7" fill="none" stroke="url(#${id}go)" stroke-width="0.9"/>` : ''}
@@ -205,7 +209,7 @@ ${look.pearls ? `<circle cx="47.6" cy="32.6" r="0.8" fill="#E9C770"/><ellipse cx
 ${look.facialHair ? `<path d="M59.3 36.8 Q64 34.8 68.7 36.8 Q64 36.3 59.3 36.8 Z" fill="${hair}" opacity="0.9"/><path d="M61.4 42.6 Q64 46 66.6 42.6 Q64 43.6 61.4 42.6 Z" fill="${hair}" opacity="0.85"/>` : ''}
 ${look.glasses ? `<g fill="#FFFFFF" fill-opacity="0.12" stroke="#2A2024" stroke-width="0.95"><rect x="52.4" y="23.4" width="10.4" height="7.4" rx="2.4"/><rect x="65.2" y="23.4" width="10.4" height="7.4" rx="2.4"/></g><path d="M62.8 26 Q64 25 65.2 26 M52.4 26 L48.5 25.4 M75.6 26 L79.5 25.4" stroke="#2A2024" stroke-width="0.9" fill="none"/><path d="M54 25 L56 24 M66.8 25 L68.8 24" stroke="#FFFFFF" stroke-width="0.7" opacity="0.7"/>` : ''}
 ${look.hairClip ? `<circle cx="52.5" cy="15" r="1.5" fill="#FFFDF6" stroke="#D9CDB8" stroke-width="0.3"/><circle cx="75.5" cy="15" r="1.5" fill="#FFFDF6" stroke="#D9CDB8" stroke-width="0.3"/>` : ''}
-${tiara}`;
+${tiara}</g>`;
 }
 
 /** For pets the Appearance colours mean: skin = fur, hair = ears / markings, eyes = eyes. */
@@ -219,7 +223,7 @@ function dogSvg(h: number, accent: string, id: string, look: Partial<Character['
   const masked = !!look.skin && !!look.hair && lum(look.skin) <= 200 && lum(look.hair) < lum(look.skin) - 40;
   const chest = light(fur, fur === '#000000' || parseInt(fur.slice(1, 3), 16) < 80 ? 0.32 : 0.5);
   const eyeC = look.eyes ?? '#2A1810';
-  const spec = (x: number, y: number, rx: number, ry: number, o = 0.45) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#FFFFFF" opacity="${o}" filter="url(#${id}sf)"/>`;
+  const spec = (_x: number, _y: number, _rx: number, _ry: number, _o = 0.45) => ''; // FIX-13 cel look: no glossy blobs
   return `<defs>${soft(id)}${sphere(id, 'fu', fur)}${sphere(id, 'ea', dark(ear, 0.05))}${sphere(id, 'ch', chest)}${sphere(id, 'mu', masked ? mix(ear, fur, 0.25) : chest)}${sphere(id, 'co', accent)}${sphere(id, 'go', '#F2C14E')}
 <radialGradient id="${id}ey" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="${light(eyeC, 0.35)}"/><stop offset="0.6" stop-color="${eyeC}"/><stop offset="1" stop-color="#0D0806"/></radialGradient>
 <radialGradient id="${id}no" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#6B5A60"/><stop offset="1" stop-color="#120C0E"/></radialGradient></defs>
@@ -256,7 +260,7 @@ function catSvg(h: number, accent: string, id: string, look: Partial<Character['
   const pointed = pattern === 'curly';
   const chestC = !pointed && look.hair ? look.hair : light(fur, 0.45);
   const point = look.hair ?? dark(fur, 0.4);
-  const spec = (x: number, y: number, rx: number, ry: number, o = 0.45) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#FFFFFF" opacity="${o}" filter="url(#${id}sf)"/>`;
+  const spec = (_x: number, _y: number, _rx: number, _ry: number, _o = 0.45) => ''; // FIX-13 cel look: no glossy blobs
   return `<defs>${soft(id)}${sphere(id, 'fu', fur)}${sphere(id, 'ch', chestC)}${sphere(id, 'pt', point)}${sphere(id, 'co', accent)}${sphere(id, 'go', '#F2C14E')}${sphere(id, 'pk', '#F2A7B5')}
 <radialGradient id="${id}ce" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="#E4FF9E"/><stop offset="0.55" stop-color="#7DBA3E"/><stop offset="1" stop-color="#2E5A16"/></radialGradient></defs>
 <ellipse cx="64" cy="154" rx="30" ry="5" fill="#000" opacity="0.25" filter="url(#${id}sf)"/>

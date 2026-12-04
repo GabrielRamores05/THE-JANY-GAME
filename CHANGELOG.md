@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-05 — cel-shaded cartoon characters (FIX-13)
+- Flat bold colours with a crisp shadow, outlines, bigger heads and expressive eyes.
+
 ## 2026-12-05 — vivid colour (FIX-12)
 - Scenes, furniture, clothes and coats in saturated colour instead of pastels.
 
