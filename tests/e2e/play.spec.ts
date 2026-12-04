@@ -308,7 +308,7 @@ test('Main project: all 7 worlds playable start → finale (private seed)', asyn
   const list = await (await page.request.get('/api/v1/projects')).json();
   const p = list.find((x: { counts: { worlds: number } }) => x.counts.worlds === 7);
   expect(p).toBeTruthy();
-  expect(p.counts.characters).toBe(28);
+  expect(p.counts.characters).toBeGreaterThanOrEqual(28); // the owner may add characters (e.g. a new pet)
   expect(p.issues.errors).toBe(0);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
