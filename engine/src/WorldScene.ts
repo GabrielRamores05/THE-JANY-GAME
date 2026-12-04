@@ -210,7 +210,9 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private sizeCharacter(img: Phaser.GameObjects.Image, h: number) {
-    const s = h / img.height;
+    const key = img.texture.key;
+    const c = key.startsWith('char-') ? this.char(key.slice(5)) : null;
+    const s = (h * (c?.look?.size ?? 1)) / img.height;
     img.setScale(s);
     // FIX-08: everyone gently breathes (tiny vertical stretch), each at their own pace
     if (!this.cfg.reducedMotion) this.tweens.add({ targets: img, scaleY: { from: s, to: s * 1.022 }, duration: 1100 + this.rand() * 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });

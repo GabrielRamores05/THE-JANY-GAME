@@ -114,6 +114,7 @@ Commands run, real results:
 - `npm run typecheck` → exit 0 · vitest **32/32** · `E2E_SEED_JANY=1 npx playwright test` → **15/15** (2.1 min)
 - Visual check (rendered sheet): the hero, both parents, two siblings and one dog match the owner's description of the photos (colours, hair, jewellery). **Resemblance not yet judged by the owner.**
 - Fixed during the check: a gap between the dog/cat head and body (neck added).
+- 2026-12-05: all 29 characters have a look (one pet added by the owner; the dog rescue now has 13 dogs). Size option: vitest 32/32, Playwright 15/15 (E2E_SEED_JANY=1), dogs world screenshot shows 0/13.
 
 ### 2026-12-04 (night, final): FIX-09 painted look
 - `npm run typecheck` → exit 0 · vitest **32/32** · build OK · `E2E_SEED_JANY=1 npx playwright test` → **15/15** (1.8 min) · npm audit 0

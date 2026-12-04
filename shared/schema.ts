@@ -113,8 +113,10 @@ export const zCharacter = z.object({
       pearls: z.boolean().default(false),
       facialHair: z.boolean().default(false),
       glasses: z.boolean().default(false),
+      /** relative size in the worlds (1 = normal), e.g. 1.3 for the biggest dog */
+      size: z.number().min(0.6).max(1.6).default(1),
     })
-    .default({ skin: null, hair: null, eyes: null, hairStyle: 'auto', earrings: false, hairClip: false, pearls: false, facialHair: false, glasses: false }),
+    .default({ skin: null, hair: null, eyes: null, hairStyle: 'auto', earrings: false, hairClip: false, pearls: false, facialHair: false, glasses: false, size: 1 }),
   assets: z.partialRecord(z.enum(CHARACTER_SLOTS), zId.nullable()).default({}),
 });
 export type Character = z.infer<typeof zCharacter>;
