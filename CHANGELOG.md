@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-04 (night, last) — storybook detail (FIX-08)
+- Drawn furniture for put-away spots; gold "belongs here" badges; outlined labels; no pasted edge decor.
+- Breathing and walking animation; painted grain and warm light.
+- Feet-level collision for the hero; furniture keeps clear of characters; route-planning QA autopilot.
+
 ## 2026-12-04 (night, latest) — realistic look (FIX-07)
 - Semi-realistic generated characters (people, dogs, cats; celebrant in a gown with a tiara). Photos/portraits uploaded later become their faces.
 - Drawn scenery per world (`theme.scene`: house, meadow, village, farm, market, city) with a Creator selector; vignette; river with depth.

@@ -99,6 +99,16 @@ Commands run, real results:
 - Live data: `private/jany/apply-scenes.ts` set `theme.scene` on the 7 worlds (merge only). The service was restarted first, so the new schema field is stored.
 - **Not verified:** how real uploaded photos look on the new bodies (no real photos yet; the head-circle placement is shared code and covered by the build only).
 
+### 2026-12-04 (night, last): FIX-08 storybook detail
+- `npm run typecheck` → exit 0 · vitest **32/32** · build OK · `E2E_SEED_JANY=1 npx playwright test` → **15/15** (1.8 min) · npm audit 0
+- First full run after the furniture change: **2 failures**, both genuine:
+  1. *Main project*: the autopilot failed World 1 four times in a row (1/6 in 40 s). The screenshot showed the hero stuck against the cupboard: the push-away steering stalled. Also, the hero's collision box had grown with her size.
+  2. *Practice and demo*: after moving pickups to the feet, the autopilot still aimed the hero's middle, so it never reached the star.
+
+  Fixed with a feet-level collision box, feet-based pickup and rescue, and grid route-planning. Re-run: 15/15.
+- Visual check (live World 1): fixed a character hidden behind the wardrobe and tall furniture under the top bar.
+- **Not verified by a human:** whether the 40 s World 1 clock is still fair with the new collision.
+
 ### Defects found and fixed this session
 | ID | Defect | Found by | Fix |
 |---|---|---|---|

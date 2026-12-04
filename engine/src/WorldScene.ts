@@ -6,6 +6,7 @@ import Phaser from 'phaser';
 import { hashString } from '../../shared/placeholder.ts';
 import type { Character, MechanicConfig, Token } from '../../shared/schema.ts';
 import { drawScenery } from './scenery.ts';
+import { drawFurniture, furnitureKind } from './furniture.ts';
 import { artPlan, drawCircleImage, headCircle, placeholderSpriteUrl } from './art.ts';
 import { setSfxMuted, sfx } from './sfx.ts';
 import { RENDER_SCALE, VIEW, type CharacterRef, type WorldRunConfig } from './types.ts';
@@ -60,6 +61,10 @@ export class WorldScene extends Phaser.Scene {
   qaLast = 0;
   /** Solid round obstacles (furniture spots) — the QA autopilot steers around them. */
   obstacles: { x: number; y: number; r: number }[] = [];
+  /** Where supporting characters stand, so furniture and items keep clear of them (FIX-08). */
+  castSpots: { x: number; y: number }[] = [];
+  /** QA autopilot route (FIX-08) */
+  qaPath: { key: string; at: number; pts: { x: number; y: number }[] } | null = null;
   /** FIX-04 risk state */
   attempt = 1;
   livesLeft: number | null = null;
@@ -83,6 +88,8 @@ export class WorldScene extends Phaser.Scene {
     this.qaNext = null;
     this.qaLast = 0;
     this.obstacles = [];
+    this.castSpots = [];
+    this.qaPath = null;
     setSfxMuted(data.muted);
   }
 
@@ -181,7 +188,8 @@ export class WorldScene extends Phaser.Scene {
       // VIS-HERO: the celebrant is clearly the biggest figure, in a gown with a tiara, on a golden glow
       this.sizeCharacter(this.hero, this.moveMode === 'horizontal' ? 150 : 165);
       this.hero.body!.setCollideWorldBounds(true);
-      this.hero.body!.setSize(this.hero.width * 0.6, this.hero.height * 0.5).setOffset(this.hero.width * 0.2, this.hero.height * 0.45);
+      // FIX-08: collide with the feet only (top-down style), so she can walk close to furniture without snagging her shoulders
+      this.hero.body!.setSize(this.hero.width * 0.36, this.hero.height * 0.16).setOffset(this.hero.width * 0.32, this.hero.height * 0.82);
       const glow = this.add.ellipse(this.hero.x, this.hero.y, 110, 30, 0xffdc96, 0.75).setStrokeStyle(3, 0xc9a24a, 0.9);
       this.updaters.push(() => {
         const h = this.hero;
@@ -193,6 +201,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.moveMode === 'free') this.setupCast();
     this.setupMechanic(cfg);
     if (!this.cfg.tutorial) this.setupRisk();
+    this.paintedFinish();
     this.cfg.callbacks.onProgress(this.done, this.target);
     if (this.cfg.tutorial && this.moveMode === 'free') {
       this.toast('Move with the arrow keys / WASD (or the on-screen pad). Press Space to talk.');
@@ -203,6 +212,36 @@ export class WorldScene extends Phaser.Scene {
   private sizeCharacter(img: Phaser.GameObjects.Image, h: number) {
     const s = h / img.height;
     img.setScale(s);
+    // FIX-08: everyone gently breathes (tiny vertical stretch), each at their own pace
+    if (!this.cfg.reducedMotion) this.tweens.add({ targets: img, scaleY: { from: s, to: s * 1.022 }, duration: 1100 + this.rand() * 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+  }
+
+  /** FIX-08 painted finish: fine paper grain over everything + warm light from the upper right. */
+  private paintedFinish() {
+    if (!this.textures.exists('grain')) {
+      const c = this.textures.createCanvas('grain', 256, 256)!;
+      const ctx = c.getContext();
+      const img = ctx.createImageData(256, 256);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = 128 + (Math.random() - 0.5) * 120;
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+        img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      c.refresh();
+    }
+    if (!this.textures.exists('warmlight')) {
+      const c = this.textures.createCanvas('warmlight', 512, 512)!;
+      const ctx = c.getContext();
+      const gr = ctx.createRadialGradient(256, 256, 0, 256, 256, 256);
+      gr.addColorStop(0, 'rgba(255,236,190,0.9)');
+      gr.addColorStop(1, 'rgba(255,236,190,0)');
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, 512, 512);
+      c.refresh();
+    }
+    this.add.image(860, 40, 'warmlight').setDisplaySize(1100, 900).setAlpha(0.28).setBlendMode(Phaser.BlendModes.SCREEN).setDepth(7990);
+    this.add.tileSprite(480, 270, 960, 540, 'grain').setAlpha(0.06).setBlendMode(Phaser.BlendModes.OVERLAY).setDepth(7995);
   }
 
   private drawBackground() {
@@ -216,7 +255,7 @@ export class WorldScene extends Phaser.Scene {
     drawScenery(this, t.scene ?? 'meadow', t, this.rand, reducedMotion);
     // a few of the world's decor items along the edges (fewer than before: the scenery now does the work)
     const decor = t.decor;
-    for (let i = 0; i < (decor.length ? 6 : 0); i++) {
+    for (let i = 0; i < 0 && decor.length; i++) {
       const edge = i % 2 === 0;
       const x = edge ? (this.rand() < 0.5 ? 20 + this.rand() * 60 : 880 + this.rand() * 60) : 60 + this.rand() * 840;
       const y = edge ? VIEW.top + 20 + this.rand() * 340 : this.rand() < 0.5 ? VIEW.top + 6 + this.rand() * 20 : VIEW.bottom - 4 + this.rand() * 18;
@@ -248,7 +287,7 @@ export class WorldScene extends Phaser.Scene {
 
   private nameTag(img: Phaser.GameObjects.Image, name: string) {
     const tag = this.add.text(img.x, img.y + img.displayHeight / 2 + 2, name, {
-      fontFamily: TEXT_FONT, fontSize: '13px', color: '#FFFFFF', backgroundColor: '#29213FCC', padding: { x: 5, y: 1 },
+      fontFamily: TEXT_FONT, fontSize: '13px', color: '#FFFFFF', fontStyle: 'bold', stroke: '#29213F', strokeThickness: 4,
     }).setOrigin(0.5, 0);
     return tag;
   }
@@ -261,6 +300,7 @@ export class WorldScene extends Phaser.Scene {
       if (!c) continue;
       const p = this.spot(placed, 140);
       placed.push(p);
+      this.castSpots.push(p);
       const img = this.add.image(p.x, p.y, `char-${c.id}`);
       this.sizeCharacter(img, 118);
       img.setDepth(p.y);
@@ -420,10 +460,10 @@ export class WorldScene extends Phaser.Scene {
       state.carrying = null;
       e.delivered = true;
       sfx.deliver();
-      e.obj.setPosition(z.x, solid ? z.y - SPOT_R - 6 : z.y);
+      e.obj.setPosition(z.x, solid ? z.y + SPOT_R + ((z.ring as any).__top ?? -60) + 4 : z.y);
       e.obj.setDepth(z.y + 1);
       z.ghost.destroy();
-      z.ring.setFillStyle(0xffdc96, 0.9);
+      if (solid) { z.label.setColor('#C8F7C5'); this.tweens.add({ targets: z.ring, scaleY: { from: 0.94, to: 1 }, duration: 260, ease: 'Back.out' }); } else z.ring.setFillStyle(0xffdc96, 0.9);
       this.floatText(z.x, z.y - 40, '✔ Put away!');
       this.hideHint();
       this.progress();
@@ -452,7 +492,7 @@ export class WorldScene extends Phaser.Scene {
       this.target = picks.length;
       this.done = 0;
       this.cfg.callbacks.onProgress(0, this.target);
-      const placed: { x: number; y: number }[] = [{ x: this.hero.x, y: this.hero.y }];
+      const placed: { x: number; y: number }[] = [{ x: this.hero.x, y: this.hero.y }, ...this.castSpots];
       state.entries = picks.map(({ item }) => {
         const p = this.spot(placed, 100);
         placed.push(p);
@@ -465,14 +505,35 @@ export class WorldScene extends Phaser.Scene {
       if (withZones) {
         state.entries.forEach((e, i) => {
           const zt = picks[i].zone!;
-          const p = this.spot(placed, 110);
+          // tall furniture stands lower in the room so it never reaches under the top bar
+          const tall = ['wardrobe', 'bookshelf', 'toyshelf', 'coatstand'].includes(furnitureKind(zt.label, zt.id));
+          // nothing (characters, items) may stand inside the furniture's whole outline, which reaches upward
+          const reach = tall ? 160 : 95;
+          const clear = (p: { x: number; y: number }) =>
+            (!tall || p.y >= VIEW.top + 120) && placed.every((q) => !(Math.abs(q.x - p.x) < 80 && q.y < p.y + 75 && q.y > p.y - reach));
+          let p = this.spot(placed, 110);
+          for (let k = 0; k < 40 && !clear(p); k++) p = this.spot(placed, 110);
           placed.push(p);
           let ring: any, ghost: any, zicon: any, body: any = null;
           if (solid) {
             // furniture: big piece in the middle, a faint picture of what belongs there on top
-            ring = this.add.ellipse(p.x, p.y + 18, SPOT_R * 2.4, SPOT_R * 0.9, 0x29213f, 0.18).setDepth(p.y - 2);
-            zicon = this.add.text(p.x, p.y, zt.icon, { fontFamily: FONT, fontSize: '50px' }).setOrigin(0.5).setDepth(p.y);
-            ghost = this.add.text(p.x + 26, p.y - 30, e.token.icon, { fontFamily: FONT, fontSize: '22px', backgroundColor: '#FFFFFFAA', padding: { x: 2, y: 2 } }).setOrigin(0.5).setAlpha(0.75).setDepth(p.y + 1);
+            // FIX-08: a real drawn piece of furniture (or the uploaded picture of the spot), standing on the floor
+            const base = p.y + SPOT_R;
+            if (zt.assetId && this.textures.exists(`tok-${zt.id}`)) {
+              ring = this.add.image(p.x, base, `tok-${zt.id}`).setOrigin(0.5, 1);
+              ring.setScale(96 / Math.max(ring.width, ring.height));
+              (ring as any).__top = -ring.displayHeight;
+            } else {
+              ring = this.add.graphics({ x: p.x, y: base });
+              (ring as any).__top = drawFurniture(ring, furnitureKind(zt.label, zt.id), Phaser.Display.Color.HexStringToColor(this.cfg.world.theme.accent).color).top;
+            }
+            ring.setDepth(p.y);
+            zicon = this.add.text(0, 0, '').setVisible(false);
+            // a small round badge on the furniture shows what belongs here
+            ghost = this.add.container(p.x + 34, base + (ring as any).__top + 4, [
+              this.add.circle(0, 0, 15, 0xffffff, 0.95).setStrokeStyle(2.5, 0xc9a24a),
+              this.add.text(0, 0, e.token.icon, { fontFamily: FONT, fontSize: '18px' }).setOrigin(0.5),
+            ]).setDepth(p.y + 1);
             body = this.add.zone(p.x, p.y, SPOT_R * 2, SPOT_R * 2);
             furniture.add(body);
             (body.body as Phaser.Physics.Arcade.StaticBody).setCircle(SPOT_R);
@@ -482,7 +543,7 @@ export class WorldScene extends Phaser.Scene {
             ghost = this.add.text(p.x, p.y, e.token.icon, { fontFamily: FONT, fontSize: '30px' }).setOrigin(0.5).setAlpha(0.35);
             zicon = this.add.text(p.x + 30, p.y - 30, zt.icon, { fontFamily: FONT, fontSize: '22px' }).setOrigin(0.5);
           }
-          const label = this.add.text(p.x, p.y + 44, zt.label, { fontFamily: TEXT_FONT, fontSize: '13px', color: '#29213F', backgroundColor: '#FFFFFFCC', padding: { x: 4, y: 1 } }).setOrigin(0.5, 0).setDepth(p.y + 2);
+          const label = this.add.text(p.x, solid ? p.y + SPOT_R + 4 : p.y + 44, zt.label, { fontFamily: TEXT_FONT, fontSize: '13px', color: '#FFF6E0', fontStyle: 'bold', stroke: '#3A2A20', strokeThickness: 4 }).setOrigin(0.5, 0).setDepth(p.y + 2);
           state.objs.push(ring, ghost, label, zicon);
           e.zone = { x: p.x, y: p.y, ring, ghost, label, zicon, body };
           e.zoneToken = zt;
@@ -498,7 +559,7 @@ export class WorldScene extends Phaser.Scene {
       if (this.finished) return;
       for (const e of state.entries) {
         if (e.taken) continue;
-        if (Phaser.Math.Distance.Between(this.hero.x, this.hero.y, e.obj.x, e.obj.y) < 50) {
+        if (Phaser.Math.Distance.Between(this.hero.body!.center.x, this.hero.body!.center.y, e.obj.x, e.obj.y) < 52) {
           if (withZones && state.carrying) {
             this.showHint(`Bring the ${state.carrying.token.label} to its spot first`);
             continue;
@@ -530,6 +591,42 @@ export class WorldScene extends Phaser.Scene {
       }
     });
 
+  }
+
+  /** Grid route (16 px cells, 8 directions) from a to b that keeps the hero's feet clear of solid furniture. */
+  private findPath(a: { x: number; y: number }, b: { x: number; y: number }) {
+    const C = 16, x0 = VIEW.left, y0 = VIEW.top, W = Math.ceil((VIEW.right - x0) / C), Hh = Math.ceil((VIEW.bottom - y0) / C);
+    const obs = this.obstacles.filter((o) => Math.hypot(o.x - b.x, o.y - b.y) > o.r + 30); // the destination itself is allowed
+    const cell = (p: { x: number; y: number }) => [Phaser.Math.Clamp(Math.floor((p.x - x0) / C), 0, W - 1), Phaser.Math.Clamp(Math.floor((p.y - y0) / C), 0, Hh - 1)];
+    const blocked = new Uint8Array(W * Hh);
+    for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) {
+      const cx = x0 + i * C + C / 2, cy = y0 + j * C + C / 2;
+      if (obs.some((o) => Math.hypot(o.x - cx, o.y - cy) < o.r + 28)) blocked[j * W + i] = 1;
+    }
+    const [si, sj] = cell(a), [ti, tj] = cell(b);
+    const start = sj * W + si, goal = tj * W + ti;
+    blocked[start] = blocked[goal] = 0;
+    const prev = new Int32Array(W * Hh).fill(-1);
+    const seen = new Uint8Array(W * Hh);
+    const q = [start];
+    seen[start] = 1;
+    for (let k = 0; k < q.length && !seen[goal]; k++) {
+      const cur = q[k], ci = cur % W, cj = (cur - ci) / W;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const ni = ci + di, nj = cj + dj;
+        if (ni < 0 || nj < 0 || ni >= W || nj >= Hh) continue;
+        const n = nj * W + ni;
+        if (seen[n] || blocked[n] || (di && dj && (blocked[cj * W + ni] || blocked[nj * W + ci]))) continue;
+        seen[n] = 1;
+        prev[n] = cur;
+        q.push(n);
+      }
+    }
+    if (!seen[goal]) return [];
+    const pts: { x: number; y: number }[] = [];
+    for (let n = goal; n !== -1 && n !== start; n = prev[n]) pts.unshift({ x: x0 + (n % W) * C + C / 2, y: y0 + Math.floor(n / W) * C + C / 2 });
+    pts.push({ x: b.x, y: b.y });
+    return pts;
   }
 
   // ---------------------------------------------------------------- risk (FIX-04)
@@ -650,7 +747,7 @@ export class WorldScene extends Phaser.Scene {
               continue;
             }
           }
-          if (Phaser.Math.Distance.Between(this.hero.x, this.hero.y, e.img.x, e.img.y) < 60) {
+          if (Phaser.Math.Distance.Between(this.hero.body!.center.x, this.hero.body!.center.y, e.img.x, e.img.y) < 62) {
             e.rescued = true;
             sfx.rescue();
             this.tweens.killTweensOf(e.img);
@@ -907,29 +1004,18 @@ export class WorldScene extends Phaser.Scene {
           t();
         }
       } else if (t && this.hero) {
-        const dx = t.x - this.hero.x;
-        const dy = t.y - this.hero.y;
-        const d = Math.hypot(dx, dy) || 1;
-        let vx = Math.abs(dx) < 6 ? 0 : dx / d;
-        let vy = Math.abs(dy) < 6 ? 0 : dy / d;
-        // steer around solid furniture that is not the destination (push away + slide sideways)
+        // FIX-08: steer the feet (the collision box) and follow a planned route around solid furniture
         const hb = this.hero.body!.center;
-        for (const o of this.obstacles) {
-          if (Math.hypot(o.x - t.x, o.y - t.y) < 4) continue;
-          const ox = hb.x - o.x;
-          const oy = hb.y - o.y;
-          const od = Math.hypot(ox, oy) || 1;
-          const reach = o.r + 70;
-          if (od < reach) {
-            const w = (reach - od) / reach;
-            const side = ox * vy - oy * vx >= 0 ? 1 : -1;
-            vx += (ox / od) * w * 1.2 + (-oy / od) * side * w * 1.4;
-            vy += (oy / od) * w * 1.2 + (ox / od) * side * w * 1.4;
-          }
-        }
-        const vl = Math.hypot(vx, vy) || 1;
-        this.virtual.x = vl > 0.01 ? vx / vl : 0;
-        this.virtual.y = vl > 0.01 ? vy / vl : 0;
+        const dx = t.x - hb.x;
+        const dy = t.y - hb.y;
+        const key = `${Math.round(t.x / 8)},${Math.round(t.y / 8)}`;
+        if (!this.qaPath || this.qaPath.key !== key || time - this.qaPath.at > 600) this.qaPath = { key, at: time, pts: this.obstacles.length ? this.findPath(hb, t) : [] };
+        while (this.qaPath.pts.length > 1 && Phaser.Math.Distance.Between(hb.x, hb.y, this.qaPath.pts[0].x, this.qaPath.pts[0].y) < 14) this.qaPath.pts.shift();
+        const wp = this.qaPath.pts.length > 1 ? this.qaPath.pts[0] : null;
+        const tx = wp ? wp.x - hb.x : dx, ty = wp ? wp.y - hb.y : dy;
+        const tl = Math.hypot(tx, ty) || 1;
+        this.virtual.x = !wp && Math.abs(dx) < 6 ? 0 : tx / tl;
+        this.virtual.y = !wp && Math.abs(dy) < 6 ? 0 : ty / tl;
       } else {
         this.virtual.x = this.virtual.y = 0;
       }
@@ -950,6 +1036,9 @@ export class WorldScene extends Phaser.Scene {
       const speed = time < this.dashUntil ? 520 : 230;
       this.hero.body!.setVelocity((x / len) * speed * Math.min(1, Math.hypot(x, y)), (y / len) * speed * Math.min(1, Math.hypot(x, y)));
       if (x !== 0) this.hero.setFlipX(x < 0);
+      // FIX-08: a little walking sway while moving; settle back when standing
+      const moving = Math.abs(x) + Math.abs(y) > 0.05;
+      this.hero.setAngle(moving && !this.cfg.reducedMotion ? Math.sin(time * 0.02) * 4 : this.hero.angle * 0.8);
       this.hero.setDepth(this.hero.y);
       if (this.heroHint?.visible) this.heroHint.setPosition(this.hero.x, this.hero.y - this.hero.displayHeight / 2 - 6);
       const action = Phaser.Input.Keyboard.JustDown(this.wasd.SPACE) || Phaser.Input.Keyboard.JustDown(this.wasd.E) || (this.virtual.action && !this.lastAction);
