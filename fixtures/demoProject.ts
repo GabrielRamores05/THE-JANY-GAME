@@ -95,6 +95,7 @@ export function demoProject() {
     greetings: [
       { id: 'g1', fromCharacterId: 'sam', fromName: 'Sam', text: 'Happy 60th, Grandma! (fictional test greeting)', approved: true, sortOrder: 1 },
       { id: 'g2', fromCharacterId: null, fromName: 'Unapproved test', text: 'This greeting is NOT approved and must never be shown to the player.', approved: false, sortOrder: 2 },
+      { id: 'g3', fromCharacterId: 'wren', fromName: 'Wren', text: 'Sample greeting: placeholder text for testing the finale. Replace with a real message.', approved: false, isSample: true, sortOrder: 3 },
     ],
     finale: {
       title: 'The Secret Greenhouse',

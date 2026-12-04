@@ -169,6 +169,9 @@ export function PlayerApp({ projectId, mode }: { projectId: string; mode: 'play'
                 New Game
               </button>
             )}
+            <button className="p-btn" onClick={toggleFullscreen}>
+              Full Screen
+            </button>
             <button className="p-btn" onClick={() => setMenu('settings')}>
               Settings
             </button>
@@ -273,7 +276,7 @@ export function PlayerApp({ projectId, mode }: { projectId: string; mode: 'play'
                     <input type="checkbox" checked={progress.dashEnabled} onChange={(e) => patch({ dashEnabled: e.target.checked })} /> Dash ability (Shift)
                   </label>
                 )}
-                <p className="small">Controls: arrow keys or WASD to move · Space to talk · Shift to dash · Esc to pause</p>
+                <p className="small">Controls: arrow keys or WASD to move · Space to talk · Shift to dash · Esc to pause · F for full screen</p>
               </>
             )}
             {menu === 'about' && (
@@ -309,9 +312,37 @@ export function PlayerApp({ projectId, mode }: { projectId: string; mode: 'play'
   );
 }
 
+/** Full-screen toggle (owner requirement 2026-12-04). Works on any screen; F key toggles; Esc leaves (browser default). */
+export function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+}
+
+function FullscreenButton() {
+  const [on, setOn] = useState(!!document.fullscreenElement);
+  useEffect(() => {
+    const sync = () => setOn(!!document.fullscreenElement);
+    const key = (e: KeyboardEvent) => {
+      if ((e.key === 'f' || e.key === 'F') && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) toggleFullscreen();
+    };
+    document.addEventListener('fullscreenchange', sync);
+    window.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('fullscreenchange', sync);
+      window.removeEventListener('keydown', key);
+    };
+  }, []);
+  return (
+    <button className="fs-btn" onClick={toggleFullscreen} title={on ? 'Exit full screen (F)' : 'Full screen (F)'} aria-label={on ? 'Exit full screen' : 'Full screen'}>
+      {on ? '🗗' : '⛶'}
+    </button>
+  );
+}
+
 function Shell({ children, mode }: { children: React.ReactNode; mode: 'play' | 'preview' }) {
   return (
     <div className="player-root">
+      <FullscreenButton />
       <div className="stage">
         {mode === 'preview' && <div className="preview-badge">PREVIEW — separate test progress</div>}
         {children}

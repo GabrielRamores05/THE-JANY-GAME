@@ -110,7 +110,9 @@ export function validateProject(p: Project): Issue[] {
     refChar(`greetings[${i}].fromCharacterId`, g.fromCharacterId);
     refAsset(`greetings[${i}].mediaAssetId`, g.mediaAssetId);
     if (!g.text.trim() && !g.mediaAssetId) warn(`greetings[${i}]`, 'EMPTY_GREETING', 'Greeting has no text or media.');
-    if (!g.approved) warn(`greetings[${i}].approved`, 'UNAPPROVED_GREETING', `Greeting from ${g.fromName || 'unknown'} is not approved — it will be hidden from the player.`);
+    if (g.isSample && g.approved) warn(`greetings[${i}].isSample`, 'SAMPLE_APPROVED', `Sample greeting from ${g.fromName || 'unknown'} is approved — the player will see this sample text as written. Replace it with the real message or untick approval.`);
+    else if (g.isSample) warn(`greetings[${i}].isSample`, 'SAMPLE_GREETING', `Greeting from ${g.fromName || 'unknown'} is SAMPLE text — preview only until replaced with a real message and approved.`);
+    else if (!g.approved) warn(`greetings[${i}].approved`, 'UNAPPROVED_GREETING', `Greeting from ${g.fromName || 'unknown'} is not approved — it will be hidden from the player.`);
   });
 
   // Finale

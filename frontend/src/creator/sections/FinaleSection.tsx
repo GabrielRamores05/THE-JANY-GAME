@@ -91,7 +91,9 @@ export function FinaleSection({ ctx }: { ctx: WorkspaceCtx }) {
       </div>
 
       <h2>Family greetings</h2>
-      <p className="muted">Authentic messages from real people. They appear in the finale only after they are marked approved by the sender.</p>
+      <p className="muted">
+        Messages from real people appear in the finale once approved. <span className="pill warn">Sample</span> greetings are placeholder text written for testing — they show in Preview only. Replace the text with the real message, untick “sample”, and approve.
+      </p>
       {greetings.map((g) => (
         <GreetingEditor key={g.id} ctx={ctx} g={g} />
       ))}
@@ -99,7 +101,7 @@ export function FinaleSection({ ctx }: { ctx: WorkspaceCtx }) {
         className="btn"
         onClick={() => {
           const id = uniqueId(`greeting-${greetings.length + 1}`, project.greetings.map((x) => x.id));
-          ctx.save((p) => api.saveEntity(p, 'greetings', { id, fromCharacterId: null, fromName: 'Family member', text: '', mediaAssetId: null, approved: false, sortOrder: greetings.length + 1 } satisfies Greeting));
+          ctx.save((p) => api.saveEntity(p, 'greetings', { id, fromCharacterId: null, fromName: 'Family member', text: '', mediaAssetId: null, approved: false, isSample: false, sortOrder: greetings.length + 1 } satisfies Greeting));
         }}
       >
         + Add greeting
@@ -112,7 +114,12 @@ function GreetingEditor({ ctx, g }: { ctx: WorkspaceCtx; g: Greeting }) {
   const [d, setD] = useDraft(g, String(ctx.project.revision));
   const dirty = JSON.stringify(d) !== JSON.stringify(g);
   return (
-    <div className="card">
+    <div className="card" style={d.isSample ? { borderLeft: '6px solid #F2B84B' } : undefined}>
+      {d.isSample && (
+        <div className="notice warn">
+          <b>SAMPLE GREETING</b> — placeholder text written for testing, <b>not</b> a message from the family. Shown in Preview only.
+        </div>
+      )}
       <div className="grid cols-2">
         <div>
           <div className="grid cols-2">
@@ -129,7 +136,15 @@ function GreetingEditor({ ctx, g }: { ctx: WorkspaceCtx; g: Greeting }) {
           <label className="check">
             <input type="checkbox" checked={d.approved} onChange={(e) => setD({ ...d, approved: e.target.checked })} /> Supplied or approved by the sender
           </label>
-          {!d.approved && <div className="notice warn" style={{ marginTop: 8 }}>Hidden from the player until approved.</div>}
+          <label className="check" style={{ marginLeft: 16 }}>
+            <input type="checkbox" checked={d.isSample} onChange={(e) => setD({ ...d, isSample: e.target.checked })} /> Sample text (not from the family)
+          </label>
+          {d.isSample && d.approved && (
+            <div className="notice err" style={{ marginTop: 8 }}>
+              This sample is approved: the player will see this placeholder text as written. Only keep this if you have explicitly decided to.
+            </div>
+          )}
+          {!d.approved && <div className="notice warn" style={{ marginTop: 8 }}>Hidden from the player until approved{d.isSample ? ' (visible in Preview)' : ''}.</div>}
         </div>
         <Field label="Photo, voice or video (optional)">
           <AssetPicker project={ctx.project} kind="any" value={d.mediaAssetId} onChange={(v) => setD({ ...d, mediaAssetId: v })} upload={(f) => ctx.upload(f)} />

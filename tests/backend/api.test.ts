@@ -30,7 +30,7 @@ describe('health & security', () => {
   it('reports health with DB migration applied', async () => {
     const r = await req('GET', '/api/v1/health');
     expect(r.statusCode).toBe(200);
-    expect(r.json()).toMatchObject({ ok: true, dbMigration: 1, projects: 0 });
+    expect(r.json()).toMatchObject({ ok: true, dbMigration: 2, projects: 0 });
   });
   it('rejects foreign Host headers (DNS rebinding) and cross-site writes', async () => {
     expect((await t.app.inject({ method: 'GET', url: '/api/v1/health', headers: { host: 'evil.example' } })).statusCode).toBe(403);
@@ -186,7 +186,10 @@ describe('worlds, validation, snapshot', () => {
     const play = (await req('GET', `/api/v1/projects/${demo.id}/snapshot`)).json();
     expect(play.project.greetings.map((g: any) => g.id)).toEqual(['g1']);
     const prev = (await req('GET', `/api/v1/projects/${demo.id}/snapshot?mode=preview`)).json();
-    expect(prev.project.greetings).toHaveLength(2);
+    expect(prev.project.greetings).toHaveLength(3);
+    // CNT-06: sample greetings are preview-only and flagged
+    expect(prev.project.greetings.find((g: any) => g.id === 'g3').isSample).toBe(true);
+    expect(play.issues.some((i: any) => i.code === 'SAMPLE_GREETING')).toBe(true);
     expect(play.issues.some((i: any) => i.code === 'UNAPPROVED_GREETING')).toBe(true);
   });
 });
@@ -260,5 +263,19 @@ describe('export / import / backup (DEV-009, acceptance #13, #14)', () => {
     expect((await req('GET', '/api/v1/projects')).json()).toHaveLength(1);
     expect((await req('GET', `/api/v1/projects/${demo.id}/assets/${aid}/file`)).statusCode).toBe(200);
     expect((await req('GET', '/api/v1/backups')).json().length).toBe(2);
+  });
+});
+
+describe('robustness', () => {
+  it('a malformed request is a 4xx, never a 500', async () => {
+    const t = await makeApp();
+    try {
+      const p = (await t.app.inject({ method: 'POST', url: '/api/v1/projects', headers: { ...H, 'content-type': 'application/json' }, payload: { title: 'X', celebrantName: 'Y' } })).json();
+      const r = await t.app.inject({ method: 'DELETE', url: `/api/v1/projects/${p.id}/greetings/none`, headers: { ...H, 'content-type': 'application/json', 'x-expected-revision': String(p.revision) } });
+      expect(r.statusCode).toBeGreaterThanOrEqual(400);
+      expect(r.statusCode).toBeLessThan(500);
+    } finally {
+      await t.close();
+    }
   });
 });

@@ -172,6 +172,7 @@ export class ProjectRepository {
       text: r.text,
       mediaAssetId: r.media_asset_id,
       approved: !!r.approved,
+      isSample: !!r.is_sample,
       sortOrder: r.sort_order,
     }));
 
@@ -389,11 +390,11 @@ export class ProjectRepository {
   upsertGreeting(pid: string, g: Greeting) {
     this.db
       .prepare(
-        `INSERT INTO greetings (project_id, id, from_character_id, from_name, text, media_asset_id, approved, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO greetings (project_id, id, from_character_id, from_name, text, media_asset_id, approved, is_sample, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(project_id, id) DO UPDATE SET from_character_id=excluded.from_character_id, from_name=excluded.from_name, text=excluded.text,
-           media_asset_id=excluded.media_asset_id, approved=excluded.approved, sort_order=excluded.sort_order`,
+           media_asset_id=excluded.media_asset_id, approved=excluded.approved, is_sample=excluded.is_sample, sort_order=excluded.sort_order`,
       )
-      .run(pid, g.id, g.fromCharacterId, g.fromName, g.text, g.mediaAssetId, b(g.approved), g.sortOrder);
+      .run(pid, g.id, g.fromCharacterId, g.fromName, g.text, g.mediaAssetId, b(g.approved), b(g.isSample), g.sortOrder);
   }
   deleteGreeting(pid: string, id: string) {
     return this.db.prepare('DELETE FROM greetings WHERE project_id = ? AND id = ?').run(pid, id).changes;

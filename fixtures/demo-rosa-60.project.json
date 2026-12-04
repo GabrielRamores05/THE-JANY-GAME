@@ -341,6 +341,7 @@
         "text": "Happy 60th, Grandma! (fictional test greeting)",
         "mediaAssetId": null,
         "approved": true,
+        "isSample": false,
         "sortOrder": 1
       },
       {
@@ -350,7 +351,18 @@
         "text": "This greeting is NOT approved and must never be shown to the player.",
         "mediaAssetId": null,
         "approved": false,
+        "isSample": false,
         "sortOrder": 2
+      },
+      {
+        "id": "g3",
+        "fromCharacterId": "wren",
+        "fromName": "Wren",
+        "text": "Sample greeting: placeholder text for testing the finale. Replace with a real message.",
+        "mediaAssetId": null,
+        "approved": false,
+        "isSample": true,
+        "sortOrder": 3
       }
     ],
     "finale": {

@@ -652,3 +652,26 @@
   top: 2.4cqw;
   background: var(--warn);
 }
+
+/* full-screen toggle: sits outside the 16:9 stage, bottom-right of the screen */
+.fs-btn {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  z-index: 100;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background: rgba(41, 33, 63, 0.7);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+.fs-btn:hover,
+.fs-btn:focus-visible {
+  opacity: 1;
+}

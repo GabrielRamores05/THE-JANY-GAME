@@ -258,6 +258,8 @@ export const zGreeting = z.object({
   mediaAssetId: zId.nullable().default(null),
   /** Authentic greetings must be approved by the sender/owner before they are shown to the player. */
   approved: z.boolean().default(false),
+  /** Placeholder text written for testing — NOT from the family. Shown in preview; hidden from the player unless approved. */
+  isSample: z.boolean().default(false),
   sortOrder: z.number().int().default(0),
 });
 export type Greeting = z.infer<typeof zGreeting>;

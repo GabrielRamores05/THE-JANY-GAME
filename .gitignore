@@ -27,3 +27,7 @@ private/
 *.log
 .DS_Store
 Thumbs.db
+
+# DEV-016 personal-content transfer files (contain private data) — never commit
+/transfer/
+*.gqtransfer

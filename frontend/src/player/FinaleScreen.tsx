@@ -179,7 +179,8 @@ function GreetingCard({ project, g, muted, preview }: { project: Project; g: Gre
   const mUrl = assetUrl(project.id)(g.mediaAssetId);
   return (
     <div className="greeting-card">
-      {preview && !g.approved && <div className="preview-badge unapproved">UNAPPROVED — hidden from player</div>}
+      {preview && g.isSample && <div className="preview-badge unapproved">SAMPLE GREETING — placeholder, not from the family</div>}
+      {preview && !g.isSample && !g.approved && <div className="preview-badge unapproved">UNAPPROVED — hidden from player</div>}
       {from ? <img className="from" src={portraitUrl(project, from)} alt="" /> : <div style={{ fontSize: '8cqw' }} className="emoji">💌</div>}
       <div>
         {mUrl && media && <MediaView url={mUrl} kind={media.kind} muted={muted} />}
