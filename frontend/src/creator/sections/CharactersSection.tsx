@@ -109,6 +109,14 @@ export function CharactersSection({ ctx }: { ctx: WorkspaceCtx }) {
                     </div>
                   </Field>
                 ))}
+                {d.species === 'dog' && (
+                  <Field label="Ears">
+                    <select value={d.look.hairStyle === 'short' ? 'short' : 'auto'} onChange={(e) => setD({ ...d, look: { ...d.look, hairStyle: e.target.value as Character['look']['hairStyle'] } })}>
+                      <option value="auto">Floppy</option>
+                      <option value="short">Pointy (upright)</option>
+                    </select>
+                  </Field>
+                )}
                 {d.species === 'human' && (
                   <Field label="Hair style">
                     <select value={d.look.hairStyle} onChange={(e) => setD({ ...d, look: { ...d.look, hairStyle: e.target.value as Character['look']['hairStyle'] } })}>

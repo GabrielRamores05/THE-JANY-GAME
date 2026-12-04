@@ -202,7 +202,9 @@ ${spec(50, 108, 4, 8, 0.3)}
 <ellipse cx="64" cy="90" rx="20" ry="5" fill="#000" opacity="0.25" filter="url(#${id}sf2)"/>
 <ellipse cx="64" cy="50" rx="30" ry="27" fill="url(#${id}fu)"/>
 ${spot ? `<ellipse cx="77" cy="42" rx="11" ry="10" fill="${ear}" opacity="0.85"/>` : ''}
-<path d="M38 34 Q22 36 24 68 Q30 78 40 64 Q42 48 38 34 Z" fill="url(#${id}ea)"/><path d="M90 34 Q106 36 104 68 Q98 78 88 64 Q86 48 90 34 Z" fill="url(#${id}ea)"/>
+${look.hairStyle === 'short'
+  ? `<path d="M38 40 Q30 14 36 4 Q50 14 56 28 Z" fill="url(#${id}ea)"/><path d="M90 40 Q98 14 92 4 Q78 14 72 28 Z" fill="url(#${id}ea)"/><path d="M40 34 Q36 18 38 12 Q47 19 51 28 Z" fill="${light(ear, 0.35)}" opacity="0.7"/><path d="M88 34 Q92 18 90 12 Q81 19 77 28 Z" fill="${light(ear, 0.35)}" opacity="0.7"/>`
+  : `<path d="M38 34 Q22 36 24 68 Q30 78 40 64 Q42 48 38 34 Z" fill="url(#${id}ea)"/><path d="M90 34 Q106 36 104 68 Q98 78 88 64 Q86 48 90 34 Z" fill="url(#${id}ea)"/>`}
 <ellipse cx="64" cy="63" rx="15" ry="11" fill="url(#${id}ch)"/>
 <ellipse cx="51" cy="46" rx="5.6" ry="6.4" fill="url(#${id}ey)"/><ellipse cx="77" cy="46" rx="5.6" ry="6.4" fill="url(#${id}ey)"/>
 <circle cx="53" cy="43.6" r="2" fill="#FFFFFF"/><circle cx="79" cy="43.6" r="2" fill="#FFFFFF"/><circle cx="49.6" cy="49" r="0.9" fill="#FFFFFF" opacity="0.85"/><circle cx="75.6" cy="49" r="0.9" fill="#FFFFFF" opacity="0.85"/>
