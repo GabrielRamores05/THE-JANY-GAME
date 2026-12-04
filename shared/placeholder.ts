@@ -235,6 +235,7 @@ function catSvg(h: number, accent: string, id: string, look: Partial<Character['
 <ellipse cx="64" cy="86" rx="16" ry="14" fill="url(#${id}fu)"/>
 <ellipse cx="64" cy="118" rx="23" ry="32" fill="url(#${id}fu)"/>
 <ellipse cx="64" cy="118" rx="11" ry="22" fill="url(#${id}ch)"/>
+${pointed ? `<ellipse cx="50" cy="104" rx="10" ry="13" fill="url(#${id}pt)" opacity="0.9"/><ellipse cx="80" cy="124" rx="9" ry="11" fill="#7A7068" opacity="0.75"/>` : ''}
 ${stripe ? `<path d="M42 106 Q47 108 50 104 M41 116 Q47 118 51 114 M42 126 Q47 128 51 124 M86 106 Q81 108 78 104 M87 116 Q81 118 77 114 M86 126 Q81 128 77 124" stroke="${dark(fur, 0.35)}" stroke-width="2.4" fill="none" stroke-linecap="round"/>` : ''}
 <rect x="53" y="128" width="9" height="22" rx="4.5" fill="url(#${id}fu)"/><rect x="66" y="128" width="9" height="22" rx="4.5" fill="url(#${id}fu)"/>
 <ellipse cx="57.5" cy="149.5" rx="6.5" ry="4" fill="url(#${id}ch)"/><ellipse cx="70.5" cy="149.5" rx="6.5" ry="4" fill="url(#${id}ch)"/>
@@ -244,7 +245,7 @@ ${stripe ? `<path d="M42 106 Q47 108 50 104 M41 116 Q47 118 51 114 M42 126 Q47 1
 <path d="M43 42 Q43 28 46 25 Q51 29 55 35 Z" fill="url(#${id}pk)"/><path d="M85 42 Q85 28 82 25 Q77 29 73 35 Z" fill="url(#${id}pk)"/>
 <ellipse cx="64" cy="54" rx="27" ry="24" fill="url(#${id}fu)"/>
 ${stripe ? `<path d="M56 33 L58 42 M64 31 L64 42 M72 33 L70 42 M38 52 L46 53 M38 58 L45 57 M90 52 L82 53 M90 58 L83 57" stroke="${dark(fur, 0.35)}" stroke-width="2.6" stroke-linecap="round"/>` : ''}
-${pointed ? `<ellipse cx="64" cy="58" rx="17" ry="15" fill="url(#${id}pt)" opacity="0.85"/>` : ''}
+${pointed ? `<path d="M64 34 Q50 34 42 44 Q40 56 48 62 Q56 52 64 50 Z" fill="url(#${id}pt)" opacity="0.9"/><path d="M64 34 Q76 34 84 42 Q88 50 84 56 Q74 48 64 50 Z" fill="${dark(point, 0.1)}" opacity="0.55"/>` : ''}
 <ellipse cx="64" cy="64" rx="12" ry="8" fill="url(#${id}ch)"/>
 <path d="M45 52 Q52 42 59 52 Q52 60 45 52 Z" fill="url(#${id}ce)"/><path d="M69 52 Q76 42 83 52 Q76 60 69 52 Z" fill="url(#${id}ce)"/>
 <ellipse cx="52" cy="52" rx="1.6" ry="5" fill="#0D0A0C"/><ellipse cx="76" cy="52" rx="1.6" ry="5" fill="#0D0A0C"/>
