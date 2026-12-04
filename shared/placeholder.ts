@@ -183,11 +183,15 @@ ${tiara}`;
 function dogSvg(h: number, accent: string, id: string, look: Partial<Character['look']> = {}) {
   const fur = look.skin ?? pick(DOG, h, 5);
   const ear = look.hair ?? pick(DOG, h, 11);
-  const spot = !look.skin && ((h >>> 13) & 1) === 1;
+  const lum = (c: string) => 0.3 * parseInt(c.slice(1, 3), 16) + 0.59 * parseInt(c.slice(3, 5), 16) + 0.11 * parseInt(c.slice(5, 7), 16);
+  // patch over one eye: automatic dogs by chance; set looks when the markings colour clearly differs from the coat
+  // light coat + clearly different markings → patch over one eye; darker markings on a mid/dark coat → dark muzzle (shepherd-type mask)
+  const spot = look.skin ? !!look.hair && lum(look.skin) > 200 && Math.abs(lum(look.skin) - lum(look.hair)) > 60 : ((h >>> 13) & 1) === 1;
+  const masked = !!look.skin && !!look.hair && lum(look.skin) <= 200 && lum(look.hair) < lum(look.skin) - 40;
   const chest = light(fur, fur === '#000000' || parseInt(fur.slice(1, 3), 16) < 80 ? 0.32 : 0.5);
   const eyeC = look.eyes ?? '#2A1810';
   const spec = (x: number, y: number, rx: number, ry: number, o = 0.45) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#FFFFFF" opacity="${o}" filter="url(#${id}sf)"/>`;
-  return `<defs>${soft(id)}${sphere(id, 'fu', fur)}${sphere(id, 'ea', dark(ear, 0.05))}${sphere(id, 'ch', chest)}${sphere(id, 'co', accent)}${sphere(id, 'go', '#F2C14E')}
+  return `<defs>${soft(id)}${sphere(id, 'fu', fur)}${sphere(id, 'ea', dark(ear, 0.05))}${sphere(id, 'ch', chest)}${sphere(id, 'mu', masked ? mix(ear, fur, 0.25) : chest)}${sphere(id, 'co', accent)}${sphere(id, 'go', '#F2C14E')}
 <radialGradient id="${id}ey" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="${light(eyeC, 0.35)}"/><stop offset="0.6" stop-color="${eyeC}"/><stop offset="1" stop-color="#0D0806"/></radialGradient>
 <radialGradient id="${id}no" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#6B5A60"/><stop offset="1" stop-color="#120C0E"/></radialGradient></defs>
 <ellipse cx="64" cy="154" rx="34" ry="5.5" fill="#000" opacity="0.25" filter="url(#${id}sf)"/>
@@ -205,7 +209,7 @@ ${spot ? `<ellipse cx="77" cy="42" rx="11" ry="10" fill="${ear}" opacity="0.85"/
 ${look.hairStyle === 'short'
   ? `<path d="M38 40 Q30 14 36 4 Q50 14 56 28 Z" fill="url(#${id}ea)"/><path d="M90 40 Q98 14 92 4 Q78 14 72 28 Z" fill="url(#${id}ea)"/><path d="M40 34 Q36 18 38 12 Q47 19 51 28 Z" fill="${light(ear, 0.35)}" opacity="0.7"/><path d="M88 34 Q92 18 90 12 Q81 19 77 28 Z" fill="${light(ear, 0.35)}" opacity="0.7"/>`
   : `<path d="M38 34 Q22 36 24 68 Q30 78 40 64 Q42 48 38 34 Z" fill="url(#${id}ea)"/><path d="M90 34 Q106 36 104 68 Q98 78 88 64 Q86 48 90 34 Z" fill="url(#${id}ea)"/>`}
-<ellipse cx="64" cy="63" rx="15" ry="11" fill="url(#${id}ch)"/>
+<ellipse cx="64" cy="63" rx="15" ry="11" fill="url(#${id}mu)"/>
 <ellipse cx="51" cy="46" rx="5.6" ry="6.4" fill="url(#${id}ey)"/><ellipse cx="77" cy="46" rx="5.6" ry="6.4" fill="url(#${id}ey)"/>
 <circle cx="53" cy="43.6" r="2" fill="#FFFFFF"/><circle cx="79" cy="43.6" r="2" fill="#FFFFFF"/><circle cx="49.6" cy="49" r="0.9" fill="#FFFFFF" opacity="0.85"/><circle cx="75.6" cy="49" r="0.9" fill="#FFFFFF" opacity="0.85"/>
 <ellipse cx="64" cy="57" rx="6.4" ry="4.6" fill="url(#${id}no)"/><ellipse cx="62.4" cy="55.6" rx="2" ry="1.1" fill="#FFFFFF" opacity="0.75"/>
