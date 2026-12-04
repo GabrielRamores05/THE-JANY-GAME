@@ -1,6 +1,8 @@
 # Project state
 
-**Last updated:** 2026-12-04 (night)
+**Last updated:** 2026-12-05 (early morning)
+
+**Latest (owner PHASE-01 testing):** FIX-09…FIX-13 done and pushed (last commit `7896609`). Characters are now cel-shaded cartoon figures in vivid colour, symmetrical, ~20% smaller in play; every person and pet has an Appearance (`character.look`, migration 004) set from the owner's photos via the private `private/jany/apply-looks.ts`. A 13th dog was added (private seed + live DB; rescue = 13). Owner verdict 2026-12-05: "this is ok for now". Open: owner photo uploads (optional), human tuning of clocks/hearts (L-12), laptop install + rehearsal by Dec 8.
 
 - **Phase:** P0–P3 code complete; laptop-transfer tooling done (DEV-016/017); sample greetings in place (CNT-06). The game is playable end to end with editable placeholders. Remaining work: **owner content, private-repo push (needs owner authorisation), laptop install + rehearsal by Dec 8**.
 - **Authorisation:** Master Development Authorization 2026-12-04 (DEV-009…DEV-015, content decisions). See DECISION_LOG.md.

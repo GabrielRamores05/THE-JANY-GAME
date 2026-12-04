@@ -2,6 +2,11 @@
 
 Legend: [ ] pending · [~] in progress · [x] done (evidence in `docs/QA_RECORD.md` / CHANGELOG)
 
+## Owner testing feedback (2026-12-04/05)
+- [x] FIX-09 painted look · [x] FIX-10 glossy characters + per-character Appearance (all 29 characters) · [x] FIX-11 realistic/symmetrical/smaller · [x] FIX-12 vivid colour (root cause: pastel themes) · [x] FIX-13 cel-shaded cartoon style — owner: "ok for now"
+- [ ] Optional: owner uploads real photos/portraits per character
+- [ ] L-12 human tuning of clocks and hearts · [ ] laptop install + rehearsal (target Dec 8)
+
 ## Gate 0 — readiness
 - [x] Inspect Starter Kit; verify checksums; environment check — 2026-12-04
 - [x] Readiness assessment — `docs/DEVELOPMENT_READINESS_ASSESSMENT.md`
