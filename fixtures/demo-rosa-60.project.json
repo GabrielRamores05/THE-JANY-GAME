@@ -1,0 +1,382 @@
+{
+  "format": "giftquest.project-package",
+  "packageVersion": 1,
+  "schemaVersion": 1,
+  "appVersion": "",
+  "exportedAt": "",
+  "project": {
+    "title": "Rosa's Garden of Wonders",
+    "subtitle": "A 60th birthday adventure",
+    "edition": "LEVEL 60",
+    "tagline": "Every seed becomes a story.",
+    "status": "draft",
+    "settings": {
+      "heroCharacterId": "rosa",
+      "messengerCharacterId": "pip",
+      "abilities": {
+        "dash": true
+      },
+      "prologue": {
+        "enabled": true,
+        "practiceItem": {
+          "id": "practice",
+          "label": "Practice star",
+          "icon": "⭐",
+          "assetId": null
+        }
+      },
+      "titleBackgroundAssetId": null,
+      "titleMusicAssetId": null
+    },
+    "schemaVersion": 1,
+    "id": "demo-rosa-60",
+    "revision": 1,
+    "createdAt": "2026-12-04T00:00:00.000Z",
+    "updatedAt": "2026-12-04T00:00:00.000Z",
+    "profile": {
+      "celebrantName": "Rosa",
+      "nickname": "Grandma Rosa",
+      "age": 60,
+      "occasion": "60th Birthday",
+      "birthday": "2027-03-21",
+      "deliveryDate": "2027-03-20",
+      "dna": {
+        "interest": {
+          "text": "Gardening, baking bread, birdwatching.",
+          "source": "fiction",
+          "approved": true
+        },
+        "personality": {
+          "text": "Patient, warm, curious.",
+          "source": "fiction",
+          "approved": true
+        }
+      }
+    },
+    "characters": [
+      {
+        "id": "rosa",
+        "name": "Rosa",
+        "species": "human",
+        "relationship": "Celebrant",
+        "role": "Hero",
+        "description": "Fictional test character.",
+        "permission": "not_required",
+        "isHero": true,
+        "sortOrder": 0,
+        "color": null,
+        "assets": {}
+      },
+      {
+        "id": "sam",
+        "name": "Sam",
+        "species": "human",
+        "relationship": "Grandson",
+        "role": "Seed keeper",
+        "description": "Fictional test character.",
+        "permission": "not_required",
+        "isHero": false,
+        "sortOrder": 1,
+        "color": null,
+        "assets": {}
+      },
+      {
+        "id": "pip",
+        "name": "Pip",
+        "species": "dog",
+        "relationship": "Pet",
+        "role": "Messenger",
+        "description": "Fictional test character.",
+        "permission": "not_required",
+        "isHero": false,
+        "sortOrder": 2,
+        "color": null,
+        "assets": {}
+      },
+      {
+        "id": "wren",
+        "name": "Wren",
+        "species": "fictional",
+        "relationship": "Garden spirit",
+        "role": "",
+        "description": "Fictional test character.",
+        "permission": "not_required",
+        "isHero": false,
+        "sortOrder": 3,
+        "color": null,
+        "assets": {}
+      },
+      {
+        "id": "tabby",
+        "name": "Tabby",
+        "species": "cat",
+        "relationship": "Neighbour cat",
+        "role": "",
+        "description": "Fictional test character.",
+        "permission": "not_required",
+        "isHero": false,
+        "sortOrder": 4,
+        "color": null,
+        "assets": {}
+      }
+    ],
+    "assets": [],
+    "rewards": [
+      {
+        "id": "badge-patience",
+        "label": "Badge of Patience",
+        "quality": "Patience",
+        "isKey": true,
+        "color": "#9BD67A",
+        "iconAssetId": null,
+        "sortOrder": 1
+      },
+      {
+        "id": "badge-warmth",
+        "label": "Badge of Warmth",
+        "quality": "Warmth",
+        "isKey": true,
+        "color": "#F7A8B8",
+        "iconAssetId": null,
+        "sortOrder": 2
+      }
+    ],
+    "worlds": [
+      {
+        "id": "seed-meadow",
+        "sortOrder": 1,
+        "title": "Seed Meadow",
+        "subtitle": "Plant the first row",
+        "dnaLink": "Gardening (fictional)",
+        "theme": {
+          "sky": "#CFEFFF",
+          "ground": "#A6D97E",
+          "accent": "#FFE08A",
+          "decor": [
+            "🌷",
+            "🌻",
+            "🪴"
+          ]
+        },
+        "backgroundAssetId": null,
+        "musicAssetId": null,
+        "cast": [
+          {
+            "characterId": "sam",
+            "line": "Each seed goes in its own pot, Grandma!"
+          }
+        ],
+        "challenge": {
+          "id": "seed-meadow-ch",
+          "title": "Sow the seeds",
+          "objective": "Carry each seed packet to its matching pot.",
+          "config": {
+            "mechanic": "collect",
+            "items": [
+              {
+                "id": "tomato",
+                "label": "Tomato seeds",
+                "icon": "🍅",
+                "assetId": null
+              },
+              {
+                "id": "carrot",
+                "label": "Carrot seeds",
+                "icon": "🥕",
+                "assetId": null
+              },
+              {
+                "id": "sunflower",
+                "label": "Sunflower seeds",
+                "icon": "🌻",
+                "assetId": null
+              }
+            ],
+            "dropZones": [
+              {
+                "id": "pot-1",
+                "label": "Tomato pot",
+                "icon": "🪴",
+                "assetId": null
+              },
+              {
+                "id": "pot-2",
+                "label": "Carrot pot",
+                "icon": "🪴",
+                "assetId": null
+              },
+              {
+                "id": "pot-3",
+                "label": "Sunflower pot",
+                "icon": "🪴",
+                "assetId": null
+              }
+            ],
+            "wanderers": {
+              "characterIds": [
+                "tabby"
+              ],
+              "mischief": true
+            }
+          },
+          "rewardId": "badge-patience"
+        }
+      },
+      {
+        "id": "bakery",
+        "sortOrder": 2,
+        "title": "Bread Bakery",
+        "subtitle": "Warm loaves",
+        "dnaLink": "Baking (fictional)",
+        "theme": {
+          "sky": "#FFE9D2",
+          "ground": "#E8C9A0",
+          "accent": "#F7A8B8",
+          "decor": [
+            "🥐",
+            "🧁"
+          ]
+        },
+        "backgroundAssetId": null,
+        "musicAssetId": null,
+        "cast": [
+          {
+            "characterId": "wren",
+            "line": "Catch the loaves before they cool!"
+          }
+        ],
+        "challenge": {
+          "id": "bakery-ch",
+          "title": "Catch the bread",
+          "objective": "Catch 5 loaves.",
+          "config": {
+            "mechanic": "catch",
+            "items": [
+              {
+                "id": "loaf",
+                "label": "Loaf",
+                "icon": "🍞",
+                "assetId": null
+              },
+              {
+                "id": "bun",
+                "label": "Bun",
+                "icon": "🥯",
+                "assetId": null
+              }
+            ],
+            "target": 5,
+            "speed": 1
+          },
+          "rewardId": "badge-warmth"
+        }
+      }
+    ],
+    "scenes": [
+      {
+        "id": "prologue",
+        "title": "Prologue",
+        "placement": "prologue",
+        "worldId": null,
+        "sortOrder": 0,
+        "lines": [
+          {
+            "id": "p1",
+            "speakerId": "pip",
+            "text": "Woof! The garden has a surprise for your birthday, Rosa!",
+            "kind": "fiction",
+            "approved": false,
+            "audioAssetId": null
+          },
+          {
+            "id": "p2",
+            "speakerId": null,
+            "text": "Collect two badges to open the secret greenhouse.",
+            "kind": "fiction",
+            "approved": false,
+            "audioAssetId": null
+          }
+        ]
+      },
+      {
+        "id": "seed-intro",
+        "title": "Arrival",
+        "placement": "world-intro",
+        "worldId": "seed-meadow",
+        "sortOrder": 1,
+        "lines": [
+          {
+            "id": "s1",
+            "speakerId": "sam",
+            "text": "The seeds got all mixed up!",
+            "kind": "fiction",
+            "approved": false,
+            "audioAssetId": null
+          }
+        ]
+      },
+      {
+        "id": "finale-1",
+        "title": "Greenhouse",
+        "placement": "finale",
+        "worldId": null,
+        "sortOrder": 9,
+        "lines": [
+          {
+            "id": "f1",
+            "speakerId": null,
+            "text": "The greenhouse bursts into bloom.",
+            "kind": "fiction",
+            "approved": false,
+            "audioAssetId": null
+          }
+        ]
+      }
+    ],
+    "greetings": [
+      {
+        "id": "g1",
+        "fromCharacterId": "sam",
+        "fromName": "Sam",
+        "text": "Happy 60th, Grandma! (fictional test greeting)",
+        "mediaAssetId": null,
+        "approved": true,
+        "sortOrder": 1
+      },
+      {
+        "id": "g2",
+        "fromCharacterId": null,
+        "fromName": "Unapproved test",
+        "text": "This greeting is NOT approved and must never be shown to the player.",
+        "mediaAssetId": null,
+        "approved": false,
+        "sortOrder": 2
+      }
+    ],
+    "finale": {
+      "title": "The Secret Greenhouse",
+      "narratorLine": "The garden was always growing because of you.",
+      "birthdayMessage": "Happy 60th Birthday, Rosa!",
+      "requiredRewardIds": [
+        "badge-patience",
+        "badge-warmth"
+      ],
+      "reunionCharacterIds": [],
+      "reasonsEnabled": true,
+      "reasons": [
+        "You always share your harvest.",
+        "Your bread makes everyone smile."
+      ],
+      "giftReveal": {
+        "enabled": true,
+        "title": "A new greenhouse!",
+        "text": "Fictional test gift reveal.",
+        "assetId": null
+      },
+      "backgroundAssetId": null,
+      "musicAssetId": null
+    }
+  },
+  "progress": [],
+  "manifest": []
+}

@@ -1,0 +1,44 @@
+{
+  "name": "giftquest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GIFTQUEST — reusable personalized adventure game creation platform (local edition). First project: THE JANY GAME.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "node --watch backend/src/main.ts --dev",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "node backend/src/main.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "seed:demo": "node backend/src/cli.ts import fixtures/demo-rosa-60.project.json",
+    "seed:jany": "node backend/src/cli.ts import private/jany/jany.project.json",
+    "backup": "node backend/src/cli.ts backup",
+    "migrate": "node backend/src/cli.ts migrate"
+  },
+  "dependencies": {
+    "@fastify/multipart": "10.1.9",
+    "@fastify/static": "11.0.0",
+    "fastify": "5.12.8",
+    "fflate": "0.8.3",
+    "phaser": "3.90.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

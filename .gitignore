@@ -1,0 +1,29 @@
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Live application data — SQLite DB, media, exports, backups (PRIVATE)
+data/
+*.sqlite
+*.sqlite-*
+*.db
+*.giftquest.zip
+*.giftquest
+
+# Private personalised content (family names, photos, recordings, greetings)
+private/
+
+# Secrets / env
+.env
+.env.*
+*.pem
+*.key
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
