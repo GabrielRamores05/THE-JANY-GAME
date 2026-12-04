@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react';
 import type { Finale, Greeting } from '../../../../shared/schema.ts';
 import { api } from '../../api/client.ts';
-import { AssetPicker, CharacterChips, CharacterSelect, Field, Text, uniqueId } from '../../components/ui.tsx';
+import { AssetPicker, CharacterChips, CharacterSelect, Field, Text, uniqueId, useDraft } from '../../components/ui.tsx';
 import type { WorkspaceCtx } from '../Workspace.tsx';
 
 /** Finale & greetings (FR-017, FR-019, FR-020). Authentic greetings are hidden until approved. */
 export function FinaleSection({ ctx }: { ctx: WorkspaceCtx }) {
   const { project } = ctx;
-  const [f, setF] = useState<Finale>(project.finale);
-  useEffect(() => setF(project.finale), [project.revision]);
+  const [f, setF] = useDraft<Finale>(project.finale, String(project.revision));
   const dirty = JSON.stringify(f) !== JSON.stringify(project.finale);
   const keys = project.rewards.filter((r) => r.isKey);
   const greetings = [...project.greetings].sort((a, b) => a.sortOrder - b.sortOrder);
@@ -111,8 +109,7 @@ export function FinaleSection({ ctx }: { ctx: WorkspaceCtx }) {
 }
 
 function GreetingEditor({ ctx, g }: { ctx: WorkspaceCtx; g: Greeting }) {
-  const [d, setD] = useState(g);
-  useEffect(() => setD(g), [ctx.project.revision]);
+  const [d, setD] = useDraft(g, String(ctx.project.revision));
   const dirty = JSON.stringify(d) !== JSON.stringify(g);
   return (
     <div className="card">

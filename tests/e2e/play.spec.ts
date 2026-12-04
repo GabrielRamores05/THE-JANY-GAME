@@ -13,6 +13,12 @@ async function projectId(page: Page, title: string) {
 export async function playThrough(page: Page, id: string) {
   const project = (await (await page.request.get(`/api/v1/projects/${id}/snapshot?mode=play`)).json()).project;
   const worlds = [...project.worlds].sort((a: any, b: any) => a.sortOrder - b.sortOrder);
+  // acceptance #15: gameplay never contacts anything outside the loopback origin
+  const external: string[] = [];
+  page.on('request', (r) => {
+    const u = new URL(r.url());
+    if (!['data:', 'blob:'].includes(u.protocol) && u.hostname !== '127.0.0.1') external.push(r.url());
+  });
   await page.goto(`/?qa=1#/play/${id}`);
   await page.getByRole('button', { name: /Play Adventure|Continue Adventure/ }).click();
   // prologue dialogue → skip, then practice world solved by autopilot
@@ -44,6 +50,7 @@ export async function playThrough(page: Page, id: string) {
   }
   expect(sawBirthday, 'birthday message shown').toBe(true);
   await expect(page.getByRole('button', { name: 'Replay finale' })).toBeVisible();
+  expect(external, 'no external network requests').toEqual([]);
   return project;
 }
 
@@ -89,4 +96,106 @@ test('DEV-014: character portrait replaced through the creator without code chan
   await page.reload();
   await page.locator('.roster-item').nth(1).click();
   await expect(page.locator('.slot', { hasText: 'Cartoon portrait' }).locator('.preview img')).toHaveAttribute('src', /\/assets\/.+\/file$/);
+});
+
+// Local-only: runs when the private seed was imported (E2E_SEED_JANY=1). Names are never hard-coded here.
+test('Main project: all 7 worlds playable start → finale (private seed)', async ({ page }) => {
+  test.skip(process.env.E2E_SEED_JANY !== '1', 'private seed not loaded');
+  const list = await (await page.request.get('/api/v1/projects')).json();
+  const p = list.find((x: { counts: { worlds: number } }) => x.counts.worlds === 7);
+  expect(p).toBeTruthy();
+  expect(p.counts.characters).toBe(28);
+  expect(p.issues.errors).toBe(0);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const project = await playThrough(page, p.id);
+  const prog = await (await page.request.get(`/api/v1/projects/${p.id}/progress/player`)).json();
+  expect(prog.completedWorldIds).toHaveLength(7);
+  expect(prog.rewardIds).toHaveLength(project.rewards.length);
+  expect(errors).toEqual([]);
+});
+
+test('FR-003/009/011/017: creator editors save and persist (DNA, story, world, finale, settings)', async ({ page }) => {
+  const id = await projectId(page, DEMO);
+  const get = async () => (await (await page.request.get(`/api/v1/projects/${id}`)).json());
+  const saved = page.locator('.save-state.saved');
+
+  // Settings
+  await page.goto(`/#/project/${id}/settings`);
+  await page.locator('.field', { hasText: 'Edition badge' }).locator('input').fill('LEVEL 60 · E2E');
+  await page.getByRole('button', { name: 'Save settings' }).click();
+  await expect(saved).toBeVisible();
+
+  // DNA: answer one category
+  await page.goto(`/#/project/${id}/dna`);
+  await page.locator('.dna-rail button', { hasText: 'Humor' }).click();
+  await page.locator('.dna-card textarea').fill('Loves terrible garden puns.');
+  await page.getByRole('button', { name: /Save & continue/ }).click();
+  await expect(saved).toBeVisible();
+
+  // Story: edit the first line of the selected scene
+  await page.goto(`/#/project/${id}/story`);
+  await page.locator('.line-row textarea').first().fill('E2E edited line.');
+  await page.getByRole('button', { name: 'Save scene' }).click();
+  await expect(saved).toBeVisible();
+
+  // World: rename + change catch target on world 2
+  await page.goto(`/#/project/${id}/worlds`);
+  await page.locator('.world-card').nth(1).click();
+  await page.locator('.field', { hasText: /^Title/ }).first().locator('input').fill('Bread Bakery E2E');
+  await page.locator('.field', { hasText: 'How many to catch' }).locator('input').fill('6');
+  await page.getByRole('button', { name: 'Save world' }).click();
+  await expect(saved).toBeVisible();
+
+  // Finale
+  await page.goto(`/#/project/${id}/finale`);
+  await page.locator('.field', { hasText: 'Birthday message' }).locator('input').fill('Happy 60th, E2E!');
+  await page.getByRole('button', { name: 'Save finale' }).click();
+  await expect(saved).toBeVisible();
+
+  const p = await get();
+  expect(p.edition).toBe('LEVEL 60 · E2E');
+  expect(p.profile.dna.humor.text).toBe('Loves terrible garden puns.');
+  expect(p.scenes.some((s: any) => s.lines.some((l: any) => l.text === 'E2E edited line.'))).toBe(true);
+  const w = p.worlds.find((x: any) => x.title === 'Bread Bakery E2E');
+  expect(w?.challenge.config.target).toBe(6);
+  expect(p.finale.birthdayMessage).toBe('Happy 60th, E2E!');
+});
+
+test('DEV-009: export a package from the dashboard and import it back as a separate copy', async ({ page }) => {
+  const before = await (await page.request.get('/api/v1/projects')).json();
+  await page.goto('/');
+  const card = page.locator('.project-card', { hasText: DEMO }).first();
+  const [download] = await Promise.all([page.waitForEvent('download'), card.getByRole('link', { name: 'Export' }).click()]);
+  expect(download.suggestedFilename()).toMatch(/\.giftquest\.zip$/);
+  const file = await download.path();
+  await page.locator('input[type=file][accept*=".zip"]').first().setInputFiles(file!);
+  await expect(page.locator('.project-card')).toHaveCount(before.length + 1);
+  const after = await (await page.request.get('/api/v1/projects')).json();
+  const ids = new Set(before.map((p: { id: string }) => p.id));
+  const copy = after.find((p: { id: string }) => !ids.has(p.id));
+  const orig = before.find((p: { title: string }) => p.title === DEMO);
+  expect(copy.counts.worlds).toBe(orig.counts.worlds);
+  expect(copy.counts.characters).toBe(orig.counts.characters);
+  expect(copy.counts.assets).toBe(orig.counts.assets);
+});
+
+test('DEV-009: backup via the UI, change data, restore via the UI → change undone', async ({ page }) => {
+  const id = await projectId(page, DEMO);
+  await page.goto(`/#/project/${id}/backup`);
+  await page.getByPlaceholder(/Optional label/).fill('e2e');
+  await page.getByRole('button', { name: 'Create backup now' }).click();
+  await expect(page.locator('.notice.ok')).toContainText('Backup created');
+  const name = (await page.locator('.notice.ok').innerText()).match(/backup-\S+/)![0];
+  // change something after the backup
+  const p = await (await page.request.get(`/api/v1/projects/${id}`)).json();
+  await page.request.patch(`/api/v1/projects/${id}`, { data: { title: 'Changed after backup' }, headers: { 'x-expected-revision': String(p.revision), origin: 'http://127.0.0.1:4299' } });
+  expect((await (await page.request.get(`/api/v1/projects/${id}`)).json()).title).toBe('Changed after backup');
+  // restore through the UI
+  await page.locator('tr', { hasText: name }).getByRole('button', { name: /Restore/ }).click();
+  await page.locator('.modal').getByRole('button', { name: 'Restore' }).click();
+  await expect(page.locator('.notice.ok')).toContainText('Restored');
+  await expect.poll(async () => (await (await page.request.get(`/api/v1/projects/${id}`)).json()).title).toBe(DEMO);
+  const backups = await (await page.request.get('/api/v1/backups')).json();
+  expect(backups.some((b: { name: string }) => b.name.endsWith('before-restore'))).toBe(true);
 });

@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { PLACEMENTS, type DialogueLine, type Scene } from '../../../../shared/schema.ts';
 import { orderedWorlds } from '../../../../shared/validate.ts';
 import { api } from '../../api/client.ts';
-import { AssetPicker, CharacterSelect, Field, Modal, Text, uniqueId } from '../../components/ui.tsx';
+import { AssetPicker, CharacterSelect, Field, Modal, Text, uniqueId, useDraft } from '../../components/ui.tsx';
 import type { WorkspaceCtx } from '../Workspace.tsx';
 
 const PLACEMENT_LABEL: Record<string, string> = { prologue: 'Prologue', 'world-intro': 'World intro', 'world-outro': 'World outro', finale: 'Finale' };
@@ -24,9 +24,8 @@ export function StorySection({ ctx }: { ctx: WorkspaceCtx }) {
   });
   const [selId, setSelId] = useState<string | null>(flow[0]?.id ?? null);
   const sel = project.scenes.find((s) => s.id === selId) ?? null;
-  const [d, setD] = useState<Scene | null>(sel);
+  const [d, setD] = useDraft<Scene | null>(sel, `${selId}:${project.revision}`);
   const [adding, setAdding] = useState(false);
-  useEffect(() => setD(sel), [selId, project.revision]);
   const dirty = d && sel && JSON.stringify(d) !== JSON.stringify(sel);
   const setLine = (i: number, l: Partial<DialogueLine>) => d && setD({ ...d, lines: d.lines.map((x, k) => (k === i ? { ...x, ...l } : x)) });
   const moveLine = (i: number, dir: -1 | 1) => {

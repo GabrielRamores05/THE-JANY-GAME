@@ -1,55 +1,55 @@
 # Task tracker
 
-Legend: [ ] pending · [~] in progress · [x] done (with evidence in CHANGELOG / docs)
+Legend: [ ] pending · [~] in progress · [x] done (evidence in `docs/QA_RECORD.md` / CHANGELOG)
 
 ## Gate 0 — readiness
 - [x] Inspect Starter Kit; verify checksums; environment check — 2026-12-04
-- [x] Readiness assessment and implementation sequence — `docs/DEVELOPMENT_READINESS_ASSESSMENT.md`
-- [ ] Owner: approve package and authorise coding
-- [ ] Owner: confirm intended device / browser; name independent reviewer
-- [ ] Owner: decide DEV-009…DEV-014; content cut-off; fictional dialogue approval
+- [x] Readiness assessment — `docs/DEVELOPMENT_READINESS_ASSESSMENT.md`
+- [x] Owner authorisation; DEV-009…DEV-015; content decisions — 2026-12-04
+- [ ] Owner: confirm the presentation device (acceptance #17)
 
-## P0 — foundation (Dec 4–5) · FR-001, FR-002, NFR-01/03/05
-- [ ] git init (local); .gitignore (private/, node_modules, dist)
-- [ ] Scaffold frontend/ engine/ shared/ backend/ fixtures/ tests/; pinned deps + lockfile
-- [ ] shared: project schema v1 (zod), validateProject, ID namespacing, migrations stub
-- [ ] persistence: IndexedDB giftquest v1 (projects, assets, releases, progress); revision check; quota error handling
-- [ ] fixtures: synthetic gardener project + invalid fixtures
-- [ ] vitest + Playwright (installed Chrome); name-leak grep test
+## P0 — foundation (DEV-015) · FR-001, FR-002
+- [x] Local git, .gitignore (private/, data/, exports, secrets, builds)
+- [x] Pinned deps + lockfile; `npm audit` 0 vulnerabilities
+- [x] Shared schema v1 (zod), validation, progress rules, templates
+- [x] SQLite schema + migration 001; repositories; transactions; revision conflicts
+- [x] File store (sniffing, limits, safe names, atomic writes)
+- [x] API (/api/v1) with loopback Host/Origin guard
+- [x] Export/import `.giftquest.zip` with media; backup/restore with safety backup; CLI
+- [x] Synthetic demo fixture
 
-## P1 — creator core (Dec 5) · FR-001…008, FR-036
-- [ ] Dashboard: New / Continue, last saved, missing content
-- [ ] Projects: save, duplicate (source untouched), version check
-- [ ] DNA interview: 12 categories, skip, source/approval, fact vs fiction
-- [ ] Characters: 28-record roster, species/relationship/permission, replace image
-- [ ] Asset library: upload validation, status, placeholder fallback
-- [ ] DEV-009 export/import (if approved)
-- [ ] Private Jany project file authored and imported (0 validation errors)
+## P1 — creator + engine + player · FR-003…FR-025
+- [x] Dashboard (create/continue/duplicate/delete/import/export)
+- [x] Overview & release checklist; Game Settings (hero, messenger, dash, prologue, title media)
+- [x] Celebrant DNA (Typeform-style)
+- [x] Characters with 5 replaceable slots + permission (DEV-014)
+- [x] Story & Dialogue (Twine-style flow, fiction/authentic, approval, voice clips)
+- [x] Worlds & Challenges (mechanic picker + editors, cast, theme, media, reorder)
+- [x] Rewards/Keys; Finale & Greetings; Asset Library; Export & Backup
+- [x] Phaser engine: collect (+drop zones, wanderers/mischief), rescue, catch, match, order; dash; touch controls
+- [x] Player: title, prologue, practice, map, intro/outro, reward, finale (reunion, keys, narrator, greetings, reasons, gift, birthday, credits)
 
-## P2 — vertical slice (Dec 5–6) · FR-012…014, 016, 023…025
-- [ ] Player shell (title, map, HUD, pause, mute) + Phaser engine host
-- [ ] Prologue tutorial + World 2 rescue
-- [ ] Key award (once), checkpoint persistence, replay without duplication
-- [ ] Preview isolated from player progress
-- [ ] Reuse proof: gardener fixture runs the same mechanic unchanged
+## P2 — THE JANY GAME content
+- [x] Private seed: 28 characters (H01–H09, D01–D12, C01–C07), 7 worlds per Annex B, 7 keys, prologue, intros, finale
+- [x] Messenger = a configurable existing dog; W6–7 family cast configurable
+- [ ] Owner: photos / cartoon portraits / sprites + permissions (Creator → Characters)
+- [ ] Owner: authentic greetings (Creator → Finale & Greetings → approve)
+- [ ] Owner (optional): 22 reasons, gift reveal, music, backgrounds
+- [ ] Content freeze target Dec 7 18:00 (editing still allowed Dec 8)
 
-## P3 — seven worlds (Dec 6–7) · FR-004, 009…016, 018
-- [ ] Mechanics: collect(+dropZones), catch, match, order, wanderers; optional ability
-- [ ] Configure W1–W7; validator detects unreachable or cyclic levels
-- [ ] Story/Dialogue editor; World/Challenge editor; audio and mute; touch controls
+## P3 — launcher, tests, docs
+- [x] START/STOP/BACKUP launchers; fixed port 4222; recovery messages; daily backup
+- [x] Tests: API 17, unit 7, E2E 8 (full 7-world run, editors, UI export/import, UI backup/restore, offline assertion, privacy guard)
+- [x] Docs: README, AGENTS, CLAUDE, amendments, database, traceability, QA record
 
-## P4 — finale and personalisation (Dec 7) · FR-010, 017, 019, 020, 026, 036
-- [ ] Finale builder and scene; memories and media with captions, skip and fallback
-- [ ] Release checklist (blocks unapproved quotes and missing permissions)
-- [ ] Content cut-off 18:00: integrate owner photos and greetings
+## Dec 8 — integration & rehearsal
+- [ ] Manual backup before editing (BACKUP_JANY_GAME)
+- [ ] Owner full human playthrough (fun, difficulty, readability) → fix list
+- [ ] Restore rehearsal on real data via the UI (then restore the latest)
+- [ ] Unplugged-network run
+- [ ] Presentation-device run: launcher + full playthrough + sound check
+- [ ] Export a `.giftquest.zip` safety copy to a private USB stick (owner)
+- [ ] Minor: replace `confirm()` in Story with a modal (L-4)
 
-## P5 — QA and freeze (Dec 8)
-- [ ] Doc 07 full pass (implementer + independent reviewer); E2E-01; NFR-01…08; failure fixtures
-- [ ] Fix blockers; git tag; production build; .giftquest.json backup; private asset copy
-- [ ] Rehearsal on the intended device
-
-## P6 — delivery (Dec 9)
-- [ ] Cold start via launcher; smoke playthrough; private presentation
-
-## Later (C)
-- [ ] Integrated AI, billing, accounts, offline/PWA/desktop export, sync, contribution portal, templates
+## Dec 9 — acceptance & presentation
+- [ ] Owner acceptance of the 18 criteria (`docs/QA_RECORD.md`)

@@ -148,3 +148,16 @@ export function uniqueId(base: string, taken: string[]) {
   for (let i = 2; taken.includes(id); i++) id = `${base}-${i}`;
   return id;
 }
+
+/**
+ * Editable draft of a saved value. Re-syncs from `source` during render whenever `key` changes
+ * (selection or project revision), so an input event can never land on a stale draft.
+ */
+export function useDraft<T>(source: T, key: string): [T, (v: T) => void] {
+  const [state, setState] = useState<{ key: string; value: T }>({ key, value: source });
+  if (state.key !== key) {
+    setState({ key, value: source });
+    return [source, (v: T) => setState({ key, value: v })];
+  }
+  return [state.value, (v: T) => setState({ key, value: v })];
+}

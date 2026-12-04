@@ -345,7 +345,7 @@
 .map-node {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 10cqw;
+  width: 14cqw;
   text-align: center;
   border: 0;
   background: none;
@@ -539,7 +539,7 @@
 }
 .keys-reveal {
   display: flex;
-  gap: 1.6cqw;
+  gap: 1.2cqw;
   justify-content: center;
   flex-wrap: wrap;
 }
@@ -547,8 +547,8 @@
   background: rgba(255, 255, 255, 0.95);
   color: #29213f;
   border-radius: 2cqw;
-  padding: 1.2cqw;
-  width: 11cqw;
+  padding: 1.2cqw 0.6cqw;
+  width: 11.6cqw;
   animation: pop-in 0.6s both;
   border: 0.35cqw solid var(--gold-500);
 }
@@ -558,7 +558,8 @@
 }
 .keys-reveal .k b {
   display: block;
-  font-size: 1.6cqw;
+  font-size: 1.35cqw;
+  overflow-wrap: anywhere;
 }
 .greeting-card {
   background: #fff;

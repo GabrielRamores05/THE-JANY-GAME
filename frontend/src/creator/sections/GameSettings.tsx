@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react';
 import type { Project } from '../../../../shared/schema.ts';
 import { api } from '../../api/client.ts';
-import { AssetPicker, CharacterSelect, Field, Text } from '../../components/ui.tsx';
+import { AssetPicker, CharacterSelect, Field, Text, useDraft } from '../../components/ui.tsx';
 import type { WorkspaceCtx } from '../Workspace.tsx';
 
 /** Project title/edition and game-wide settings: hero, messenger, abilities, prologue, title media. */
 export function GameSettings({ ctx }: { ctx: WorkspaceCtx }) {
   const { project } = ctx;
-  const [d, setD] = useState<Project>(project);
-  useEffect(() => setD(project), [project.revision]);
+  const [d, setD] = useDraft<Project>(project, String(project.revision));
   const set = (patch: Partial<Project>) => setD({ ...d, ...patch });
   const setS = (patch: Partial<Project['settings']>) => setD({ ...d, settings: { ...d.settings, ...patch } });
   const dirty = JSON.stringify([d.title, d.subtitle, d.edition, d.tagline, d.status, d.settings]) !== JSON.stringify([project.title, project.subtitle, project.edition, project.tagline, project.status, project.settings]);

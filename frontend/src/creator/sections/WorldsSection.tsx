@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { MECHANICS, type MechanicConfig, type MechanicId, type Token, type World } from '../../../../shared/schema.ts';
 import { MECHANIC_INFO, defaultMechanicConfig, newWorld } from '../../../../shared/templates.ts';
 import { orderedWorlds } from '../../../../shared/validate.ts';
 import { api, assetUrl } from '../../api/client.ts';
-import { AssetPicker, CharacterChips, Field, Modal, Text, uniqueId } from '../../components/ui.tsx';
+import { AssetPicker, CharacterChips, Field, Modal, Text, uniqueId, useDraft } from '../../components/ui.tsx';
 import type { WorkspaceCtx } from '../Workspace.tsx';
 
 /** Worlds & challenges (FR-011..FR-016, UI-07 GDevelop pattern): world cards, mechanic picker, config editors. */
@@ -12,9 +12,8 @@ export function WorldsSection({ ctx }: { ctx: WorkspaceCtx }) {
   const worlds = orderedWorlds(project);
   const [selId, setSelId] = useState<string | null>(worlds[0]?.id ?? null);
   const sel = project.worlds.find((w) => w.id === selId) ?? null;
-  const [d, setD] = useState<World | null>(sel);
+  const [d, setD] = useDraft<World | null>(sel, `${selId}:${project.revision}`);
   const [confirmDel, setConfirmDel] = useState(false);
-  useEffect(() => setD(sel), [selId, project.revision]);
   const dirty = d && sel && JSON.stringify(d) !== JSON.stringify(sel);
   const cfg = d?.challenge.config;
   const setCfg = (c: MechanicConfig) => d && setD({ ...d, challenge: { ...d.challenge, config: c } });

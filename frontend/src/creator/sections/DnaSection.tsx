@@ -1,15 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { DNA_CATEGORIES, type DnaEntry, type Profile } from '../../../../shared/schema.ts';
 import { api } from '../../api/client.ts';
-import { Field } from '../../components/ui.tsx';
+import { Field, useDraft } from '../../components/ui.tsx';
 import type { WorkspaceCtx } from '../Workspace.tsx';
 
 /** Celebrant DNA interview (FR-003, UI-09 Typeform pattern): one friendly question at a time, skippable. */
 export function DnaSection({ ctx }: { ctx: WorkspaceCtx }) {
   const { project } = ctx;
-  const [d, setD] = useState<Profile>(project.profile);
+  const [d, setD] = useDraft<Profile>(project.profile, String(project.revision));
   const [i, setI] = useState(-1); // -1 = basics card
-  useEffect(() => setD(project.profile), [project.revision]);
   const dirty = JSON.stringify(d) !== JSON.stringify(project.profile);
   const cat = DNA_CATEGORIES[i];
   const entry: DnaEntry = cat ? d.dna[cat.key] ?? { text: '', source: '', approved: false } : { text: '', source: '', approved: false };

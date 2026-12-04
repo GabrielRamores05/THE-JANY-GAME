@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { CHARACTER_SLOTS, PERMISSIONS, SPECIES, type Character, type CharacterSlot } from '../../../../shared/schema.ts';
 import { newCharacter } from '../../../../shared/templates.ts';
 import { api } from '../../api/client.ts';
 import { portraitUrl } from '../../lib/art.ts';
-import { AssetPreview, Field, Modal, Text, slug, uniqueId } from '../../components/ui.tsx';
+import { AssetPreview, Field, Modal, Text, slug, uniqueId, useDraft } from '../../components/ui.tsx';
 import type { WorkspaceCtx } from '../Workspace.tsx';
 
 const SLOT_INFO: Record<CharacterSlot, { label: string; hint: string; accept: string }> = {
@@ -23,8 +23,7 @@ export function CharactersSection({ ctx }: { ctx: WorkspaceCtx }) {
   const [adding, setAdding] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const sel = project.characters.find((c) => c.id === selId) ?? null;
-  const [d, setD] = useState<Character | null>(sel);
-  useEffect(() => setD(sel), [selId, project.revision]);
+  const [d, setD] = useDraft<Character | null>(sel, `${selId}:${project.revision}`);
   const list = [...project.characters].sort((a, b) => a.sortOrder - b.sortOrder).filter((c) => filter === 'all' || c.species === filter);
   const dirty = d && sel && JSON.stringify(d) !== JSON.stringify(sel);
   const countBy = (s: string) => project.characters.filter((c) => c.species === s).length;
