@@ -6,8 +6,8 @@ export function setSfxMuted(m: boolean) {
   muted = m;
 }
 
-function tone(freq: number, dur: number, type: OscillatorType = 'sine', delay = 0, vol = 0.12) {
-  if (muted) return;
+function tone(freq: number, dur: number, type: OscillatorType = 'sine', delay = 0, vol = 0.12, force = false) {
+  if (muted && !force) return;
   try {
     ctx ??= new AudioContext();
     const t = ctx.currentTime + delay;
@@ -33,3 +33,14 @@ export const sfx = {
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', i * 0.12)),
   talk: () => tone(600, 0.05, 'sine', 0, 0.05),
 };
+
+/** Settings → Sound test (DEV-018): plays a short jingle even when muted, to check speakers / HDMI / TV audio. */
+export function soundTest() {
+  try {
+    ctx ??= new AudioContext();
+    void ctx.resume();
+  } catch {
+    /* no audio device */
+  }
+  [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.3, 'triangle', i * 0.16, 0.16, true));
+}

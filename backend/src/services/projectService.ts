@@ -260,6 +260,7 @@ export class ProjectService {
         muted: z.boolean().optional(),
         reducedMotion: z.boolean().optional(),
         dashEnabled: z.boolean().optional(),
+        textSize: z.enum(['normal', 'large', 'xlarge']).optional(),
         lastWorldId: zId.nullable().optional(),
       })
       .strict()

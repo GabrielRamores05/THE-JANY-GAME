@@ -358,6 +358,8 @@ export const zProgress = z.object({
   muted: z.boolean().default(true),
   reducedMotion: z.boolean().default(false),
   dashEnabled: z.boolean().default(true),
+  /** Display preference for projector/TV viewing (DEV-018). */
+  textSize: z.enum(['normal', 'large', 'xlarge']).default('normal'),
   updatedAt: z.string().default(''),
 });
 export type Progress = z.infer<typeof zProgress>;

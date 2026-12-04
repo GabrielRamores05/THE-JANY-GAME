@@ -3,6 +3,7 @@
  * giftquest-package.json (schema + package version, full project, progress, media manifest)
  * and media/<assetId>.<ext>. Import always creates a NEW project; nothing is overwritten.
  */
+import { BRAND } from '../../../shared/brand.ts';
 import crypto from 'node:crypto';
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import { tx } from '../db/database.ts';
@@ -77,7 +78,7 @@ export class PackageService {
         });
       } catch (e) {
         if (e instanceof HttpError) throw e;
-        throw new HttpError(422, 'BAD_PACKAGE', 'The file is not a valid GIFTQUEST package.');
+        throw new HttpError(422, 'BAD_PACKAGE', `The file is not a valid ${BRAND.productName} package.`);
       }
       if (!entries[PKG_JSON]) throw new HttpError(422, 'BAD_PACKAGE', 'Package is missing giftquest-package.json.');
       json = strFromU8(entries[PKG_JSON]);

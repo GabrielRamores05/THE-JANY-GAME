@@ -8,7 +8,7 @@ GIFTQUEST is a reusable, local-first personalised adventure-game platform. Its f
 ## Hard rules
 1. The spec folder `C:\Users\user\Documents\EGX\APP PDFs\THE JANY GAME\1_PDFRAMEWORK_TJG\1_FINAL\…` is **read-only**.
 2. Work only inside this repository folder.
-3. **Local only.** No git remote or push until the owner confirms a private GitHub repo and authorises it (DEV-016); personal content never goes in git (transfer file only); no deploy, no publishing, no paid services, no AI or network calls from the app, no uploading of private media. The server binds to `127.0.0.1`.
+3. **Local only.** Only remote: private `egx77/GIFTQUEST` (GH-01); push only tested milestones after `node scripts/prepush-audit.mjs` passes; personal content never goes in git (transfer file only); no deploy, no publishing, no paid services, no AI or network calls from the app, no uploading of private media. The server binds to `127.0.0.1`.
 4. Never commit `private/`, `data/` (database, media, backups, logs), exports, secrets, `node_modules/` or `dist/`. `tests/unit/privacy.test.ts` must stay green.
 5. Never fabricate test results, approvals or quotes. Fictional dialogue is labelled `fiction`. Real words (`authentic` lines and greetings) are hidden from the player until `approved`.
 6. Do not hard-code celebrant data in `engine/`, `shared/`, `backend/` or `frontend/`.

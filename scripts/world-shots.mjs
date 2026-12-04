@@ -1,9 +1,9 @@
-// Dev tool: screenshot every world of a project in preview mode. Usage: node scripts/world-shots.mjs <projectId> <outDir>
+// Dev tool: screenshot every world of a project in preview mode. Usage: node scripts/world-shots.mjs <projectId> <outDir>  [width height]
 import { chromium } from '@playwright/test';
-const [id, out] = process.argv.slice(2);
+const [id, out, vw = '1366', vh = '768'] = process.argv.slice(2); // optional viewport for projector checks
 const base = 'http://127.0.0.1:4222';
 const b = await chromium.launch({ channel: 'chrome' });
-const page = await b.newPage({ viewport: { width: 1366, height: 768 } });
+const page = await b.newPage({ viewport: { width: Number(vw), height: Number(vh) } });
 const api = (p) => `${base}/api/v1/projects/${id}${p}`;
 const project = (await (await page.request.get(api('/snapshot?mode=preview'))).json()).project;
 const worlds = [...project.worlds].sort((a, c) => a.sortOrder - c.sortOrder);

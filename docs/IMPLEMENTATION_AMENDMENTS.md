@@ -50,3 +50,11 @@ Chrome ──http://127.0.0.1:4222──►  Fastify (backend/src/app.ts)
 - **Doc 07 impact:** new checks: transfer round trip, encryption, tamper and traversal rejection (unit); sample-greeting labelling and full-screen (E2E); clean-clone rehearsal (manual, recorded).
 - **Content:** sample greetings (CNT-06) are flagged end to end and never shown to the player unless explicitly approved. Placeholders continue under CNT-07 / DEV-014.
 - **Schedule:** no change to Dec 9. Owner tasks: create the private repo and authorise the push; install on the laptop; transfer; rehearse by Dec 8.
+
+## 7. Owner decisions of 2026-12-04 evening (GH-01, DEV-018, DEV-019, BRD-01)
+- **GitHub (GH-01):** private remote `egx77/GIFTQUEST`, pushed after `scripts/prepush-audit.mjs`. Doc 08 (delivery): source transfer by git; personal content never in git.
+- **Laptop readiness (DEV-018):** `CHECK_PREREQUISITES.cmd` and an install procedure with instructions for missing prerequisites (guide §A).
+- **Projector/TV (DEV-018):** text-size setting, sound test, full-screen everywhere, a button that never covers the picture, and 16:9/16:10/4:3 letterboxing with no cropping or stretching. **Doc 04/06 impact:** progress gets a `textSize` display preference (schema-compatible default, no migration).
+- **USB contingency (DEV-019):** `MAKE_USB_KIT.cmd`, an offline-capable program copy plus encrypted content.
+- **Branding (BRD-01):** `shared/brand.json` is the single source for platform identity, separate from game content and never read by the engine. **Doc 05 impact:** a new shared config file; no API change.
+- **Schedule:** unchanged. Code is ready for the laptop. Remaining work is owner-side: laptop install, transfer, content, rehearsal by Dec 8.

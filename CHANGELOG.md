@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-04 (evening) — GitHub, laptop readiness, projector support, USB kit, branding
+- **GH-01:** private remote `egx77/GIFTQUEST`; `scripts/prepush-audit.mjs` (privacy, secrets and size over the whole history; remote must be private); first push.
+- **DEV-018:** `CHECK_PREREQUISITES.cmd`; Settings → Text size (Normal/Large/Extra large), 🔊 Sound test, full-screen toggle; the corner full-screen button only appears in letterbox space; preview badge moved off the HUD; `scripts/screen-sizes.mjs`; `world-shots.mjs` takes a viewport size.
+- **DEV-019:** `MAKE_USB_KIT.cmd` (offline program copy + encrypted content + README).
+- **BRD-01:** `shared/brand.json` single source for platform name, logo, tagline, colours and metadata; launcher heading from the brand + `-Title`.
+- **Docs:** install guide rewritten (prerequisites, projector/TV, USB kit, Dec 8 rehearsal checklist, recovery); DECISION_LOG GH-01, DEV-018/019, BRD-01.
+- **Tests:** 30 unit/API, 12 E2E.
+
 ## 2026-12-04 (late) — laptop transfer, sample greetings, full screen
 - **DEV-016 transfer file:** `EXPORT_PERSONAL_CONTENT.cmd` / `IMPORT_PERSONAL_CONTENT.cmd` move the DB, media and `private/` as one encrypted, checksummed `.gqtransfer` file; safety backup before import; CLI `transfer-export`/`transfer-import`.
 - **DEV-017:** full-screen mode (button, title menu, `F`); screen-size check script; Node 24 pinned (`engines`, `.nvmrc`).

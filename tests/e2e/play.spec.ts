@@ -97,13 +97,81 @@ test('CNT-06: sample greetings are labelled in the Creator, preview-only', async
 
 test('Full-screen mode toggles from the player', async ({ page }) => {
   const id = await projectId(page, DEMO);
+  await page.setViewportSize({ width: 1366, height: 650 }); // a windowed laptop browser: letterbox at the sides
   await page.goto(`/#/preview/${id}`);
   const btn = page.locator('.fs-btn');
   await expect(btn).toBeVisible();
+  // the corner button sits OUTSIDE the game picture
+  const b = (await btn.boundingBox())!;
+  const st = (await page.locator('.stage').boundingBox())!;
+  expect(b.x >= st.x + st.width || b.x + b.width <= st.x || b.y >= st.y + st.height).toBe(true);
   await btn.click();
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  await expect(btn).toHaveCount(0); // never drawn over the picture in full screen
   await page.keyboard.press('f');
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+  await expect(btn).toBeVisible();
+  // exact 16:9 window: no room → no button (F, title menu and Settings still work)
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(btn).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Full Screen' })).toBeVisible();
+});
+
+test('DEV-018: game keeps 16:9 without distortion across window sizes and full-screen switches mid-world', async ({ page }) => {
+  const id = await projectId(page, DEMO);
+  const O = { headers: { origin: 'http://127.0.0.1:4299' } };
+  await page.request.delete(`/api/v1/projects/${id}/progress/preview`, O);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`/#/preview/${id}`);
+  await page.getByRole('button', { name: /Play Adventure|Continue Adventure/ }).click();
+  const skip = page.getByRole('button', { name: 'Skip' });
+  if (await skip.isVisible({ timeout: 2000 }).catch(() => false)) await skip.click();
+  const canvas = page.locator('canvas').first();
+  await expect(canvas).toBeVisible();
+  const check = async (label: string) => {
+    await page.waitForTimeout(400); // Phaser re-fits on resize
+    const r = await canvas.boundingBox();
+    const vp = page.viewportSize()!;
+    expect(r, label).toBeTruthy();
+    expect(Math.abs(r!.width / r!.height - 16 / 9), `${label}: aspect`).toBeLessThan(0.02);
+    expect(r!.x, `${label}: left`).toBeGreaterThanOrEqual(-1);
+    expect(r!.y, `${label}: top`).toBeGreaterThanOrEqual(-1);
+    expect(r!.x + r!.width, `${label}: right`).toBeLessThanOrEqual(vp.width + 1);
+    expect(r!.y + r!.height, `${label}: bottom`).toBeLessThanOrEqual(vp.height + 1);
+  };
+  for (const [w, h] of [[1366, 768], [1280, 800], [1920, 1080], [1024, 768], [1280, 720]] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    await check(`${w}x${h}`);
+  }
+  await page.keyboard.press('f');
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  await check('fullscreen');
+  await page.keyboard.press('f');
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+  await check('windowed again');
+  await expect(page.locator('.hud .objective')).toBeVisible(); // still playing, nothing reset
+  expect(errors).toEqual([]);
+});
+
+test('DEV-018: text size setting persists; sound test runs', async ({ page }) => {
+  const id = await projectId(page, DEMO);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`/#/preview/${id}`);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByLabel('Text size').selectOption('xlarge');
+  await expect(page.locator('.player-root')).toHaveClass(/ts-xlarge/);
+  await page.getByRole('button', { name: /Sound test/ }).click();
+  await page.reload();
+  await expect(page.locator('.player-root')).toHaveClass(/ts-xlarge/);
+  const fs = await page.locator('.p-btn').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByLabel('Text size').selectOption('normal');
+  await expect(page.locator('.player-root')).toHaveClass(/ts-normal/);
+  const fsNormal = await page.locator('.p-btn').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect(fs).toBeGreaterThan(fsNormal * 1.2);
+  expect(errors).toEqual([]);
 });
 
 test('DEV-014: character portrait replaced through the creator without code changes', async ({ page }) => {

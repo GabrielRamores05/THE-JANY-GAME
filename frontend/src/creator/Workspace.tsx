@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { BrandLogo } from '../components/BrandLogo.tsx';
+import { BRAND } from '../../../shared/brand.ts';
 import type { Issue, Project } from '../../../shared/schema.ts';
 import { validateProject } from '../../../shared/validate.ts';
 import { api, ApiError } from '../api/client.ts';
@@ -47,7 +49,7 @@ export function Workspace({ projectId, section }: { projectId: string; section: 
       const p = await api.get(projectId);
       setProject(p);
       setLoadError(null);
-      document.title = `${p.title} — GIFTQUEST Creator`;
+      document.title = `${p.title} — ${BRAND.productName} Creator`;
     } catch (e) {
       setLoadError(e instanceof ApiError ? e.message : String(e));
     }
@@ -120,8 +122,7 @@ export function Workspace({ projectId, section }: { projectId: string; section: 
     <div className="creator">
       <aside className="sidebar">
         <div className="brand">
-          <div className="logo">🎁</div>
-          <div className="name">GIFTQUEST</div>
+          <BrandLogo />
           <div className="tag" style={{ marginTop: 6, color: '#FFDC96' }}>
             {project.title}
           </div>

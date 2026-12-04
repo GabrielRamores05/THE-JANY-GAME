@@ -1,7 +1,7 @@
 # GIFTQUEST one-click launcher (DEV-012 amended, DEV-015). Local only: binds to 127.0.0.1:4222.
 # Usage: START_JANY_GAME.cmd   |   powershell -ExecutionPolicy Bypass -File scripts\launcher.ps1 [-NoBrowser] [-Stop] [-Backup] [-TransferExport] [-TransferImport [-File <path>]]
 # Portable: every path is relative to this folder. Nothing here is specific to one PC.
-param([switch]$NoBrowser, [switch]$Stop, [switch]$Backup, [switch]$TransferExport, [switch]$TransferImport, [string]$File)
+param([switch]$NoBrowser, [switch]$Stop, [switch]$Backup, [switch]$TransferExport, [switch]$TransferImport, [string]$File, [string]$Title = '', [switch]$UsbKit, [string]$Target = '')
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
@@ -12,6 +12,10 @@ $DataDir = Join-Path $Root 'data'
 $LogDir = Join-Path $DataDir 'logs'
 $PidFile = Join-Path $DataDir 'server.pid'
 $TransferDir = Join-Path $Root 'transfer'
+# Platform branding comes from sharedrand.json (BRD-01); the game title comes from the shortcut (-Title).
+$Brand = 'GIFTQUEST'
+try { $Brand = (Get-Content (Join-Path $Root 'sharedrand.json') -Raw -Encoding UTF8 | ConvertFrom-Json).productName } catch {}
+$Heading = if ($Title) { "$Brand  -  $Title" } else { $Brand }
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 
 function Say($msg, $color = 'White') { Write-Host $msg -ForegroundColor $color }
@@ -34,11 +38,12 @@ function Stop-App {
   if (Test-Path $PidFile) {
     $id = [int](Get-Content $PidFile)
     $p = Get-Process -Id $id -ErrorAction SilentlyContinue
-    if ($p -and $p.ProcessName -like 'node*') { Stop-Process -Id $id -Force; Say "  Stopped GIFTQUEST (process $id)." 'Green' }
+    if ($p -and $p.ProcessName -like 'node*') { Stop-Process -Id $id -Force; Say "  Stopped $Brand (process $id)." 'Green' }
     Remove-Item $PidFile -Force -ErrorAction SilentlyContinue
-  } else { Say '  GIFTQUEST is not running (no PID file).' 'Gray' }
+  } else { Say "  $Brand is not running (no PID file)." 'Gray' }
 }
 function Get-Passphrase([switch]$Confirm) {
+  if ($env:GIFTQUEST_TRANSFER_PASSPHRASE) { return $env:GIFTQUEST_TRANSFER_PASSPHRASE } # pre-set (automated rehearsal)
   $a = Read-Host '  Passphrase (leave blank for none)' -AsSecureString
   $plain = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($a))
   if ($Confirm -and $plain) {
@@ -64,7 +69,7 @@ function Open-Browser {
 
 Say ''
 Say '  ====================================================' 'Magenta'
-Say '     GIFTQUEST  -  THE JANY GAME  (runs privately on this PC)' 'Magenta'
+Say "     $Heading  (runs privately on this PC)" 'Magenta'
 Say '  ====================================================' 'Magenta'
 Say ''
 
@@ -102,6 +107,48 @@ if ($TransferExport) {
   Start-Process explorer.exe $TransferDir
   Read-Host '  Press Enter to close'; exit 0
 }
+# USB contingency kit (DEV-019): complete program incl. components + built screens (no internet needed on the
+# target, only Node.js) + encrypted personal content + instructions. Copy the kit folder to a USB stick.
+if ($UsbKit) {
+  Install-Deps
+  if (-not (Test-Path (Join-Path $Root 'dist\index.html'))) { & npm run build *> (Join-Path $LogDir 'build.log') }
+  $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+  $kit = if ($Target) { Join-Path $Target "GIFTQUEST-USB-KIT-$stamp" } else { Join-Path $TransferDir "GIFTQUEST-USB-KIT-$stamp" }
+  $prog = Join-Path $kit 'GIFTQUEST'
+  New-Item -ItemType Directory -Force -Path $prog | Out-Null
+  Say "  Building USB kit in $kit" 'Cyan'
+  Say '  Choose a passphrase for the personal content (write it down; you need it to import).' 'Cyan'
+  $env:GIFTQUEST_TRANSFER_PASSPHRASE = Get-Passphrase -Confirm
+  Say '  [1/3] Copying the program (with components, about 280 MB)...' 'Yellow'
+  & robocopy $Root $prog /E /NFL /NDL /NJH /NJS /NP /R:1 /W:1 /XD (Join-Path $Root 'data') (Join-Path $Root 'private') (Join-Path $Root 'transfer') (Join-Path $Root 'test-results') (Join-Path $Root '.git') (Join-Path $Root 'playwright-report') /XF '*.gqtransfer' '.write-test-*' | Out-Null
+  if ($LASTEXITCODE -ge 8) { $env:GIFTQUEST_TRANSFER_PASSPHRASE = $null; Fail 'Copying the program failed.' @('Check free space on the target drive and try again.') }
+  Say '  [2/3] Packing personal content (encrypted)...' 'Yellow'
+  & node backend/src/cli.ts transfer-export (Join-Path $prog "personal-content-$stamp.gqtransfer")
+  $code = $LASTEXITCODE; $env:GIFTQUEST_TRANSFER_PASSPHRASE = $null
+  if ($code -ne 0) { Fail 'Packing personal content failed.' @('Try again; or use BACKUP_JANY_GAME and copy the data folder.') }
+  New-Item -ItemType Directory -Force -Path (Join-Path $kit 'prerequisite-installers') | Out-Null
+  @"
+GIFTQUEST USB CONTINGENCY KIT  -  created $(Get-Date -Format 'yyyy-MM-dd HH:mm') on $env:COMPUTERNAME
+=====================================================================
+Contains PRIVATE family content (encrypted). Keep the stick safe; wipe it after the event.
+
+ON ANY WINDOWS 10/11 PC (no internet needed if Node.js is already installed):
+ 1. If Node.js 24 is not installed: run the Node.js installer from the
+    'prerequisite-installers' folder (put it there in advance: nodejs.org ->
+    Windows Installer .msi, v24 LTS; optionally also the Chrome installer).
+ 2. Copy the whole 'GIFTQUEST' folder to the PC (e.g. into Documents). Do not run it from the stick.
+ 3. In the copied folder: double-click CHECK_PREREQUISITES  (all FAIL lines must be fixed).
+ 4. Double-click IMPORT_PERSONAL_CONTENT, type YES, enter the passphrase.
+ 5. Double-click START_JANY_GAME. Press F in the game for full screen.
+Full guide: GIFTQUEST\docs\INSTALL_AND_TRANSFER.md
+"@ | Set-Content (Join-Path $kit 'README-USB-KIT.txt') -Encoding UTF8
+  "Put the Node.js 24 LTS Windows installer (.msi) here, and optionally the Google Chrome installer, so the kit works without internet." | Set-Content (Join-Path $kit 'prerequisite-installers\PUT-INSTALLERS-HERE.txt') -Encoding UTF8
+  $mb = [math]::Round(((Get-ChildItem $kit -Recurse -File | Measure-Object Length -Sum).Sum) / 1MB)
+  Say "  [3/3] Done: $kit  ($mb MB)" 'Green'
+  Say '  Copy this whole folder to the USB stick. Add the Node.js installer to prerequisite-installers.' 'Yellow'
+  if (-not $NoBrowser) { Start-Process explorer.exe $kit; Read-Host '  Press Enter to close' }
+  exit 0
+}
 if ($TransferImport) {
   Install-Deps
   if (-not $File) {
@@ -127,13 +174,13 @@ if ($TransferImport) {
 
 # 2. Already running?
 if (Test-App) {
-  Say '  GIFTQUEST is already running. Opening the browser...' 'Green'
+  Say "  $Brand is already running. Opening the browser..." 'Green'
   Open-Browser; Start-Sleep 2; exit 0
 }
 $busy = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
 if ($busy) {
   $owner = (Get-Process -Id $busy[0].OwningProcess -ErrorAction SilentlyContinue).ProcessName
-  Fail "Port $Port is being used by another program ($owner). GIFTQUEST always uses this fixed address so saved data stays in one place." @("Close '$owner' (or restart the computer), then run START_JANY_GAME again.", 'Do not change the port: the address must stay http://127.0.0.1:4222')
+  Fail "Port $Port is being used by another program ($owner). $Brand always uses this fixed address so saved data stays in one place." @("Close '$owner' (or restart the computer), then run START_JANY_GAME again.", 'Do not change the port: the address must stay http://127.0.0.1:4222')
 }
 
 # 3. Dependencies (first run only; needs internet once)

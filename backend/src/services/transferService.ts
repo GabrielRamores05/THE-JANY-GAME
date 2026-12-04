@@ -8,6 +8,7 @@
  * Import never merges: it takes a safety backup of the current state (incl. private/), then restores
  * the pack through the same tested path as a normal backup restore.
  */
+import { BRAND } from '../../../shared/brand.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -114,7 +115,7 @@ export class TransferService {
     try {
       raw = unzipSync(zip);
     } catch {
-      throw new HttpError(400, 'BAD_PACK', 'This is not a GIFTQUEST transfer file (or it is damaged).');
+      throw new HttpError(400, 'BAD_PACK', `This is not a ${BRAND.productName} transfer file (or it is damaged).`);
     }
     const mf = raw['transfer.json'];
     if (!mf) throw new HttpError(400, 'BAD_PACK', 'Missing transfer.json.');

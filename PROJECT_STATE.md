@@ -6,9 +6,11 @@
 - **Authorisation:** Master Development Authorization 2026-12-04 (DEV-009…DEV-015, content decisions). See DECISION_LOG.md.
 - **Run it:** `START_JANY_GAME.cmd` → http://127.0.0.1:4222. Data lives in `data/` (gitignored); daily backup on launch.
 - **Projects in local DB:** THE JANY GAME — LEVEL 22 (28 characters, 7 worlds, 7 keys, finale; imported from `private/jany/jany.project.json`) and the synthetic demo "Rosa's Garden of Wonders".
-- **Tests (actual, 2026-12-04 late):** typecheck clean · 27/27 unit+API · 10/10 Chrome E2E · clean-clone install + encrypted transfer rehearsal PASS · screen sizes 1024×768…2560×1600 OK. Details: `docs/QA_RECORD.md`.
+- **Tests (actual, 2026-12-04 evening):** typecheck clean · 30/30 unit+API · 12/12 Chrome E2E · pre-push audit PASS · clean-clone, transfer and USB-kit rehearsals PASS · prerequisite checker READY on the desktop. Details: `docs/QA_RECORD.md`.
 - **Acceptance (18):** 16 pass (some with noted limits: #8 autopilot only, #14 test data only, #15 request inspection), #12 partial (no real greetings yet), **#17 not done** (presentation device).
 - **Spec (read-only):** `…\1_FINAL\GIFTQUEST_DEVELOPMENT_STARTER_KIT_v1.0\GIFTQUEST`.
-- **Presentation device:** a separate Windows laptop. Program via private GitHub (**not pushed: awaiting repo + authorisation**); personal content via `EXPORT_/IMPORT_PERSONAL_CONTENT.cmd` on USB. Guide: `docs/INSTALL_AND_TRANSFER.md`.
-- **Next:** owner creates the private repo and authorises the push → laptop install (guide §A) → transfer (§B) → content replacement in the Creator (target Dec 7 18:00) → laptop rehearsal (§C) by Dec 8 → Dec 9 acceptance.
-- **Open owner questions:** the private repository URL and push authorisation; whether the laptop has Node 24 + Chrome (or internet for setup); whether a projector/TV will be used (check its resolution in rehearsal).
+- **GitHub:** private `egx77/GIFTQUEST` (GH-01), `main` pushed after the audit. Push only tested milestones; run `node scripts/prepush-audit.mjs` first.
+- **Presentation device:** a separate Windows laptop. Run `CHECK_PREREQUISITES` → clone → START → `IMPORT_PERSONAL_CONTENT`. Plan B: `MAKE_USB_KIT`. Projector/TV: full screen, text size, sound test. Guide: `docs/INSTALL_AND_TRANSFER.md`.
+- **Branding:** platform identity in `shared/brand.json` (BRD-01).
+- **Next:** laptop: prerequisites + install (guide §A) → transfer (§B) → owner content in the Creator (target Dec 7 18:00) → USB kit (§C) → rehearsal incl. projector and sound (§E) by Dec 8 → Dec 9 acceptance.
+- **Open owner questions:** result of `CHECK_PREREQUISITES` on the laptop; venue display (projector/TV, HDMI?) once known.

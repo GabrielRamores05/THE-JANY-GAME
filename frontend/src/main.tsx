@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/tokens.css';
+import { applyBrand } from './components/BrandLogo.tsx';
 import { Dashboard } from './creator/Dashboard.tsx';
 import { Workspace } from './creator/Workspace.tsx';
 import { PlayerApp } from './player/PlayerApp.tsx';
@@ -24,6 +25,7 @@ function App() {
   return <Dashboard />;
 }
 
+applyBrand();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

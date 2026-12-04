@@ -14,6 +14,10 @@ GIFTQUEST turns someone's story into a small, cute, cartoon video game. A **Crea
 | Stop the game service | double-click `STOP_JANY_GAME.cmd` |
 | Make a backup now | double-click `BACKUP_JANY_GAME.cmd` (also automatic once a day on start) |
 | Restore a backup | Creator → **Export & Backup** → *Restore…* (a safety backup is taken first) |
+| **Check a PC before installing** | double-click `CHECK_PREREQUISITES.cmd` (changes nothing; tells you what to install) |
+| **Plan B on a USB stick** | double-click `MAKE_USB_KIT.cmd` (program + encrypted content + instructions; works offline) |
+| **Projector / TV** | Windows + P → Duplicate, then F in the game; Settings → Text size and 🔊 Sound test |
+| **Rebrand the platform** | edit `shared/brand.json` (name, logo, tagline, colours) |
 | **Set up the presentation laptop** | Follow **`docs/INSTALL_AND_TRANSFER.md`**: clone the program, double-click START, then move your content with `EXPORT_PERSONAL_CONTENT.cmd` (desktop) → USB → `IMPORT_PERSONAL_CONTENT.cmd` (laptop) |
 | Move one game to another PC | Creator → **Export & Backup** → *Export* (a `.giftquest.zip`), then *Import* on the other PC (import always creates a copy) |
 | Full screen | **Full Screen** on the title screen, the ⛶ button bottom-right, or press `F` (Esc leaves) |

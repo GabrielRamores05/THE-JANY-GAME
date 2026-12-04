@@ -4,6 +4,23 @@ Results are **actual** runs on the development PC: Windows 11 Pro, Node 24.15.0,
 
 ## Run log
 
+### 2026-12-04 (evening): GitHub push, prerequisite checker, projector support, USB kit, branding (GH-01, DEV-018/019, BRD-01)
+| Check | Command | Result |
+|---|---|---|
+| Repo visibility | `gh repo view egx77/GIFTQUEST` + anonymous API | `isPrivate: true`, `visibility: PRIVATE`; anonymous request → **404** |
+| Pre-push audit | `node scripts/prepush-audit.mjs` | **PASS** (5 commits, 93 paths ever committed, none forbidden; 27 family/pet names absent from all commits; celebrant name absent from platform source in all commits; no secrets; no personal e-mail in content; no blob > 5 MB). First run flagged an e-mail: it came from commit **author headers** (the owner's own git identity), not file content. The scan was narrowed to diffs, and author metadata is noted in GH-01. |
+| Push | `git push -u origin main` | `9468da8` pushed. The repo is still private and non-empty afterwards. |
+| Typecheck | `npm run typecheck` | **0 errors** |
+| Unit + API | `npm test` | **30/30** (5 files; new: brand.json valid, engine never reads branding, no hard-coded product name in UI/engine/server literals) |
+| Build | `npm run build` | OK; external URLs in `dist/` are only spec/doc strings (w3.org, json-schema.org, react.dev, phaser.io), none loaded |
+| E2E (Chrome) | `E2E_SEED_JANY=1 npx playwright test` | **12/12 passed** (new: 16:9 aspect ±0.02 and inside the viewport at 1366×768, 1280×800, 1920×1080, 1024×768, 1280×720 + full-screen in and out mid-world, no reset, no page errors; text size persists after reload and enlarges text; sound test runs; the corner full-screen button never overlaps the game picture and is hidden in full screen) |
+| Audit | `npm audit --omit=dev` | 0 vulnerabilities |
+| Prerequisite checker | `CHECK_PREREQUISITES.cmd` on the desktop | READY, 0 warnings. Correctly detected Windows 11, Node 24.15, Chrome, Git, the running service on 4222, **2 displays** (1600×900 + 1366×768) and 4 audio devices. **Not run on the laptop yet.** |
+| Projector text sizes | `scripts/world-shots.mjs <id> <dir> 1280 720` with Extra-large text | Title, map, all 7 worlds, reunion and keys reviewed. Text fits. Found and fixed: the full-screen corner button overlapped **Next** in an exact 16:9 window, and the preview badge overlapped the HUD buttons. |
+| Second monitor | headed Chrome on the 1366×768 secondary display | The game renders correctly there in a window. **Inconclusive for full screen:** automated Chrome reported full screen but did not resize its window. Real full screen on an external display remains a manual rehearsal item. |
+| USB kit | `MAKE_USB_KIT` (scripted passphrase) → copy the kit to another folder → import → serve | **PASS**: kit 261 MB; no `data/`, `private/` or `.git` in the kit; import restored 2 projects; the server ran from the kit's components without `npm ci` (7 worlds / 28 characters / 0 validation errors, page 200). Rehearsal files deleted afterwards. |
+| Sound | Sound test button | Verified only that it runs without errors (E2E). **Actually hearing it** through laptop speakers or HDMI is a manual check. |
+
 ### 2026-12-04 (late): laptop transfer, sample greetings, full screen (DEV-016/017, CNT-06)
 | Check | Command | Result |
 |---|---|---|
@@ -70,7 +87,7 @@ E2E tests (isolated data folder, port 4299):
 | 14 | Backups restore | **PASS (test data)** | API + E2E 8 via the UI. Rehearse on the real data on Dec 8. |
 | 15 | Works offline during gameplay | **PASS (request inspection)** | E2E 2 and 5: zero external requests. Unplugged run: Dec 8. |
 | 16 | Engine runs a second project without core changes | **PASS** | The demo project plays start → finale on the same build |
-| 17 | Intended device tested | **NOT DONE** | Presentation device = separate Windows laptop (DEV-016). A clean-clone install + transfer was rehearsed on the desktop only. **Owner:** install on the laptop and run the checklist in `docs/INSTALL_AND_TRANSFER.md` §C by Dec 8. |
+| 17 | Intended device tested | **NOT DONE** | Presentation device = separate Windows laptop (DEV-016). Clean-clone install, transfer and USB kit rehearsed on the desktop only. **Owner:** run `CHECK_PREREQUISITES`, install and the rehearsal checklist in `docs/INSTALL_AND_TRANSFER.md` §E on the laptop by Dec 8. |
 | 18 | No private assets in git or sent externally | **PASS** | `privacy.test.ts`; no git remote; loopback binding; E2E no external requests |
 
 ## Open limitations
@@ -84,4 +101,6 @@ E2E tests (isolated data folder, port 4299):
 | L-6 | First install needs internet for `npm ci` | Deployment | Install on the laptop while online (guide step A); play is offline |
 | L-7 | Touch controls not tested on a real touch device | Minor | Desktop Chrome is the target |
 | L-8 | Transfer import replaces everything (no merge); editing on two PCs in parallel would lose changes | Process | Edit on one PC at a time (guide §B) |
-| L-9 | GitHub push not done; no remote configured | Waiting | Owner confirms the private repo and authorises the push |
+| L-9 | ~~GitHub push not done~~ Done (GH-01): private `egx77/GIFTQUEST`, audited before each push | — | — |
+| L-10 | Phaser in-world graphics render at 960×540 and are scaled up: slightly soft on very large screens (no distortion). Dialogue, menus and finale are crisp. | Minor visual | Acceptable for Dec 9; a higher internal resolution is possible later |
+| L-11 | Real full screen on an external display and actual audio output could not be verified automatically | Rehearsal | Guide §E checklist on the laptop and projector |

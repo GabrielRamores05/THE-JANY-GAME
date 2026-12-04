@@ -3,6 +3,8 @@
  * backend. Progress is stored server-side per project/player; preview uses a separate player record.
  */
 import { useCallback, useEffect, useState } from 'react';
+import { soundTest } from '../../../engine/src/sfx.ts';
+import { BRAND, brandText } from '../../../shared/brand.ts';
 import { PLAYER_IDS, type Progress, type Project, type World } from '../../../shared/schema.ts';
 import { isFinaleUnlocked } from '../../../shared/progress.ts';
 import { orderedWorlds } from '../../../shared/validate.ts';
@@ -140,7 +142,7 @@ export function PlayerApp({ projectId, mode }: { projectId: string; mode: 'play'
   const allDone = orderedWorlds(project).every((w) => progress.completedWorldIds.includes(w.id));
 
   return (
-    <Shell mode={mode}>
+    <Shell mode={mode} textSize={progress.textSize}>
       {saveError && (
         <div className="toast" style={{ top: '1cqw', bottom: 'auto', background: '#B3261E', color: '#fff' }} role="alert">
           {saveError}
@@ -276,6 +278,23 @@ export function PlayerApp({ projectId, mode }: { projectId: string; mode: 'play'
                     <input type="checkbox" checked={progress.dashEnabled} onChange={(e) => patch({ dashEnabled: e.target.checked })} /> Dash ability (Shift)
                   </label>
                 )}
+                <label>
+                  Text size{' '}
+                  <select value={progress.textSize} onChange={(e) => patch({ textSize: e.target.value as 'normal' | 'large' | 'xlarge' })} aria-label="Text size">
+                    <option value="normal">Normal</option>
+                    <option value="large">Large (TV)</option>
+                    <option value="xlarge">Extra large (projector)</option>
+                  </select>
+                </label>
+                <div className="row" style={{ display: 'flex', gap: '1cqw', alignItems: 'center' }}>
+                  <button className="p-btn small" onClick={soundTest}>
+                    🔊 Sound test
+                  </button>
+                  <span className="small">No sound? Check the volume and the output device (speaker icon → Sound settings).</span>
+                </div>
+                <button className="p-btn small" onClick={toggleFullscreen}>
+                  ⛶ Full screen on / off (F)
+                </button>
                 <p className="small">Controls: arrow keys or WASD to move · Space to talk · Shift to dash · Esc to pause · F for full screen</p>
               </>
             )}
@@ -283,7 +302,7 @@ export function PlayerApp({ projectId, mode }: { projectId: string; mode: 'play'
               <>
                 <h2>{project.title}</h2>
                 <p>{project.tagline || 'A personalized adventure.'}</p>
-                <p className="small">Created with GIFTQUEST · runs privately on this computer.</p>
+                <p className="small">{brandText(BRAND.aboutLine)}</p>
               </>
             )}
             {menu === 'reset' && (
@@ -318,8 +337,21 @@ export function toggleFullscreen() {
   else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
 }
 
+/** True when the 16:9 letterbox leaves room for a corner button OUTSIDE the game picture. */
+const letterboxRoom = () => {
+  const w = innerWidth, h = innerHeight;
+  const sw = Math.min(w, (h * 16) / 9), sh = Math.min(h, (w * 9) / 16);
+  return (w - sw) / 2 >= 48 || (h - sh) / 2 >= 48;
+};
+
 function FullscreenButton() {
   const [on, setOn] = useState(!!document.fullscreenElement);
+  const [room, setRoom] = useState(letterboxRoom());
+  useEffect(() => {
+    const fit = () => setRoom(letterboxRoom());
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
   useEffect(() => {
     const sync = () => setOn(!!document.fullscreenElement);
     const key = (e: KeyboardEvent) => {
@@ -332,6 +364,8 @@ function FullscreenButton() {
       window.removeEventListener('keydown', key);
     };
   }, []);
+  // Never drawn over the game picture; in full screen use F / Esc, the title menu or Settings (DEV-018).
+  if (on || !room) return null;
   return (
     <button className="fs-btn" onClick={toggleFullscreen} title={on ? 'Exit full screen (F)' : 'Full screen (F)'} aria-label={on ? 'Exit full screen' : 'Full screen'}>
       {on ? '🗗' : '⛶'}
@@ -339,9 +373,9 @@ function FullscreenButton() {
   );
 }
 
-function Shell({ children, mode }: { children: React.ReactNode; mode: 'play' | 'preview' }) {
+function Shell({ children, mode, textSize = 'normal' }: { children: React.ReactNode; mode: 'play' | 'preview'; textSize?: string }) {
   return (
-    <div className="player-root">
+    <div className={`player-root ts-${textSize}`}>
       <FullscreenButton />
       <div className="stage">
         {mode === 'preview' && <div className="preview-badge">PREVIEW — separate test progress</div>}

@@ -1,0 +1,31 @@
+{
+  "$comment": "PLATFORM branding — the single place to rebrand GIFTQUEST (name, logo, tagline, colours, metadata). Each personalised game (its title, story, characters) lives in the project database, never here. The engine never reads this file. Technical format IDs (.giftquest.zip, giftquest.transfer, GIFTQUEST_* env vars, data file names) intentionally stay fixed so existing files keep working after a rebrand.",
+  "productName": "GIFTQUEST",
+  "shortName": "GIFTQUEST",
+  "subtitle": "Personalized Adventure Game Creator",
+  "tagline": {
+    "lead": "Don't just give a gift.",
+    "emphasis": "Give an adventure."
+  },
+  "description": "Turns someone's story into a small, cute cartoon adventure game — created and played privately on your own computer.",
+  "logo": {
+    "emoji": "🎁",
+    "imageUrl": null
+  },
+  "creditLine": "Made with love · created with {product}",
+  "aboutLine": "Created with {product} · runs privately on this computer.",
+  "colors": {
+    "--plum-900": "#1c1630",
+    "--plum-800": "#29213f",
+    "--plum-700": "#3b2f5c",
+    "--plum-600": "#4f3f7a",
+    "--plum-500": "#6a55a0",
+    "--lavender-100": "#f6f1fc",
+    "--lavender-200": "#e9ddf7",
+    "--lavender-300": "#d8c6f0",
+    "--gold-200": "#fff1d0",
+    "--gold-300": "#ffdc96",
+    "--gold-500": "#f2b84b",
+    "--gold-700": "#c9a24a"
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { BRAND, brandText } from '../../../shared/brand.ts';
 import type { Greeting, Project } from '../../../shared/schema.ts';
 import { assetUrl } from '../api/client.ts';
 import { charById, portraitUrl } from '../lib/art.ts';
@@ -145,7 +146,7 @@ export function FinaleScreen({ project, muted, reducedMotion, preview, onReplay,
             <p className="narr-line" style={{ fontStyle: 'normal', fontSize: '2cqw' }}>
               Starring {project.characters.map((c) => c.name).join(' · ')}
             </p>
-            <p style={{ fontSize: '1.6cqw', opacity: 0.85 }}>Made with love · created with GIFTQUEST</p>
+            <p style={{ fontSize: '1.6cqw', opacity: 0.85 }}>{brandText(BRAND.creditLine)}</p>
             <div>
               <button className="p-btn small gold" onClick={onReplay}>
                 Replay finale

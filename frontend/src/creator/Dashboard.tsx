@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { BrandLogo } from '../components/BrandLogo.tsx';
+import { BRAND } from '../../../shared/brand.ts';
 import type { ProjectSummary } from '../../../shared/schema.ts';
 import { api, ApiError, assetUrl } from '../api/client.ts';
 import { Field, Modal } from '../components/ui.tsx';
@@ -24,7 +26,7 @@ export function Dashboard() {
       .catch((e) => setError(e.message));
   useEffect(() => {
     load();
-    document.title = 'GIFTQUEST — Creator';
+    document.title = `${BRAND.productName} — Creator`;
   }, []);
 
   const run = async (label: string, fn: () => Promise<unknown>) => {
@@ -43,9 +45,8 @@ export function Dashboard() {
     <div className="creator">
       <aside className="sidebar">
         <div className="brand">
-          <div className="logo">🎁</div>
-          <div className="name">GIFTQUEST</div>
-          <div className="tag">Personalized Adventure Game Creator</div>
+          <BrandLogo />
+          <div className="tag">{BRAND.subtitle}</div>
         </div>
         <a className="nav-item active" href="#/">
           <span className="ico">🏠</span> Dashboard
@@ -68,7 +69,7 @@ export function Dashboard() {
         <div className="page">
           <section className="hero-banner">
             <h1>
-              Don't just give a gift. <em>Give an adventure.</em>
+              {BRAND.tagline.lead} <em>{BRAND.tagline.emphasis}</em>
             </h1>
             <p style={{ margin: 0, opacity: 0.9 }}>Turn the story of someone you love into a personalized video game.</p>
             <div className="castle" aria-hidden>

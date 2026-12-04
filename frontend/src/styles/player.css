@@ -52,7 +52,7 @@
   box-shadow: 0 0.4cqw 0 var(--gold-700);
 }
 .p-sub {
-  font-size: 2cqw;
+  font-size: calc(2cqw * var(--ts, 1));
   color: #fff;
   margin: 0.5cqw 0 2cqw;
   text-shadow: 0 0.2cqw 0 #29213f;
@@ -62,7 +62,7 @@
   width: 26cqw;
   margin: 0.9cqw 0;
   font-family: var(--font-play);
-  font-size: 2.1cqw;
+  font-size: calc(2.1cqw * var(--ts, 1));
   font-weight: 800;
   padding: 1cqw;
   border-radius: 99px;
@@ -87,7 +87,7 @@
 .p-btn.small {
   width: auto;
   display: inline-block;
-  font-size: 1.5cqw;
+  font-size: calc(1.5cqw * var(--ts, 1));
   padding: 0.6cqw 1.6cqw;
   margin: 0.4cqw;
 }
@@ -118,7 +118,7 @@
   position: absolute;
   font-family: var(--font-emoji);
   animation: twinkle 2.4s ease-in-out infinite;
-  font-size: 2.2cqw;
+  font-size: calc(2.2cqw * var(--ts, 1));
 }
 @keyframes bob {
   50% {
@@ -151,11 +151,11 @@
   border-radius: 1.6cqw;
   padding: 0.7cqw 1.4cqw;
   color: #29213f;
-  font-size: 1.6cqw;
+  font-size: calc(1.6cqw * var(--ts, 1));
   box-shadow: 0 0.4cqw 0 rgba(41, 33, 63, 0.4);
 }
 .hud-box b {
-  font-size: 1.9cqw;
+  font-size: calc(1.9cqw * var(--ts, 1));
 }
 .hud .objective {
   flex: 1;
@@ -174,7 +174,7 @@
   border-radius: 50%;
   border: 0.3cqw solid #29213f;
   background: #fff;
-  font-size: 2.4cqw;
+  font-size: calc(2.4cqw * var(--ts, 1));
   cursor: pointer;
   font-family: var(--font-emoji);
   box-shadow: 0 0.4cqw 0 rgba(41, 33, 63, 0.4);
@@ -189,7 +189,7 @@
   background: #29213f;
   color: var(--gold-300);
   font-weight: 800;
-  font-size: 1.7cqw;
+  font-size: calc(1.7cqw * var(--ts, 1));
   padding: 0.8cqw 2cqw;
   border-radius: 99px;
   z-index: 8;
@@ -227,7 +227,7 @@
   margin: 0 0 1cqw;
 }
 .panel p {
-  font-size: 1.7cqw;
+  font-size: calc(1.7cqw * var(--ts, 1));
 }
 .panel .opts {
   display: flex;
@@ -235,7 +235,7 @@
   align-items: center;
 }
 .panel label {
-  font-size: 1.7cqw;
+  font-size: calc(1.7cqw * var(--ts, 1));
   display: flex;
   gap: 1cqw;
   align-items: center;
@@ -288,11 +288,11 @@
 }
 .dialogue .name {
   font-weight: 900;
-  font-size: 2cqw;
+  font-size: calc(2cqw * var(--ts, 1));
   color: var(--plum-600);
 }
 .dialogue .text {
-  font-size: 2.3cqw;
+  font-size: calc(2.3cqw * var(--ts, 1));
   line-height: 1.35;
   margin-top: 0.4cqw;
 }
@@ -303,7 +303,7 @@
   display: flex;
   gap: 0.8cqw;
   align-items: center;
-  font-size: 1.3cqw;
+  font-size: calc(1.3cqw * var(--ts, 1));
   color: var(--muted);
 }
 .scene-bg {
@@ -379,7 +379,7 @@
 .map-node .lbl {
   display: inline-block;
   margin-top: 0.6cqw;
-  font-size: 1.25cqw;
+  font-size: calc(1.25cqw * var(--ts, 1));
   font-weight: 800;
   color: #29213f;
   background: rgba(255, 255, 255, 0.92);
@@ -405,7 +405,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 2.4cqw;
+  font-size: calc(2.4cqw * var(--ts, 1));
   background: rgba(255, 255, 255, 0.15);
   font-family: var(--font-emoji);
   filter: grayscale(1) opacity(0.4);
@@ -485,7 +485,7 @@
   border-radius: 50%;
   border: 0.4cqw solid #29213f;
   background: rgba(255, 220, 150, 0.9);
-  font-size: 1.6cqw;
+  font-size: calc(1.6cqw * var(--ts, 1));
   font-weight: 900;
   touch-action: none;
   font-family: var(--font-play);
@@ -527,7 +527,7 @@
   background: #fff;
 }
 .reunion .n {
-  font-size: 1.1cqw;
+  font-size: calc(1.1cqw * var(--ts, 1));
   font-weight: 800;
   text-shadow: 0 0.15cqw 0 #29213f;
 }
@@ -558,7 +558,7 @@
 }
 .keys-reveal .k b {
   display: block;
-  font-size: 1.35cqw;
+  font-size: calc(1.35cqw * var(--ts, 1));
   overflow-wrap: anywhere;
 }
 .greeting-card {
@@ -583,7 +583,7 @@
   border: 0.5cqw solid var(--gold-300);
 }
 .greeting-card .txt {
-  font-size: 2.2cqw;
+  font-size: calc(2.2cqw * var(--ts, 1));
   line-height: 1.4;
   white-space: pre-wrap;
   max-height: 26cqw;
@@ -592,7 +592,7 @@
 .greeting-card .by {
   font-weight: 900;
   color: var(--plum-600);
-  font-size: 1.8cqw;
+  font-size: calc(1.8cqw * var(--ts, 1));
   margin-top: 1cqw;
 }
 .greeting-card video,
@@ -617,7 +617,7 @@
 .confetti span {
   position: absolute;
   top: -5%;
-  font-size: 2.4cqw;
+  font-size: calc(2.4cqw * var(--ts, 1));
   font-family: var(--font-emoji);
   animation: fall linear infinite;
 }
@@ -636,12 +636,12 @@
 }
 .preview-badge {
   position: absolute;
-  top: 0.6cqw;
-  right: 0.6cqw;
+  bottom: 0.5cqw;
+  left: 0.6cqw;
   z-index: 50;
   background: var(--err);
   color: #fff;
-  font-size: 1.1cqw;
+  font-size: calc(1.1cqw * var(--ts, 1));
   font-weight: 800;
   padding: 0.2cqw 0.8cqw;
   border-radius: 99px;
@@ -649,7 +649,10 @@
   font-family: var(--font-ui);
 }
 .preview-badge.unapproved {
-  top: 2.4cqw;
+  bottom: auto;
+  left: auto;
+  right: 0.6cqw;
+  top: 0.6cqw;
   background: var(--warn);
 }
 
@@ -675,3 +678,8 @@
 .fs-btn:focus-visible {
   opacity: 1;
 }
+
+/* DEV-018: readable-from-a-distance text sizes (Settings → Text size); scales body/dialogue/label text only */
+.player-root { --ts: 1; }
+.player-root.ts-large { --ts: 1.15; }
+.player-root.ts-xlarge { --ts: 1.3; }

@@ -1,5 +1,6 @@
 /** Typed client for the local GIFTQUEST API (same origin). */
 import type { Asset, Issue, Progress, Project, ProjectSummary } from '../../../shared/schema.ts';
+import { BRAND } from '../../../shared/brand.ts';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -23,7 +24,7 @@ async function call<T>(method: string, url: string, body?: unknown, rev?: number
   try {
     res = await fetch(BASE + url, { method, headers, body: body instanceof FormData ? body : body !== undefined ? JSON.stringify(body) : undefined });
   } catch {
-    throw new ApiError(0, 'OFFLINE', 'Cannot reach the GIFTQUEST app service. Is the launcher window still open?');
+    throw new ApiError(0, 'OFFLINE', `Cannot reach the ${BRAND.productName} app service. Is the launcher window still open?`);
   }
   if (res.status === 204) return undefined as T;
   const text = await res.text();

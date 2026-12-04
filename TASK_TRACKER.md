@@ -48,15 +48,17 @@ Legend: [ ] pending · [~] in progress · [x] done (evidence in `docs/QA_RECORD.
 - [x] Full-screen mode; screen-size check; offline resources verified; Node 24 pinned
 - [x] Install/transfer/recovery guide `docs/INSTALL_AND_TRANSFER.md`
 - [x] Clean-clone install + transfer rehearsal on the desktop
-- [ ] Owner: create private GitHub repo → authorise push (developer then adds the remote and pushes)
-- [ ] Owner: laptop install (guide §A) + transfer (§B)
+- [x] Private repo `egx77/GIFTQUEST` verified private; history audit; first push (GH-01)
+- [x] Prerequisite checker; projector/TV support (text size, sound test, full screen, letterbox); USB kit; branding config (DEV-018/019, BRD-01)
+- [ ] Owner: `CHECK_PREREQUISITES` on the laptop → install (guide §A) + transfer (§B)
+- [ ] Owner: put the Node.js 24 installer into the USB kit's `prerequisite-installers`
 
 ## Dec 8 — integration & rehearsal
 - [ ] Manual backup before editing (BACKUP_JANY_GAME)
 - [ ] Owner full human playthrough (fun, difficulty, readability) → fix list
 - [ ] Restore rehearsal on real data via the UI (then restore the latest)
 - [ ] Unplugged-network run
-- [ ] Laptop run: guide §C checklist (offline, full screen, projector, full playthrough, sound)
+- [ ] Laptop run: guide §E checklist (installation, persistence, media, offline, 7 worlds + finale, full screen, projector/TV, sound, backup/restore, USB kit)
 - [ ] Export a `.giftquest.zip` safety copy to a private USB stick (owner)
 - [ ] Minor: replace `confirm()` in Story with a modal (L-4)
 
