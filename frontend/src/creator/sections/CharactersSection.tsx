@@ -117,6 +117,16 @@ export function CharactersSection({ ctx }: { ctx: WorkspaceCtx }) {
                     </select>
                   </Field>
                 )}
+                {d.species === 'cat' && (
+                  <Field label="Pattern" hint="Ears / markings colour = chest and paws (white for a tuxedo), or face and ears for 'Pointed'.">
+                    <select value={d.look.hairStyle} onChange={(e) => setD({ ...d, look: { ...d.look, hairStyle: e.target.value as Character['look']['hairStyle'] } })}>
+                      <option value="auto">Auto</option>
+                      <option value="long">Tabby stripes</option>
+                      <option value="short">Plain</option>
+                      <option value="curly">Pointed (dark face and ears)</option>
+                    </select>
+                  </Field>
+                )}
                 {d.species === 'human' && (
                   <Field label="Hair style">
                     <select value={d.look.hairStyle} onChange={(e) => setD({ ...d, look: { ...d.look, hairStyle: e.target.value as Character['look']['hairStyle'] } })}>

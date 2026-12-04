@@ -215,24 +215,32 @@ ${spec(50, 34, 9, 4, 0.35)}`;
 }
 
 function catSvg(h: number, accent: string, id: string, look: Partial<Character['look']> = {}) {
+  // Cats: skin = coat, hair = chest/muzzle/paws (white for a tuxedo) or face & ears for 'curly' (pointed);
+  // pattern via hairStyle: long = tabby stripes, short = plain, curly = pointed (darker face mask and ears).
   const fur = look.skin ?? pick(CAT, h, 5);
-  const stripe = ((h >>> 13) & 1) === 1;
+  const pattern = look.hairStyle ?? 'auto';
+  const stripe = pattern === 'long' || (pattern === 'auto' && ((h >>> 13) & 1) === 1);
+  const pointed = pattern === 'curly';
+  const chestC = !pointed && look.hair ? look.hair : light(fur, 0.45);
+  const point = look.hair ?? dark(fur, 0.4);
   const spec = (x: number, y: number, rx: number, ry: number, o = 0.45) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#FFFFFF" opacity="${o}" filter="url(#${id}sf)"/>`;
-  return `<defs>${soft(id)}${sphere(id, 'fu', fur)}${sphere(id, 'ch', light(fur, 0.45))}${sphere(id, 'co', accent)}${sphere(id, 'go', '#F2C14E')}${sphere(id, 'pk', '#F2A7B5')}
+  return `<defs>${soft(id)}${sphere(id, 'fu', fur)}${sphere(id, 'ch', chestC)}${sphere(id, 'pt', point)}${sphere(id, 'co', accent)}${sphere(id, 'go', '#F2C14E')}${sphere(id, 'pk', '#F2A7B5')}
 <radialGradient id="${id}ce" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="#E4FF9E"/><stop offset="0.55" stop-color="#7DBA3E"/><stop offset="1" stop-color="#2E5A16"/></radialGradient></defs>
 <ellipse cx="64" cy="154" rx="30" ry="5" fill="#000" opacity="0.25" filter="url(#${id}sf)"/>
 <path d="M84 146 Q112 142 108 110 Q106 100 99 102" stroke="url(#${id}fu)" stroke-width="8" fill="none" stroke-linecap="round"/>
 <ellipse cx="64" cy="86" rx="16" ry="14" fill="url(#${id}fu)"/>
 <ellipse cx="64" cy="118" rx="23" ry="32" fill="url(#${id}fu)"/>
 <ellipse cx="64" cy="118" rx="11" ry="22" fill="url(#${id}ch)"/>
+${stripe ? `<path d="M42 106 Q47 108 50 104 M41 116 Q47 118 51 114 M42 126 Q47 128 51 124 M86 106 Q81 108 78 104 M87 116 Q81 118 77 114 M86 126 Q81 128 77 124" stroke="${dark(fur, 0.35)}" stroke-width="2.4" fill="none" stroke-linecap="round"/>` : ''}
 <rect x="53" y="128" width="9" height="22" rx="4.5" fill="url(#${id}fu)"/><rect x="66" y="128" width="9" height="22" rx="4.5" fill="url(#${id}fu)"/>
 <ellipse cx="57.5" cy="149.5" rx="6.5" ry="4" fill="url(#${id}ch)"/><ellipse cx="70.5" cy="149.5" rx="6.5" ry="4" fill="url(#${id}ch)"/>
 <path d="M48 93 Q64 99 80 93 L80 98 Q64 104 48 98 Z" fill="url(#${id}co)"/><circle cx="64" cy="103" r="3.6" fill="url(#${id}go)"/>
 <ellipse cx="64" cy="94" rx="18" ry="5" fill="#000" opacity="0.25" filter="url(#${id}sf2)"/>
-<path d="M39 48 Q38 22 44 18 Q52 24 60 34 Z" fill="url(#${id}fu)"/><path d="M89 48 Q90 22 84 18 Q76 24 68 34 Z" fill="url(#${id}fu)"/>
+<path d="M39 48 Q38 22 44 18 Q52 24 60 34 Z" fill="url(#${id}${pointed ? 'pt' : 'fu'})"/><path d="M89 48 Q90 22 84 18 Q76 24 68 34 Z" fill="url(#${id}${pointed ? 'pt' : 'fu'})"/>
 <path d="M43 42 Q43 28 46 25 Q51 29 55 35 Z" fill="url(#${id}pk)"/><path d="M85 42 Q85 28 82 25 Q77 29 73 35 Z" fill="url(#${id}pk)"/>
 <ellipse cx="64" cy="54" rx="27" ry="24" fill="url(#${id}fu)"/>
-${stripe ? `<path d="M56 33 L58 42 M64 31 L64 42 M72 33 L70 42" stroke="${dark(fur, 0.35)}" stroke-width="2.6" stroke-linecap="round"/>` : ''}
+${stripe ? `<path d="M56 33 L58 42 M64 31 L64 42 M72 33 L70 42 M38 52 L46 53 M38 58 L45 57 M90 52 L82 53 M90 58 L83 57" stroke="${dark(fur, 0.35)}" stroke-width="2.6" stroke-linecap="round"/>` : ''}
+${pointed ? `<ellipse cx="64" cy="58" rx="17" ry="15" fill="url(#${id}pt)" opacity="0.85"/>` : ''}
 <ellipse cx="64" cy="64" rx="12" ry="8" fill="url(#${id}ch)"/>
 <path d="M45 52 Q52 42 59 52 Q52 60 45 52 Z" fill="url(#${id}ce)"/><path d="M69 52 Q76 42 83 52 Q76 60 69 52 Z" fill="url(#${id}ce)"/>
 <ellipse cx="52" cy="52" rx="1.6" ry="5" fill="#0D0A0C"/><ellipse cx="76" cy="52" rx="1.6" ry="5" fill="#0D0A0C"/>
