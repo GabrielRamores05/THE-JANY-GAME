@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-05 — vivid colour (FIX-12)
+- Scenes, furniture, clothes and coats in saturated colour instead of pastels.
+
 ## 2026-12-05 — realistic, symmetrical, vivid, smaller characters (FIX-11)
 - Realistic proportions and faces; symmetrical pose and markings; vivid clothes/coats and scene colour; characters ~20% smaller.
 

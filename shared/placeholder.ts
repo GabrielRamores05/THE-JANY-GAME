@@ -81,13 +81,13 @@ export function placeholderPortraitSvg(c: PlaceholderInput): string {
 
 /** FIX-10 glossy 3D look: every rounded form is lit from the upper left, with a soft specular highlight. */
 function sphere(id: string, name: string, c: string) {
-  return `<radialGradient id="${id}${name}" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="${light(c, 0.5)}"/><stop offset="0.3" stop-color="${light(c, 0.14)}"/><stop offset="0.75" stop-color="${c}"/><stop offset="1" stop-color="${dark(c, 0.38)}"/></radialGradient>`;
+  return `<radialGradient id="${id}${name}" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="${light(c, 0.26)}"/><stop offset="0.28" stop-color="${light(c, 0.05)}"/><stop offset="0.7" stop-color="${c}"/><stop offset="1" stop-color="${dark(c, 0.42)}"/></radialGradient>`;
 }
 function soft(id: string) {
   return `<filter id="${id}sf" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1"/></filter><filter id="${id}sf2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>`;
 }
 /** FIX-11: boost a colour's saturation (and a touch of brightness) so clothes and coats read vivid. */
-function vivid(c: string, amt = 0.25) {
+function vivid(c: string, amt = 0.25, maxL = 1) {
   const n = parseInt(c.slice(1), 16);
   let r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
@@ -97,7 +97,9 @@ function vivid(c: string, amt = 0.25) {
   let hue = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
   hue /= 6;
   sat = Math.min(1, sat + amt * (1 - sat) * 0.9);
-  const q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat, p = 2 * l - q;
+  // pastel clothes → a deeper version of the same colour (whites and greys stay as they are)
+  const L = sat > 0.15 ? Math.min(l, maxL) : l;
+  const q = L < 0.5 ? L * (1 + sat) : L + sat - L * sat, p = 2 * L - q;
   const f = (t: number) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
   [r, g, b] = [f(hue + 1 / 3), f(hue), f(hue - 1 / 3)];
   return '#' + [r, g, b].map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
@@ -120,8 +122,8 @@ function humanSvg(h: number, accent0: string, hero: boolean, id: string, look: P
   const skin = look.skin ?? pick(SKIN, h, 5);
   const hair = look.hair ?? pick(HAIR, h, 7);
   const iris = look.eyes ?? pick(['#6B4423', '#3F7FBF', '#4E8A4A', '#8A5A2B', '#5B6B8C'], h, 15);
-  const accent = vivid(accent0, 0.3);
-  const pants = vivid(pick(PANTS, h, 17), 0.25);
+  const accent = vivid(accent0, 0.6, 0.6);
+  const pants = vivid(pick(PANTS, h, 17), 0.5, 0.5);
   const lip = mix(dark(skin, 0.25), '#C8505E', 0.55);
   const curly = look.hairStyle === 'curly' || look.hairStyle === 'longCurly';
   const long = look.hairStyle === 'long' || look.hairStyle === 'longCurly' ? true : look.hairStyle === 'short' || curly ? false : hero || ((h >>> 9) & 1) === 1;

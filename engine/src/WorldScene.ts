@@ -5,7 +5,7 @@
 import Phaser from 'phaser';
 import { hashString } from '../../shared/placeholder.ts';
 import type { Character, MechanicConfig, Token } from '../../shared/schema.ts';
-import { drawScenery } from './scenery.ts';
+import { drawScenery, richColor } from './scenery.ts';
 import { drawFurniture, furnitureKind } from './furniture.ts';
 import { artPlan, drawCircleImage, headCircle, placeholderSpriteUrl } from './art.ts';
 import { setSfxMuted, sfx } from './sfx.ts';
@@ -555,7 +555,7 @@ export class WorldScene extends Phaser.Scene {
               (ring as any).__top = -ring.displayHeight;
             } else {
               ring = this.add.graphics({ x: p.x, y: base });
-              (ring as any).__top = drawFurniture(ring, furnitureKind(zt.label, zt.id), Phaser.Display.Color.HexStringToColor(this.cfg.world.theme.accent).color).top;
+              (ring as any).__top = drawFurniture(ring, furnitureKind(zt.label, zt.id), richColor(Phaser.Display.Color.HexStringToColor(this.cfg.world.theme.accent).color)).top;
             }
             ring.setDepth(p.y);
             zicon = this.add.text(0, 0, '').setVisible(false);

@@ -14,8 +14,17 @@ const light = (c: number, t = 0.25) => mix(c, 0xffffff, t);
 const dark = (c: number, t = 0.25) => mix(c, 0x000000, t);
 const H = VIEW.top; // horizon / back wall line
 
+/** FIX-12: the stored theme colours are pastels; paint with a saturated, slightly deeper version of each hue. */
+export function richColor(c: number, satBoost = 0.4, maxV = 0.9) {
+  const col = Phaser.Display.Color.IntegerToColor(c);
+  const hsv = Phaser.Display.Color.RGBToHSV(col.red, col.green, col.blue);
+  const s = Math.min(1, hsv.s + satBoost * (1 - hsv.s) + 0.12);
+  const v = Math.min(hsv.v, maxV);
+  return (Phaser.Display.Color.HSVToRGB(hsv.h, s, v) as Phaser.Display.Color).color;
+}
+
 export function drawScenery(scene: Phaser.Scene, kind: SceneKind, theme: Theme, rand: () => number, reducedMotion: boolean) {
-  const sky = hex(theme.sky), ground = hex(theme.ground), accent = hex(theme.accent);
+  const sky = richColor(hex(theme.sky), 0.35, 0.97), ground = richColor(hex(theme.ground), 0.45, 0.82), accent = richColor(hex(theme.accent), 0.4, 0.92);
   const back = scene.add.graphics().setDepth(-2000);
   const g = scene.add.graphics().setDepth(-1900);
   if (kind === 'house') drawHouse(back, g, sky, ground, accent, rand);
@@ -66,7 +75,7 @@ function drawMountains(g: Phaser.GameObjects.Graphics, sky: number, rand: () => 
       if (col === far) g.fillStyle(0xffffff, 0.85).fillTriangle(x - w * 0.12, base - hgt * 0.72, x, base - hgt, x + w * 0.12, base - hgt * 0.72);
     }
   }
-  g.fillGradientStyle(light(sky, 0.6), light(sky, 0.6), light(sky, 0.6), light(sky, 0.6), 0, 0, 0.75, 0.75).fillRect(0, H - 60, 960, 70); // haze
+  g.fillGradientStyle(light(sky, 0.6), light(sky, 0.6), light(sky, 0.6), light(sky, 0.6), 0, 0, 0.35, 0.35).fillRect(0, H - 60, 960, 70); // haze
 }
 
 function drawSunRays(scene: Phaser.Scene, reducedMotion: boolean) {
@@ -104,7 +113,7 @@ function drawMotes(scene: Phaser.Scene, kind: SceneKind, reducedMotion: boolean)
 
 function drawHills(g: Phaser.GameObjects.Graphics, sky: number, ground: number, rand: () => number, kind: SceneKind) {
   drawMountains(g, sky, rand);
-  const far = mix(ground, light(sky, 0.4), 0.6), mid = mix(ground, sky, 0.3);
+  const far = mix(ground, light(sky, 0.25), 0.45), mid = mix(ground, sky, 0.2);
   g.fillStyle(far, 1);
   for (let i = 0; i < 6; i++) g.fillEllipse(i * 200 - 40 + rand() * 60, H + 8, 320, 90 + rand() * 30);
   g.fillStyle(mid, 1);
@@ -121,7 +130,7 @@ function drawHills(g: Phaser.GameObjects.Graphics, sky: number, ground: number, 
 
 function drawGrass(g: Phaser.GameObjects.Graphics, ground: number, rand: () => number) {
   // painted meadow: rich green, lighter in the distance, deeper in the foreground, with sunlit and shaded patches
-  const far = mix(ground, 0x7fb860, 0.35), nearC = mix(ground, 0x2f6b25, 0.55);
+  const far = mix(ground, 0x5cbf3a, 0.3), nearC = mix(ground, 0x1f6a1a, 0.5);
   g.fillGradientStyle(far, far, nearC, nearC, 1).fillRect(0, H + 14, 960, 540 - H);
   for (let i = 0; i < 26; i++) g.fillStyle(0xfff3b0, 0.07 + rand() * 0.05).fillEllipse(rand() * 960, H + 40 + rand() * 340, 120 + rand() * 220, 30 + rand() * 50);
   for (let i = 0; i < 22; i++) g.fillStyle(0x163d14, 0.08 + rand() * 0.06).fillEllipse(rand() * 960, H + 60 + rand() * 340, 140 + rand() * 200, 26 + rand() * 40);
