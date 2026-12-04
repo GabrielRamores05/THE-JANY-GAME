@@ -163,9 +163,14 @@ export function WorldsSection({ ctx }: { ctx: WorkspaceCtx }) {
           </div>
 
           <div className="row" style={{ justifyContent: 'space-between', marginTop: 16 }}>
-            <button className="btn small ghost" onClick={() => setConfirmDel(true)}>
-              Delete world…
-            </button>
+            <div className="row">
+              <button className="btn small ghost" onClick={() => setConfirmDel(true)}>
+                Delete world…
+              </button>
+              <a className="btn small" href={`#/preview/${project.id}/world/${sel.id}`} title={dirty ? 'Save first — the test uses the saved version' : 'Play this world now in Preview (test progress only)'}>
+                ▶ Test this world{dirty ? ' (save first)' : ''}
+              </a>
+            </div>
             <div className="row">
               <button className="btn ghost" disabled={!dirty} onClick={() => setD(sel)}>
                 Undo

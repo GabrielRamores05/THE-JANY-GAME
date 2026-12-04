@@ -279,3 +279,15 @@ describe('robustness', () => {
     }
   });
 });
+
+describe('TST-01 preview test progress', () => {
+  it('preview may complete a world out of order; the real player may not', async () => {
+    const demo = await importDemo();
+    const worlds = [...demo.worlds].sort((a: any, b: any) => a.sortOrder - b.sortOrder);
+    const last = worlds[worlds.length - 1].id;
+    const prev = await req('POST', `/api/v1/projects/${demo.id}/progress/preview/complete`, { worldId: last });
+    expect(prev.statusCode).toBe(200);
+    expect(prev.json().completedWorldIds).toEqual([last]);
+    expect((await req('POST', `/api/v1/projects/${demo.id}/progress/player/complete`, { worldId: last })).statusCode).toBe(409);
+  });
+});

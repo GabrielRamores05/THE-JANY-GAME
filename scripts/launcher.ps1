@@ -174,8 +174,16 @@ if ($TransferImport) {
 
 # 2. Already running?
 if (Test-App) {
-  Say "  $Brand is already running. Opening the browser..." 'Green'
-  Open-Browser; Start-Sleep 2; exit 0
+  # After a program update (git pull / new version) restart so the new code is used; saved content is untouched.
+  $startedAt = if (Test-Path $PidFile) { (Get-Item $PidFile).LastWriteTime } else { Get-Date }
+  $newer = Get-ChildItem -Recurse -File backend, shared, frontend, engine -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt $startedAt } | Select-Object -First 1
+  if ($newer -and (Test-Path $PidFile)) {
+    Say "  $Brand was updated since it started - restarting the game service (your content is safe)..." 'Yellow'
+    Stop-App; Start-Sleep 2
+  } else {
+    Say "  $Brand is already running. Opening the browser..." 'Green'
+    Open-Browser; Start-Sleep 2; exit 0
+  }
 }
 $busy = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
 if ($busy) {

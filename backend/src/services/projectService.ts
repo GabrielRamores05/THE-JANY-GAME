@@ -245,7 +245,9 @@ export class ProjectService {
     const p = this.get(id);
     return tx(this.repo.db, () => {
       const cur = this.repo.getProgress(id, player);
-      if (!isWorldUnlocked(cur, p, worldId) && !cur.completedWorldIds.includes(worldId))
+      // Preview (test progress) may complete worlds in any order — testers jump straight to a world (TST-01).
+      // The real player keeps the unlock order.
+      if (player !== PLAYER_IDS.preview && !isWorldUnlocked(cur, p, worldId) && !cur.completedWorldIds.includes(worldId))
         throw new HttpError(409, 'LOCKED', 'That world is not unlocked yet.');
       return this.repo.putProgress(id, player, applyWorldCompletion(cur, p, worldId));
     });

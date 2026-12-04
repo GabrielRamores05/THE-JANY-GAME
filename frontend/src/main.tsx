@@ -18,9 +18,9 @@ function useRoute() {
 }
 
 function App() {
-  const [a, b, c] = useRoute();
+  const [a, b, c, d] = useRoute();
   if (a === 'play' && b) return <PlayerApp key={'play' + b} projectId={b} mode="play" />;
-  if (a === 'preview' && b) return <PlayerApp key={'prev' + b} projectId={b} mode="preview" />;
+  if (a === 'preview' && b) return <PlayerApp key={'prev' + b + (c ?? '') + (d ?? '')} projectId={b} mode="preview" jump={[c, d].filter(Boolean) as string[]} />;
   if (a === 'project' && b) return <Workspace key={b} projectId={b} section={c ?? 'overview'} />;
   return <Dashboard />;
 }

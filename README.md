@@ -14,6 +14,7 @@ GIFTQUEST turns someone's story into a small, cute, cartoon video game. A **Crea
 | Stop the game service | double-click `STOP_JANY_GAME.cmd` |
 | Make a backup now | double-click `BACKUP_JANY_GAME.cmd` (also automatic once a day on start) |
 | Restore a backup | Creator → **Export & Backup** → *Restore…* (a safety backup is taken first) |
+| **Test the game (jump to worlds, finale, reset)** | Creator → **🧪 Preview** → click **PREVIEW · 🧪 Test tools** (see `docs/OWNER_TESTING_GUIDE.md`) |
 | **Check a PC before installing** | double-click `CHECK_PREREQUISITES.cmd` (changes nothing; tells you what to install) |
 | **Plan B on a USB stick** | double-click `MAKE_USB_KIT.cmd` (program + encrypted content + instructions; works offline) |
 | **Projector / TV** | Windows + P → Duplicate, then F in the game; Settings → Text size and 🔊 Sound test |

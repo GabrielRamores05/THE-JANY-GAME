@@ -23,7 +23,13 @@ export class AppContext {
   }
 
   open() {
-    this._db = openDatabase(this.paths.dbFile);
+    this._db = openDatabase(this.paths.dbFile, {
+      // content must survive program updates: snapshot DB + media before any schema change
+      beforeMigrate: (db, pending) => {
+        this._db = db;
+        this.backups.create(`before-migration-${pending.map((v) => String(v).padStart(3, '0')).join('-')}`);
+      },
+    });
     const repo = new ProjectRepository(this._db);
     this._projects = new ProjectService(repo, new FileStore(this.paths.mediaDir));
     this._packages = new PackageService(this._projects);

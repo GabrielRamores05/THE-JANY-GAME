@@ -29,12 +29,15 @@ type Screen =
   | { s: 'map' }
   | { s: 'finale' };
 
-export function PlayerApp({ projectId, mode }: { projectId: string; mode: 'play' | 'preview' }) {
+/** jump (preview only): ['world', worldId] | ['finale'] | ['map'] — deep links for testing, e.g. #/preview/<id>/world/<worldId> */
+export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; mode: 'play' | 'preview'; jump?: string[] }) {
   const player = mode === 'preview' ? PLAYER_IDS.preview : PLAYER_IDS.play;
   const [project, setProject] = useState<Project | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [screen, setScreen] = useState<Screen>({ s: 'loading' });
-  const [menu, setMenu] = useState<null | 'settings' | 'reset' | 'about'>(null);
+  const [menu, setMenu] = useState<null | 'settings' | 'reset' | 'about' | 'tools'>(null);
+  const [nonce, setNonce] = useState(0); // remounts scenes when Test tools jump to the same kind of screen
+  const [toolMsg, setToolMsg] = useState('');
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -42,7 +45,8 @@ export function PlayerApp({ projectId, mode }: { projectId: string; mode: 'play'
       const [snap, prog] = await Promise.all([api.snapshot(projectId, mode), api.progress(projectId, player)]);
       setProject(snap.project);
       setProgress(prog);
-      setScreen({ s: 'title' });
+      const jw = mode === 'preview' && jump[0] === 'world' ? snap.project.worlds.find((w) => w.id === jump[1]) : undefined;
+      setScreen(jw ? { s: 'play', world: jw } : mode === 'preview' && jump[0] === 'finale' ? { s: 'finale' } : mode === 'preview' && jump[0] === 'map' ? { s: 'map' } : { s: 'title' });
       document.title = snap.project.title;
     } catch (e) {
       setScreen({ s: 'error', message: e instanceof ApiError ? e.message : 'Could not load the game.' });
@@ -142,7 +146,7 @@ export function PlayerApp({ projectId, mode }: { projectId: string; mode: 'play'
   const allDone = orderedWorlds(project).every((w) => progress.completedWorldIds.includes(w.id));
 
   return (
-    <Shell mode={mode} textSize={progress.textSize}>
+    <Shell mode={mode} textSize={progress.textSize} onTools={() => (setToolMsg(''), setMenu('tools'))}>
       {saveError && (
         <div className="toast" style={{ top: '1cqw', bottom: 'auto', background: '#B3261E', color: '#fff' }} role="alert">
           {saveError}
@@ -195,7 +199,7 @@ export function PlayerApp({ projectId, mode }: { projectId: string; mode: 'play'
         />
       )}
       {screen.s === 'tutorial' && (
-        <WorldStage project={project} world={tutorialWorld} settings={settings} tutorial onComplete={finishPrologue} onExit={finishPrologue} onSettings={patch} />
+        <WorldStage key={'t' + nonce} project={project} world={tutorialWorld} settings={settings} tutorial onComplete={finishPrologue} onExit={finishPrologue} onSettings={patch} />
       )}
       {screen.s === 'map' && (
         <MapScreen project={project} progress={progress} onWorld={enterWorld} onFinale={() => setScreen({ s: 'finale' })} onMenu={() => setScreen({ s: 'title' })} onToggleMute={() => patch({ muted: !progress.muted })} />
@@ -212,7 +216,7 @@ export function PlayerApp({ projectId, mode }: { projectId: string; mode: 'play'
         />
       )}
       {screen.s === 'play' && (
-        <WorldStage project={project} world={screen.world} settings={settings} onComplete={() => completeWorld(screen.world)} onExit={() => setScreen({ s: 'map' })} onSettings={patch} />
+        <WorldStage key={screen.world.id + nonce} project={project} world={screen.world} settings={settings} onComplete={() => completeWorld(screen.world)} onExit={() => setScreen({ s: 'map' })} onSettings={patch} />
       )}
       {screen.s === 'reward' && (
         <div className="fill" style={{ background: themeBg(screen.world) }}>
@@ -246,6 +250,7 @@ export function PlayerApp({ projectId, mode }: { projectId: string; mode: 'play'
       )}
       {screen.s === 'finale' && (
         <FinaleScreen
+          key={'f' + nonce}
           project={project}
           muted={settings.muted}
           reducedMotion={settings.reducedMotion}
@@ -297,6 +302,41 @@ export function PlayerApp({ projectId, mode }: { projectId: string; mode: 'play'
                 </button>
                 <p className="small">Controls: arrow keys or WASD to move · Space to talk · Shift to dash · Esc to pause · F for full screen</p>
               </>
+            )}
+            {menu === 'tools' && mode === 'preview' && (
+              <TestTools
+                project={project}
+                progress={progress}
+                message={toolMsg}
+                go={(sc) => {
+                  setNonce((n) => n + 1);
+                  setScreen(sc);
+                  setMenu(null);
+                }}
+                world={(w) => {
+                  setNonce((n) => n + 1);
+                  setScreen({ s: 'play', world: w });
+                  setMenu(null);
+                }}
+                giveAllKeys={async () => {
+                  // same order a player would follow: prologue first, then each world (progression rules stay enforced)
+                  let p = await api.patchProgress(projectId, player, { prologueDone: true });
+                  for (const w of orderedWorlds(project)) if (!p.completedWorldIds.includes(w.id)) p = await api.completeWorld(projectId, player, w.id);
+                  setProgress(p);
+                  setToolMsg('All worlds marked complete and all keys given (test progress only).');
+                }}
+                reset={async () => {
+                  setProgress(await api.resetProgress(projectId, player));
+                  setNonce((n) => n + 1);
+                  setScreen({ s: 'title' });
+                  setToolMsg('Test progress reset. Your game content was not changed.');
+                }}
+                reload={async () => {
+                  await load();
+                  setMenu('tools');
+                  setToolMsg('Reloaded the latest content from the Creator.');
+                }}
+              />
             )}
             {menu === 'about' && (
               <>
@@ -373,14 +413,94 @@ function FullscreenButton() {
   );
 }
 
-function Shell({ children, mode, textSize = 'normal' }: { children: React.ReactNode; mode: 'play' | 'preview'; textSize?: string }) {
+function Shell({ children, mode, textSize = 'normal', onTools }: { children: React.ReactNode; mode: 'play' | 'preview'; textSize?: string; onTools?: () => void }) {
   return (
     <div className={`player-root ts-${textSize}`}>
       <FullscreenButton />
       <div className="stage">
-        {mode === 'preview' && <div className="preview-badge">PREVIEW — separate test progress</div>}
+        {mode === 'preview' &&
+          (onTools ? (
+            <button className="preview-badge tools" onClick={onTools} title="Test tools: jump to any world, preview the finale, reset test progress">
+              PREVIEW · 🧪 Test tools
+            </button>
+          ) : (
+            <div className="preview-badge">PREVIEW — separate test progress</div>
+          ))}
         {children}
       </div>
+    </div>
+  );
+}
+
+/** Preview-only tester panel (owner request 2026-12-04, TST-01). Changes TEST progress only — never game content. */
+function TestTools(props: {
+  project: Project;
+  progress: Progress;
+  message: string;
+  go: (s: Screen) => void;
+  world: (w: World) => void;
+  giveAllKeys: () => Promise<void>;
+  reset: () => Promise<void>;
+  reload: () => Promise<void>;
+}) {
+  const { project, progress } = props;
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const run = (f: () => Promise<void>) => async () => {
+    setBusy(true);
+    try {
+      await f();
+    } catch (e) {
+      setErr(e instanceof ApiError ? e.message : 'That did not work. Try Reload content.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const keys = project.rewards.filter((r) => r.isKey);
+  return (
+    <div className="test-tools">
+      <h2>🧪 Test tools</h2>
+      <p className="small">Preview only. These change <b>test progress</b> only — your game, characters, greetings and media are never changed.</p>
+      <div className="tt-label">Play a world directly</div>
+      <div className="tt-grid">
+        {orderedWorlds(project).map((w, i) => (
+          <button key={w.id} className="p-btn small" onClick={() => props.world(w)}>
+            {progress.completedWorldIds.includes(w.id) ? '✓ ' : ''}
+            {i + 1}. {w.title}
+          </button>
+        ))}
+      </div>
+      <div className="tt-row">
+        <button className="p-btn small gold" onClick={() => props.go({ s: 'finale' })}>
+          🏰 Preview the finale
+        </button>
+        <button className="p-btn small" onClick={() => props.go({ s: 'prologue' })}>
+          📜 Prologue
+        </button>
+        <button className="p-btn small" onClick={() => props.go({ s: 'map' })}>
+          🗺️ Map
+        </button>
+        <button className="p-btn small" onClick={() => props.go({ s: 'title' })}>
+          🏠 Title
+        </button>
+      </div>
+      <div className="tt-row">
+        <button className="p-btn small" disabled={busy} onClick={run(props.giveAllKeys)}>
+          🔑 Give all keys ({progress.rewardIds.filter((r) => keys.some((k) => k.id === r)).length}/{keys.length})
+        </button>
+        <button className="p-btn small" disabled={busy} onClick={run(props.reset)}>
+          ↺ Reset test progress
+        </button>
+        <button className="p-btn small" disabled={busy} onClick={run(props.reload)}>
+          ⟳ Reload content
+        </button>
+        <a className="p-btn small" href={`#/project/${project.id}/characters`}>
+          ✎ Open the Creator
+        </a>
+      </div>
+      {props.message && <p className="tt-msg">{props.message}</p>}
+      {err && <p className="tt-msg" style={{ background: '#fde4e2', color: '#b3261e' }}>{err}</p>}
+      <p className="small">Sample and unapproved greetings appear in the preview finale with a label; the real player never shows them unless approved.</p>
     </div>
   );
 }

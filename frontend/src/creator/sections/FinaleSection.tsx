@@ -13,7 +13,12 @@ export function FinaleSection({ ctx }: { ctx: WorkspaceCtx }) {
 
   return (
     <>
-      <h2 className="page-title">Finale & Greetings</h2>
+      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <h2 className="page-title">Finale & Greetings</h2>
+        <a className="btn small gold" href={`#/preview/${project.id}/finale`} title="Play the finale now in Preview, including sample greetings (no need to finish the worlds)">
+          🏰 Preview finale
+        </a>
+      </div>
       <p className="page-sub">The emotional climax: reunion, keys revealed as qualities, family messages, and the birthday celebration.</p>
       <div className="grid cols-2">
         <div className="card">

@@ -4,6 +4,23 @@ Results are **actual** runs on the development PC: Windows 11 Pro, Node 24.15.0,
 
 ## Run log
 
+### 2026-12-04 (night): desktop testing phase, test tools, migration safety (PHASE-01, TST-01, SAFE-01)
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `npm run typecheck` | **0 errors** |
+| Unit + API | `npm test` | **32/32** (6 files; new: automatic backup before a pending migration with content intact, and no backup when nothing is pending; preview may complete worlds out of order while the player gets 409) |
+| Build | `npm run build` | OK |
+| E2E (Chrome) | `E2E_SEED_JANY=1 npx playwright test` | **13/13 passed** (new TST-01: deep link into the last world, tools jump to world 1, finale preview shows the labelled sample greeting, give all keys, reset, project revision unchanged so content is untouched, Creator shortcuts present, no tools in Play) |
+| Audit | `npm audit --omit=dev` | 0 vulnerabilities |
+
+Defects found and fixed while building TST-01:
+| ID | Defect | Found by | Fix |
+|---|---|---|---|
+| D-4 | "Give all keys" did nothing: worlds were completed before the prologue flag was set, so the unlock rule rejected them, and the error was swallowed | E2E TST-01 | Prologue is set first, then worlds in order; tool errors are now shown in the panel |
+| D-5 | Jumping straight to a locked world in Preview and finishing it would show "That world is not unlocked yet" | Review while writing TST-01 | Preview progress may complete worlds in any order; Play still enforces the order |
+
+**Not covered by automation (owner hands-on now):** fun, difficulty, visuals, character representation, story, controls, finale emotion, Creator ease of use.
+
 ### 2026-12-04 (evening): GitHub push, prerequisite checker, projector support, USB kit, branding (GH-01, DEV-018/019, BRD-01)
 | Check | Command | Result |
 |---|---|---|

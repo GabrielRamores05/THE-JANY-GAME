@@ -43,7 +43,14 @@ Legend: [ ] pending · [~] in progress · [x] done (evidence in `docs/QA_RECORD.
 - [x] Tests: API 17, unit 7, E2E 8 (full 7-world run, editors, UI export/import, UI backup/restore, offline assertion, privacy guard)
 - [x] Docs: README, AGENTS, CLAUDE, amendments, database, traceability, QA record
 
-## Laptop transfer (DEV-016/017)
+## Desktop hands-on phase (PHASE-01)
+- [x] Preview test tools + deep links + Creator shortcuts (TST-01)
+- [x] Backup before DB migrations; launcher restarts after updates (SAFE-01)
+- [x] Owner testing guide `docs/OWNER_TESTING_GUIDE.md`
+- [ ] Owner: play and evaluate (fun, visuals, characters, story, difficulty, controls, finale, Creator) → feedback
+- [ ] Developer: iterate on the feedback
+
+## Laptop transfer (DEV-016/017) — later, preferably by Dec 8
 - [x] Transfer file (encrypted, checksummed) + EXPORT_/IMPORT_PERSONAL_CONTENT launchers
 - [x] Full-screen mode; screen-size check; offline resources verified; Node 24 pinned
 - [x] Install/transfer/recovery guide `docs/INSTALL_AND_TRANSFER.md`

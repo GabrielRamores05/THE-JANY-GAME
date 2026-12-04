@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04 (night) — desktop testing phase
+- **TST-01 Test tools (Preview only):** play any world, preview the finale, prologue, map, title, give all keys, reset test progress, reload content, open the Creator. Deep links `#/preview/<id>/world/<wid>` and `/finale`. Creator buttons **▶ Test this world** and **🏰 Preview finale**. Preview progress may complete worlds in any order.
+- **SAFE-01:** automatic backup before database migrations; the launcher restarts the service after program updates.
+- **Fixed D-4, D-5** (see QA record).
+- **Docs:** `docs/OWNER_TESTING_GUIDE.md`; DECISION_LOG PHASE-01, TST-01, SAFE-01.
+- **Tests:** 32 unit/API, 13 E2E.
+
 ## 2026-12-04 (evening) — GitHub, laptop readiness, projector support, USB kit, branding
 - **GH-01:** private remote `egx77/GIFTQUEST`; `scripts/prepush-audit.mjs` (privacy, secrets and size over the whole history; remote must be private); first push.
 - **DEV-018:** `CHECK_PREREQUISITES.cmd`; Settings → Text size (Normal/Large/Extra large), 🔊 Sound test, full-screen toggle; the corner full-screen button only appears in letterbox space; preview badge moved off the HUD; `scripts/screen-sizes.mjs`; `world-shots.mjs` takes a viewport size.

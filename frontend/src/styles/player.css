@@ -683,3 +683,49 @@
 .player-root { --ts: 1; }
 .player-root.ts-large { --ts: 1.15; }
 .player-root.ts-xlarge { --ts: 1.3; }
+
+/* TST-01 preview test tools */
+.preview-badge.tools {
+  pointer-events: auto;
+  border: 0;
+  cursor: pointer;
+}
+.preview-badge.tools:hover,
+.preview-badge.tools:focus-visible {
+  filter: brightness(1.15);
+  outline: 2px solid #fff;
+}
+.panel:has(.test-tools) {
+  width: min(92cqw, 900px);
+  max-height: 92cqh;
+  overflow: auto;
+}
+.test-tools .tt-label {
+  font-weight: 800;
+  margin: 0.8cqw 0 0.4cqw;
+  font-size: calc(1.4cqw * var(--ts, 1));
+}
+.test-tools .tt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(22cqw, 1fr));
+  gap: 0.6cqw;
+}
+.test-tools .tt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6cqw;
+  margin-top: 0.9cqw;
+}
+.test-tools .p-btn {
+  margin: 0;
+  width: auto;
+  text-decoration: none;
+  text-align: center;
+}
+.test-tools .tt-msg {
+  background: #dff5e4;
+  color: #1d5e33;
+  border-radius: 8px;
+  padding: 0.5cqw 0.8cqw;
+  font-weight: 700;
+}

@@ -46,6 +46,15 @@ Inherited closed decisions (source: Starter Kit DECISION_LOG.md, 4 Dec 2026): D0
 | CNT-06 / CNT-07 (re-confirmed) | Dummy greetings and generic cartoon placeholders now; replaceable in the Creator; samples clearly marked and never shown as authentic in the player release unless approved; no external transmission of private media. | Already implemented (see CNT-06 / CNT-07 above). No change needed. |
 | ARCH (re-confirmed) | Keep the approved stack: React, TypeScript, Phaser, Node.js, SQLite, local file storage. | Unchanged. |
 
+## Owner decisions — desktop hands-on testing phase (2026-12-04, night)
+
+| ID | Decision (owner) | Implementation |
+|---|---|---|
+| PHASE-01 | Continue development, testing, refinement and personalisation **on this desktop PC**. Install on the laptop later (preferably by Dec 8). **No laptop installation or testing now.** Keep the laptop install, USB kit and export/import provisions for later. The application is **not** final just because automated tests pass; the priority is hands-on owner testing and iterative improvement from owner feedback. | No laptop work scheduled now. Laptop docs and tools kept unchanged (`docs/INSTALL_AND_TRANSFER.md`). Owner guide: `docs/OWNER_TESTING_GUIDE.md`. |
+| TST-01 | Preview/testing mode: new game, resume, reset test progress without deleting content, jump to individual worlds, preview the finale without completing worlds, preview dummy greetings without approving them, test character and media replacements. | Preview-only **Test tools** panel (opened from the PREVIEW label): play any world, finale, prologue, map, title, give all keys, reset test progress, reload content, open the Creator. Deep links `#/preview/<id>/world/<worldId>`, `#/preview/<id>/finale`, `#/preview/<id>/map`. Creator: **▶ Test this world** (Worlds), **🏰 Preview finale** (Finale & Greetings). The server lets **preview** progress complete worlds in any order; the real player keeps the unlock order (API test). The Play mode has no tools (E2E). |
+| SAFE-01 | Preserve personalised content and uploaded assets across source updates, restarts and database migrations. | Content stays in gitignored `data\`. **New: automatic `before-migration-NNN` backup** (DB + media) before any pending migration runs on an existing database (unit test). The launcher **restarts the service when program files are newer** than the running service, so updates take effect without manual steps. The daily backup on launch is unchanged. |
+| GH-01 (continued) | Keep local checkpoints; push successfully tested updates to the private repo; keep all private content out of GitHub. | Unchanged process: full test run → commit → `scripts/prepush-audit.mjs` → push. |
+
 ## Inconsistency resolutions (I-1 … I-12) — resolved 2026-12-04
 
 | ID | Issue (short) | Resolution |

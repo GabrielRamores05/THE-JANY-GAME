@@ -174,6 +174,55 @@ test('DEV-018: text size setting persists; sound test runs', async ({ page }) =>
   expect(errors).toEqual([]);
 });
 
+test('TST-01: preview test tools — direct world, finale preview, give keys, reset; play mode has no tools', async ({ page }) => {
+  const id = await projectId(page, DEMO);
+  const snap = (await (await page.request.get(`/api/v1/projects/${id}/snapshot?mode=preview`)).json()).project;
+  const worlds = [...snap.worlds].sort((a: any, b: any) => a.sortOrder - b.sortOrder);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  // deep link straight into the LAST world (no earlier world completed)
+  await page.request.delete(`/api/v1/projects/${id}/progress/preview`, { headers: { origin: 'http://127.0.0.1:4299' } });
+  await page.goto(`/#/preview/${id}/world/${worlds[worlds.length - 1].id}`);
+  await expect(page.locator('.hud .objective')).toContainText(worlds[worlds.length - 1].title);
+  // tools: jump to world 1, then finale preview without completing anything
+  await page.getByRole('button', { name: /Test tools/ }).click();
+  await page.getByRole('button', { name: new RegExp(`1\. ${worlds[0].title}`) }).click();
+  await expect(page.locator('.hud .objective')).toContainText(worlds[0].title);
+  await page.getByRole('button', { name: /Test tools/ }).click();
+  await page.getByRole('button', { name: /Preview the finale/ }).click();
+  let sawSample = false;
+  for (let i = 0; i < 40 && !sawSample; i++) {
+    sawSample = await page.getByText('SAMPLE GREETING').first().isVisible().catch(() => false);
+    if (sawSample) break;
+    const skipBtn = page.getByRole('button', { name: 'Skip' });
+    if (await skipBtn.isVisible().catch(() => false)) await skipBtn.click();
+    else await page.getByRole('button', { name: /Next/ }).click({ timeout: 3000 }).catch(() => {});
+  }
+  expect(sawSample).toBe(true); // dummy greetings visible in preview, labelled
+  // give all keys → reset; content untouched
+  const before = (await (await page.request.get(`/api/v1/projects/${id}`)).json()).revision;
+  await page.getByRole('button', { name: /Test tools/ }).click();
+  await page.getByRole('button', { name: /Give all keys/ }).click();
+  await expect(page.locator('.tt-msg')).toContainText('All worlds marked complete');
+  const full = (await (await page.request.get(`/api/v1/projects/${id}/progress/preview`)).json());
+  expect(full.completedWorldIds).toHaveLength(worlds.length);
+  await page.getByRole('button', { name: /Reset test progress/ }).click();
+  await expect(page.locator('.tt-msg')).toContainText('Test progress reset');
+  const empty = (await (await page.request.get(`/api/v1/projects/${id}/progress/preview`)).json());
+  expect(empty.completedWorldIds).toHaveLength(0);
+  expect((await (await page.request.get(`/api/v1/projects/${id}`)).json()).revision).toBe(before);
+  // creator shortcuts
+  await page.goto(`/#/project/${id}/finale`);
+  await expect(page.getByRole('link', { name: /Preview finale/ })).toHaveAttribute('href', `#/preview/${id}/finale`);
+  await page.goto(`/#/project/${id}/worlds`);
+  await expect(page.getByRole('link', { name: /Test this world/ })).toBeVisible();
+  // the real player has no test tools
+  await page.goto(`/#/play/${id}`);
+  await expect(page.getByRole('button', { name: /Play Adventure|Continue Adventure/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Test tools/ })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('DEV-014: character portrait replaced through the creator without code changes', async ({ page }) => {
   const id = await projectId(page, DEMO);
   await page.goto(`/#/project/${id}/characters`);
