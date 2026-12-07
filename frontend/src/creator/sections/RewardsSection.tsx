@@ -16,7 +16,7 @@ export function RewardsSection({ ctx }: { ctx: WorkspaceCtx }) {
 
   return (
     <>
-      <h2 className="page-title">Rewards / Keys</h2>
+      <h2 className="page-title">Keys (rewards)</h2>
       <p className="page-sub">Keys are earned in worlds and revealed in the finale as the celebrant's qualities. The finale opens when the required keys are collected (set in Finale).</p>
       <div className="card">
         <table className="list">
@@ -41,7 +41,6 @@ export function RewardsSection({ ctx }: { ctx: WorkspaceCtx }) {
                   </td>
                   <td>
                     <input value={r.label} maxLength={80} onChange={(e) => set(r0, { label: e.target.value })} />
-                    <div className="small muted">ID {r.id}</div>
                   </td>
                   <td>
                     <input value={r.quality} maxLength={80} onChange={(e) => set(r0, { quality: e.target.value })} placeholder="e.g. Kindness" />

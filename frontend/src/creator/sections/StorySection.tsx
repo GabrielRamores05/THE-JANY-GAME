@@ -40,7 +40,7 @@ export function StorySection({ ctx }: { ctx: WorkspaceCtx }) {
 
   return (
     <>
-      <h2 className="page-title">Story & Dialogue</h2>
+      <h2 className="page-title">Story & dialogue</h2>
       <p className="page-sub">
         The story flows from the prologue through each world to the finale. Lines are <span className="pill fiction">Fiction</span> (written for the game) or <span className="pill">Authentic</span> (a real person's words — hidden from the player until approved).
       </p>

@@ -23,7 +23,7 @@ export function DnaSection({ ctx }: { ctx: WorkspaceCtx }) {
 
   return (
     <>
-      <h2 className="page-title">Celebrant DNA</h2>
+      <h2 className="page-title">About the birthday person</h2>
       <p className="page-sub">A creative profile — not a test. Answer what you know, skip the rest, and come back any time.</p>
       <div className="dna-wrap">
         <nav className="card dna-rail" aria-label="DNA categories">

@@ -125,7 +125,9 @@ export function CharacterSelect({ project, value, onChange, allowNone = 'Narrato
       {allowNone !== false && <option value="">{allowNone}</option>}
       {project.characters.map((c) => (
         <option key={c.id} value={c.id}>
-          {c.name} ({c.id})
+          {c.species === 'dog' ? '🐶 ' : c.species === 'cat' ? '🐱 ' : ''}
+          {c.name}
+          {project.characters.some((o) => o !== c && o.name === c.name) ? ` (${c.relationship || c.species})` : ''}
         </option>
       ))}
     </select>

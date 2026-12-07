@@ -216,3 +216,7 @@ The map's 🕹️ Arcade button (after the finale; always in Preview) opens one 
 ## 2026-12-08 — UX-01 usability pass (owner: "not understandable, not easy to use")
 
 Plain-language labels (dashboard: ▶ Play the game / ✏️ Edit / 🧪 Test play; sidebar names without jargon; no "rev"/"Draft"; checklist without code paths). Dialogue has a visible Next ▶ button. Every world entered from the map opens a "How to play" card (goal, controls, clock/hearts, retry is safe) and the engine stays paused until Start; ❓ reopens it. Arcade button moved off the key bar. Softer cartoon shadow edge on portraits (no hard strip). Typecheck clean · build passed · 36/36 unit+API · 18/18 Chrome E2E (`E2E_SEED_JANY=1`). Screenshots of dashboard, map and How-to-play inspected. Owner has not yet confirmed which specific spots were confusing.
+
+## 2026-12-08 — UX-02 editor and player wording (round 2)
+
+No internal IDs in the editor (character lists, dropdowns, keys); page headings match the menu; Play/Test play links at the top of the sidebar; clicking a character scrolls to its editor; clearer greeting approval ("Real message …", guidance until it will appear, green confirmation when it will); "Preview" renamed "Test play" everywhere a person reads it; title screen has a visible sound on/off button (sound is off by default); dash renamed "Run faster with Shift". Checked in the owner's Chrome on the live app (characters, finale & greetings, settings, test tools, finale). 36/36 unit+API · 18/18 Chrome E2E (`E2E_SEED_JANY=1`).

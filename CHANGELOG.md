@@ -99,3 +99,8 @@ Rounded the third-person body contours, reshaped long hair and rebalanced the ha
 - Clearer buttons and names everywhere (Play the game / Edit / Test play; About the birthday person; Photos & media …).
 - "How to play" card before each world, with a ❓ button to see it again; the game waits until you press Start.
 - Next ▶ button in conversations; Arcade button no longer covers the keys; softer face shading.
+
+## 2026-12-08 — Easier to use, round 2 (UX-02)
+- No codes like "H01" or "(D01)" anywhere; menu names and page headings match; Play links at the top of the menu.
+- Greetings say exactly how to make them appear in the finale, and confirm when they will.
+- "Preview" is now called "Test play"; a Sound on/off button on the title screen.

@@ -30,7 +30,7 @@ export function AssetsSection({ ctx }: { ctx: WorkspaceCtx }) {
 
   return (
     <>
-      <h2 className="page-title">Asset Library</h2>
+      <h2 className="page-title">Photos & media</h2>
       <p className="page-sub">All photos, audio and video for this game, stored privately on this computer. Files are checked by content, not by name.</p>
       <div className="row" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
         <div className="tabs" style={{ margin: 0 }}>

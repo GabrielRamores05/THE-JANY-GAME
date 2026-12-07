@@ -184,6 +184,9 @@ export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; m
             <button className="p-btn" onClick={toggleFullscreen}>
               Full Screen
             </button>
+            <button className="p-btn" onClick={() => patch({ muted: !progress.muted })} aria-pressed={!progress.muted}>
+              {progress.muted ? '🔇 Sound is off: turn on' : '🔊 Sound is on'}
+            </button>
             <button className="p-btn" onClick={() => setMenu('settings')}>
               Settings
             </button>
@@ -315,7 +318,7 @@ export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; m
                 </label>
                 {project.settings.abilities.dash && (
                   <label>
-                    <input type="checkbox" checked={progress.dashEnabled} onChange={(e) => patch({ dashEnabled: e.target.checked })} /> Dash ability (Shift)
+                    <input type="checkbox" checked={progress.dashEnabled} onChange={(e) => patch({ dashEnabled: e.target.checked })} /> Run faster with Shift (dash)
                   </label>
                 )}
                 <label>
@@ -459,7 +462,7 @@ function Shell({ children, mode, textSize = 'normal', onTools }: { children: Rea
               PREVIEW · 🧪 Test tools
             </button>
           ) : (
-            <div className="preview-badge">PREVIEW — separate test progress</div>
+            <div className="preview-badge">TEST PLAY — practice save</div>
           ))}
         {children}
       </div>
@@ -495,7 +498,7 @@ function TestTools(props: {
   return (
     <div className="test-tools">
       <h2>🧪 Test tools</h2>
-      <p className="small">Preview only. These change <b>test progress</b> only — your game, characters, greetings and media are never changed.</p>
+      <p className="small">Test play only. These change the <b>practice save</b> only — your game, characters, greetings and media are never changed.</p>
       <div className="tt-label">Play a world directly</div>
       <div className="tt-grid">
         {orderedWorlds(project).map((w, i) => (
@@ -507,7 +510,7 @@ function TestTools(props: {
       </div>
       <div className="tt-row">
         <button className="p-btn small gold" onClick={() => props.go({ s: 'finale' })}>
-          🏰 Preview the finale
+          🏰 Test the finale
         </button>
         <button className="p-btn small" onClick={() => props.go({ s: 'prologue' })}>
           📜 Prologue

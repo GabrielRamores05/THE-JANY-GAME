@@ -130,21 +130,21 @@ export function Workspace({ projectId, section }: { projectId: string; section: 
         <a className="nav-item" href="#/">
           <span className="ico">🏠</span> Dashboard
         </a>
-        <div className="nav-sep">This game</div>
+        <div className="nav-sep">Play</div>
+        <a className="nav-item" href={`#/play/${project.id}`}>
+          <span className="ico">▶️</span> Play the real game
+        </a>
+        <a className="nav-item" href={`#/preview/${project.id}`} title="Test play has its own save and test tools, so you can jump anywhere without changing the real game.">
+          <span className="ico">🧪</span> Test play (practice save)
+        </a>
+        <div className="nav-sep">Edit this game</div>
         {NAV.map((n) => (
           <a key={n.key} className={`nav-item ${section === n.key ? 'active' : ''}`} href={`#/project/${project.id}/${n.key}`}>
             <span className="ico">{n.ico}</span> {n.label}
             {n.key === 'overview' && errors > 0 ? <span className="count" style={{ background: '#B3261E' }}>{errors}</span> : counts[n.key] != null ? <span className="count">{counts[n.key]}</span> : null}
           </a>
         ))}
-        <div className="nav-sep">Play</div>
-        <a className="nav-item" href={`#/preview/${project.id}`}>
-          <span className="ico">🧪</span> Test play (practice save)
-        </a>
-        <a className="nav-item" href={`#/play/${project.id}`}>
-          <span className="ico">▶️</span> Play the real game
-        </a>
-        <p className="nav-help">Test play has its own save and test tools, so you can jump anywhere without changing the real game.</p>
+
       </aside>
       <main className="main">
         <div className="topbar">

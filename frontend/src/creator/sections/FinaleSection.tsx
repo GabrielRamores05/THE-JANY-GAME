@@ -14,9 +14,9 @@ export function FinaleSection({ ctx }: { ctx: WorkspaceCtx }) {
   return (
     <>
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2 className="page-title">Finale & Greetings</h2>
-        <a className="btn small gold" href={`#/preview/${project.id}/finale`} title="Play the finale now in Preview, including sample greetings (no need to finish the worlds)">
-          🏰 Preview finale
+        <h2 className="page-title">Finale & greetings</h2>
+        <a className="btn small gold" href={`#/preview/${project.id}/finale`} title="Play the finale now in Test play, including sample greetings (no need to finish the worlds)">
+          🏰 Test the finale
         </a>
       </div>
       <p className="page-sub">The emotional climax: reunion, keys revealed as qualities, family messages, and the birthday celebration.</p>
@@ -97,7 +97,7 @@ export function FinaleSection({ ctx }: { ctx: WorkspaceCtx }) {
 
       <h2>Family greetings</h2>
       <p className="muted">
-        Messages from real people appear in the finale once approved. <span className="pill warn">Sample</span> greetings are placeholder text written for testing — they show in Preview only. Replace the text with the real message, untick “sample”, and approve.
+        Messages from real people appear in the finale once approved. <span className="pill warn">Sample</span> greetings are placeholder text written for testing — they show only in Test play. Replace the text with the real message, untick “sample”, and approve.
       </p>
       {greetings.map((g) => (
         <GreetingEditor key={g.id} ctx={ctx} g={g} />
@@ -122,7 +122,7 @@ function GreetingEditor({ ctx, g }: { ctx: WorkspaceCtx; g: Greeting }) {
     <div className="card" style={d.isSample ? { borderLeft: '6px solid #F2B84B' } : undefined}>
       {d.isSample && (
         <div className="notice warn">
-          <b>SAMPLE GREETING</b> — placeholder text written for testing, <b>not</b> a message from the family. Shown in Preview only.
+          <b>SAMPLE GREETING</b> — placeholder text written for testing, <b>not</b> a message from the family. Shown only in Test play.
         </div>
       )}
       <div className="grid cols-2">
@@ -139,17 +139,18 @@ function GreetingEditor({ ctx, g }: { ctx: WorkspaceCtx; g: Greeting }) {
             <Text multiline value={d.text} onChange={(v) => setD({ ...d, text: v })} maxLength={4000} />
           </Field>
           <label className="check">
-            <input type="checkbox" checked={d.approved} onChange={(e) => setD({ ...d, approved: e.target.checked })} /> Supplied or approved by the sender
+            <input type="checkbox" checked={d.approved} onChange={(e) => setD({ ...d, approved: e.target.checked })} /> Real message: the sender wrote or approved it (show it to the birthday person)
           </label>
           <label className="check" style={{ marginLeft: 16 }}>
-            <input type="checkbox" checked={d.isSample} onChange={(e) => setD({ ...d, isSample: e.target.checked })} /> Sample text (not from the family)
+            <input type="checkbox" checked={d.isSample} onChange={(e) => setD({ ...d, isSample: e.target.checked })} /> Sample text (placeholder written for testing, not from the family)
           </label>
           {d.isSample && d.approved && (
             <div className="notice err" style={{ marginTop: 8 }}>
               This sample is approved: the player will see this placeholder text as written. Only keep this if you have explicitly decided to.
             </div>
           )}
-          {!d.approved && <div className="notice warn" style={{ marginTop: 8 }}>Hidden from the player until approved{d.isSample ? ' (visible in Preview)' : ''}.</div>}
+          {!d.approved && <div className="notice warn" style={{ marginTop: 8 }}>Not shown in the real game yet{d.isSample ? ' (only in Test play)' : ''}. To use it: type the real message, untick “Sample text”, tick “Real message”, then Save greeting.</div>}
+          {d.approved && !d.isSample && <div className="notice ok" style={{ marginTop: 8 }}>✅ This greeting will appear in the finale.</div>}
         </div>
         <Field label="Photo, voice or video (optional)">
           <AssetPicker project={ctx.project} kind="any" value={d.mediaAssetId} onChange={(v) => setD({ ...d, mediaAssetId: v })} upload={(f) => ctx.upload(f)} />

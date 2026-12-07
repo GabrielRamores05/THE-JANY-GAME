@@ -13,7 +13,7 @@ export function GameSettings({ ctx }: { ctx: WorkspaceCtx }) {
 
   return (
     <>
-      <h2 className="page-title">Game Settings</h2>
+      <h2 className="page-title">Title & settings</h2>
       <p className="page-sub">The name on the title screen, the hero, and game-wide options.</p>
       <div className="grid cols-2">
         <div className="card">

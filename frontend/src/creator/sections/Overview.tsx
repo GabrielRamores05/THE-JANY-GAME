@@ -12,11 +12,11 @@ export function Overview({ ctx }: { ctx: WorkspaceCtx }) {
   const approvedGreetings = p.greetings.filter((g) => g.approved).length;
   const keyRewards = p.rewards.filter((r) => r.isKey).length;
   const checks: { label: string; done: number; total: number; href: string }[] = [
-    { label: 'Celebrant DNA categories filled', done: filledDna, total: DNA_CATEGORIES.length, href: 'dna' },
-    { label: 'Characters with photo / portrait / sprite', done: withArt, total: p.characters.length, href: 'characters' },
-    { label: 'Characters with permission recorded', done: withPermission, total: p.characters.length, href: 'characters' },
+    { label: 'About the birthday person: topics filled in', done: filledDna, total: DNA_CATEGORIES.length, href: 'dna' },
+    { label: 'Characters with a real photo or picture (optional)', done: withArt, total: p.characters.length, href: 'characters' },
+    { label: 'People who agreed to appear (permission recorded)', done: withPermission, total: p.characters.length, href: 'characters' },
     { label: 'Worlds with a reward', done: p.worlds.filter((w) => w.challenge.rewardId).length, total: p.worlds.length, href: 'worlds' },
-    { label: 'Approved family greetings', done: approvedGreetings, total: p.greetings.length, href: 'finale' },
+    { label: 'Real greetings ready for the finale', done: approvedGreetings, total: p.greetings.length, href: 'finale' },
   ];
   const link = (path: string) => {
     const s = path.split(/[.[]/)[0];
@@ -49,14 +49,14 @@ export function Overview({ ctx }: { ctx: WorkspaceCtx }) {
           <div className="label">Test & play</div>
           <div className="row" style={{ marginTop: 8 }}>
             <a className="btn gold" href={`#/preview/${p.id}`}>
-              🧪 Preview
+              🧪 Test play
             </a>
             <a className="btn" href={`#/play/${p.id}`}>
               ▶ Play
             </a>
           </div>
           <div className="small muted" style={{ marginTop: 6 }}>
-            Preview uses separate test progress and shows unapproved content with a warning badge.
+            Test play has its own save and also shows sample or unapproved content (with a label). Play is exactly what the birthday person sees.
           </div>
         </div>
       </div>
@@ -80,7 +80,7 @@ export function Overview({ ctx }: { ctx: WorkspaceCtx }) {
 
       <div className="card">
         <h3>Release checklist</h3>
-        {errors.length === 0 && warnings.length === 0 && <div className="notice ok">Everything checks out. Do a full playthrough in Preview before the presentation.</div>}
+        {errors.length === 0 && warnings.length === 0 && <div className="notice ok">Everything checks out. Do a full playthrough in Test play before the presentation.</div>}
         {errors.length > 0 && <div className="notice err">These must be fixed before the game can be played reliably.</div>}
         {[...errors, ...warnings].map((i, k) => (
           <div className="issue" key={k}>

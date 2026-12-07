@@ -185,7 +185,7 @@ export function WorldStage({ project, world, settings, tutorial, howTo, onComple
             </label>
             {project.settings.abilities.dash && (
               <label>
-                <input type="checkbox" checked={settings.dashEnabled} onChange={(e) => onSettings({ dashEnabled: e.target.checked })} /> Dash ability (Shift)
+                <input type="checkbox" checked={settings.dashEnabled} onChange={(e) => onSettings({ dashEnabled: e.target.checked })} /> Run faster with Shift (dash)
               </label>
             )}
             <label>

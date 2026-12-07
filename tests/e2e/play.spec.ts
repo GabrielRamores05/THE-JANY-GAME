@@ -200,7 +200,7 @@ test('TST-01: preview test tools — direct world, finale preview, give keys, re
   await page.getByRole('button', { name: new RegExp(`1\. ${worlds[0].title}`) }).click();
   await expect(page.locator('.hud .objective')).toContainText(worlds[0].title);
   await page.getByRole('button', { name: /Test tools/ }).click();
-  await page.getByRole('button', { name: /Preview the finale/ }).click();
+  await page.getByRole('button', { name: /Test the finale/ }).click();
   let sawSample = false;
   for (let i = 0; i < 40 && !sawSample; i++) {
     sawSample = await page.getByText('SAMPLE GREETING').first().isVisible().catch(() => false);
@@ -224,7 +224,7 @@ test('TST-01: preview test tools — direct world, finale preview, give keys, re
   expect((await (await page.request.get(`/api/v1/projects/${id}`)).json()).revision).toBe(before);
   // creator shortcuts
   await page.goto(`/#/project/${id}/finale`);
-  await expect(page.getByRole('link', { name: /Preview finale/ })).toHaveAttribute('href', `#/preview/${id}/finale`);
+  await expect(page.getByRole('link', { name: /Test the finale/ })).toHaveAttribute('href', `#/preview/${id}/finale`);
   await page.goto(`/#/project/${id}/worlds`);
   await expect(page.getByRole('link', { name: /Test this world/ })).toBeVisible();
   // the real player has no test tools

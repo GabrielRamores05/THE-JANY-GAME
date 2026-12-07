@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { CHARACTER_SLOTS, PERMISSIONS, SPECIES, type Character, type CharacterSlot } from '../../../../shared/schema.ts';
 import { newCharacter } from '../../../../shared/templates.ts';
 import { api } from '../../api/client.ts';
@@ -20,6 +20,7 @@ export function CharactersSection({ ctx }: { ctx: WorkspaceCtx }) {
   const { project } = ctx;
   const [filter, setFilter] = useState<string>('all');
   const [selId, setSelId] = useState<string | null>(project.characters[0]?.id ?? null);
+  const editorRef = useRef<HTMLDivElement>(null);
   const [adding, setAdding] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const sel = project.characters.find((c) => c.id === selId) ?? null;
@@ -48,27 +49,32 @@ export function CharactersSection({ ctx }: { ctx: WorkspaceCtx }) {
       </div>
       <div className="roster" style={{ marginBottom: 20 }}>
         {list.map((c) => (
-          <button key={c.id} className={`roster-item ${c.id === selId ? 'active' : ''}`} onClick={() => setSelId(c.id)}>
+          <button key={c.id} className={`roster-item ${c.id === selId ? 'active' : ''}`} onClick={() => {
+              setSelId(c.id);
+              setTimeout(() => editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+            }}>
             <img src={portraitUrl(project, c)} alt="" />
             <div className="nm">
               {c.isHero && '👑 '}
               {c.name}
             </div>
-            <div className="id">
-              {c.id} · {c.species}
-            </div>
-            {c.permission === 'pending' && <span className="pill warn">pending</span>}
+            <div className="id">{c.relationship || c.species}</div>
+            {c.permission === 'pending' && (
+              <span className="pill warn" title="You have not yet recorded whether this person agreed to appear. Set it under 'Permission' below.">
+                permission?
+              </span>
+            )}
             {c.permission === 'declined' && <span className="pill err">declined</span>}
           </button>
         ))}
       </div>
 
       {d && sel && (
-        <div className="grid cols-2">
+        <div className="grid cols-2" ref={editorRef} style={{ scrollMarginTop: 70 }}>
           <div className="card">
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <h3 style={{ margin: 0 }}>
-                {sel.name} <span className="muted small">ID {sel.id} (permanent)</span>
+                ✏️ Editing: {sel.name}
               </h3>
               {sel.isHero && <span className="pill gold">Hero</span>}
             </div>

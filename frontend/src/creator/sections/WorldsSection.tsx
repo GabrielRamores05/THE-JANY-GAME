@@ -35,7 +35,7 @@ export function WorldsSection({ ctx }: { ctx: WorkspaceCtx }) {
 
   return (
     <>
-      <h2 className="page-title">Worlds & Challenges</h2>
+      <h2 className="page-title">Worlds & challenges</h2>
       <p className="page-sub">Each world is a chapter with its own look, cast and challenge. Order matters: worlds unlock one after another.</p>
       <div className="world-cards">
         {worlds.map((w, i) => (
@@ -76,7 +76,7 @@ export function WorldsSection({ ctx }: { ctx: WorkspaceCtx }) {
               <Field label="Subtitle / theme">
                 <Text value={d.subtitle} onChange={(v) => setD({ ...d, subtitle: v })} maxLength={120} />
               </Field>
-              <Field label="Based on (Celebrant DNA link)" hint="Which part of the celebrant's story inspired this world.">
+              <Field label="Inspired by (from About the birthday person)" hint="Which part of the birthday person's story inspired this world.">
                 <Text value={d.dnaLink} onChange={(v) => setD({ ...d, dnaLink: v })} maxLength={200} />
               </Field>
               <div className="grid cols-3">
