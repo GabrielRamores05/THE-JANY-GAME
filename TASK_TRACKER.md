@@ -81,3 +81,11 @@ Legend: [ ] pending · [~] in progress · [x] done (evidence in `docs/QA_RECORD.
 
 ## Dec 9 — acceptance & presentation
 - [ ] Owner acceptance of the 18 criteria (`docs/QA_RECORD.md`)
+
+- [ ] Owner plays the World 1 seaside trial and reviews avatar scale and camera framing.
+
+- [ ] Owner reviews the harbor preview in motion, including turning and carrying an item.
+
+- [ ] Owner reviews the updated human faces from the front and side during World 1 gameplay.
+
+- [ ] Owner reviews the new curved silhouette, harbor colors and individualized face at gameplay size.

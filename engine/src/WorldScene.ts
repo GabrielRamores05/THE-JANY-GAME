@@ -6,6 +6,7 @@ import Phaser from 'phaser';
 import { hashString } from '../../shared/placeholder.ts';
 import type { Character, MechanicConfig, Token } from '../../shared/schema.ts';
 import { drawScenery, richColor } from './scenery.ts';
+import { FirstPersonRoom } from './FirstPersonRoom.ts';
 import { drawFurniture, furnitureKind } from './furniture.ts';
 import { artPlan, drawCircleImage, headCircle, placeholderSpriteUrl } from './art.ts';
 import { setSfxMuted, sfx } from './sfx.ts';
@@ -42,6 +43,7 @@ export class WorldScene extends Phaser.Scene {
   rand!: () => number;
   hero!: Sprite;
   heroChar!: CharacterRef;
+  private room: FirstPersonRoom | null = null;
   cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   wasd!: Record<'W' | 'A' | 'S' | 'D' | 'SPACE' | 'SHIFT' | 'E', Phaser.Input.Keyboard.Key>;
   virtual = { x: 0, y: 0, action: false, dash: false };
@@ -76,6 +78,7 @@ export class WorldScene extends Phaser.Scene {
 
   init(data: WorldRunConfig) {
     this.cfg = data;
+    this.room = null;
     this.attempt = data.attempt ?? 1;
     this.rand = rng(hashString(data.world.id + data.project.id + ':' + this.attempt));
     this.livesLeft = null;
@@ -198,6 +201,10 @@ export class WorldScene extends Phaser.Scene {
       this.heroHint = this.add.text(0, 0, '', { fontFamily: TEXT_FONT, fontSize: '15px', color: '#29213F', backgroundColor: '#FFFFFFDD', padding: { x: 6, y: 3 } }).setOrigin(0.5, 1).setDepth(2000).setVisible(false);
     }
 
+    if (world.theme.view && cfg.mechanic === 'collect' &&
+        cfg.dropZones.length === cfg.items.length && cfg.dropZones.length > 0 && cfg.solidSpots !== false && !cfg.wanderers) {
+      this.room = new FirstPersonRoom(this, world.theme.view);
+    }
     if (this.moveMode === 'free') this.setupCast();
     this.setupMechanic(cfg);
     if (!this.cfg.tutorial) this.setupRisk();
@@ -331,6 +338,7 @@ export class WorldScene extends Phaser.Scene {
       const p = this.spot(placed, 140);
       placed.push(p);
       this.castSpots.push(p);
+      this.room?.addActor(p, c);
       const img = this.add.image(p.x, p.y, `char-${c.id}`);
       this.sizeCharacter(img, 96);
       img.setDepth(p.y);
@@ -353,6 +361,7 @@ export class WorldScene extends Phaser.Scene {
   private say(anchor: Phaser.GameObjects.Image, name: string, text: string) {
     this.bubble?.destroy();
     sfx.talk();
+    if (this.room) { this.toast(name + ': ' + text); return; }
     const t = this.add.text(0, 0, `${name}: ${text}`, {
       fontFamily: TEXT_FONT, fontSize: '16px', color: '#29213F', wordWrap: { width: 300 }, align: 'left',
     });
@@ -581,6 +590,16 @@ export class WorldScene extends Phaser.Scene {
       }
     };
     startRound();
+    const room = this.room;
+    if (room) {
+      const first = state.entries[0]?.obj;
+      const feet = this.hero.body!.center;
+      if (first) room.yaw = Math.atan2(first.x - feet.x, feet.y - first.y);
+      this.updaters.push((time) => {
+        const body=this.hero.body!;
+        room.draw(body.center, state.entries, state.carrying, time, this.cfg.reducedMotion, this.heroChar, body.velocity.lengthSq()>0);
+      });
+    }
 
     this.qaNext = () => (state.carrying ? { x: state.carrying.zone.x, y: state.carrying.zone.y } : (state.entries.find((e) => !e.taken)?.obj ?? null));
     this.setupWanderers(c.wanderers, () => state.entries.map((e) => ({ obj: e.obj, taken: e.taken })), 'item');
@@ -1018,6 +1037,7 @@ export class WorldScene extends Phaser.Scene {
   private showHint(text: string) {
     if (!this.heroHint) return;
     this.heroHint.setText(text).setVisible(true);
+
     this.hintTimer?.remove();
     this.hintTimer = this.time.delayedCall(2200, () => this.heroHint.setVisible(false));
   }
@@ -1054,6 +1074,13 @@ export class WorldScene extends Phaser.Scene {
       const k = this.cursors;
       let x = (k.left.isDown || this.wasd.A.isDown ? -1 : 0) + (k.right.isDown || this.wasd.D.isDown ? 1 : 0) + this.virtual.x;
       let y = this.moveMode === 'horizontal' ? 0 : (k.up.isDown || this.wasd.W.isDown ? -1 : 0) + (k.down.isDown || this.wasd.S.isDown ? 1 : 0) + this.virtual.y;
+      if (this.room && !this.cfg.qaAutopilot) {
+        const turn = Number(k.right.isDown) - Number(k.left.isDown) + this.virtual.x;
+        const strafe = Number(this.wasd.D.isDown) - Number(this.wasd.A.isDown);
+        const dir = this.room.movement(strafe, -y, turn, dt);
+        x = dir.x;
+        y = dir.y;
+      }
       x = Phaser.Math.Clamp(x, -1, 1);
       y = Phaser.Math.Clamp(y, -1, 1);
       const len = Math.hypot(x, y) || 1;

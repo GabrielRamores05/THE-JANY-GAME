@@ -234,38 +234,46 @@ test('TST-01: preview test tools — direct world, finale preview, give keys, re
   expect(errors).toEqual([]);
 });
 
-test('FIX-01/02/04: timed collect — solid furniture; when the clock runs out the stage fails and restarts with a new arrangement', async ({ page }) => {
-  const id = await projectId(page, DEMO);
-  const proj = (await (await page.request.get(`/api/v1/projects/${id}`)).json());
-  const w = proj.worlds.find((x: any) => x.challenge.config.mechanic === 'collect');
-  expect(w).toBeTruthy();
-  const pool = Array.from({ length: 6 }, (_, i) => ({ id: `t${i}`, label: `Thing ${i}`, icon: '⭐', assetId: null }));
-  const zones = pool.map((t) => ({ id: `${t.id}-spot`, label: `${t.label} spot`, icon: '🗄️', assetId: null }));
-  const timed = { ...w, challenge: { ...w.challenge, risk: { timeLimitSec: 6, lives: null }, config: { ...w.challenge.config, items: pool, dropZones: zones, wanderers: null, itemsPerRound: 2, solidSpots: true } } };
-  const put = await page.request.put(`/api/v1/projects/${id}/worlds/${w.id}`, { data: timed, headers: { origin: 'http://127.0.0.1:4299', 'x-expected-revision': String(proj.revision) } });
-  expect(put.ok()).toBe(true);
-  expect((await put.json()).worlds.find((x: any) => x.id === w.id).challenge.risk).toEqual({ timeLimitSec: 6, lives: null });
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`/#/preview/${id}/world/${w.id}`); // no autopilot: the player stands still
-  const clock = page.locator('.hud .clock');
-  await expect(clock).toContainText('0:0');
-  await expect(page.locator('.hud .count')).toHaveText('0/2');
-  // pausing stops the clock
-  await page.keyboard.press('Escape');
-  const frozen = await clock.textContent();
-  await page.waitForTimeout(2000);
-  expect(await clock.textContent()).toBe(frozen);
-  await page.getByRole('button', { name: 'Resume' }).click();
-  await expect(page.getByRole('alertdialog')).toContainText("Time's up", { timeout: 12_000 });
-  await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(clock).toContainText('try 2');
-  await expect(page.locator('.hud .count')).toHaveText('0/2');
-  // restore the demo world for later tests
-  const cur = (await (await page.request.get(`/api/v1/projects/${id}`)).json());
-  await page.request.put(`/api/v1/projects/${id}/worlds/${w.id}`, { data: w, headers: { origin: 'http://127.0.0.1:4299', 'x-expected-revision': String(cur.revision) } });
-  expect(errors).toEqual([]);
-});
+for (const view of [undefined, 'first-person-blocks', 'third-person-blocks'] as const) {
+  test(`FIX-01/02/04: timed collect in ${view ?? 'overhead'} view — failure and retry`, async ({ page }) => {
+    const id = await projectId(page, DEMO);
+    const proj = (await (await page.request.get(`/api/v1/projects/${id}`)).json());
+    const w = proj.worlds.find((x: any) => x.challenge.config.mechanic === 'collect');
+    expect(w).toBeTruthy();
+    const pool = Array.from({ length: 6 }, (_, i) => ({ id: `t${i}`, label: `Thing ${i}`, icon: '⭐', assetId: null }));
+    const zones = pool.map((t) => ({ id: `${t.id}-spot`, label: `${t.label} spot`, icon: '🗄️', assetId: null }));
+    const timed = { ...w, theme: { ...w.theme, view }, challenge: { ...w.challenge, risk: { timeLimitSec: 6, lives: null }, config: { ...w.challenge.config, items: pool, dropZones: zones, wanderers: null, itemsPerRound: 2, solidSpots: true } } };
+    const put = await page.request.put(`/api/v1/projects/${id}/worlds/${w.id}`, { data: timed, headers: { origin: 'http://127.0.0.1:4299', 'x-expected-revision': String(proj.revision) } });
+    expect(put.ok()).toBe(true);
+    expect((await put.json()).worlds.find((x: any) => x.id === w.id).challenge.risk).toEqual({ timeLimitSec: 6, lives: null });
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`/#/preview/${id}/world/${w.id}`); // no autopilot: the player stands still
+    const clock = page.locator('.hud .clock');
+    await expect(clock).toContainText('0:0');
+    await expect(page.locator('.hud .count')).toHaveText('0/2');
+    if (view) {
+      await expect(page.locator('.objective small')).toContainText('turn');
+      await page.keyboard.down('ArrowRight');
+      await page.waitForTimeout(150);
+      await page.keyboard.up('ArrowRight');
+    }
+    // pausing stops the clock
+    await page.keyboard.press('Escape');
+    const frozen = await clock.textContent();
+    await page.waitForTimeout(2000);
+    expect(await clock.textContent()).toBe(frozen);
+    await page.getByRole('button', { name: 'Resume' }).click();
+    await expect(page.getByRole('alertdialog')).toContainText("Time's up", { timeout: 12_000 });
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(clock).toContainText('try 2');
+    await expect(page.locator('.hud .count')).toHaveText('0/2');
+    // restore the demo world for later tests
+    const cur = (await (await page.request.get(`/api/v1/projects/${id}`)).json());
+    await page.request.put(`/api/v1/projects/${id}/worlds/${w.id}`, { data: w, headers: { origin: 'http://127.0.0.1:4299', 'x-expected-revision': String(cur.revision) } });
+    expect(errors).toEqual([]);
+  });
+}
 
 test('FIX-03/04: rescue with a river — hearts are lost when a character falls in; out of hearts = try again', async ({ page }) => {
   const id = await projectId(page, DEMO);

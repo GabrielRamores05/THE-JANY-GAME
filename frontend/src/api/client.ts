@@ -34,6 +34,12 @@ async function call<T>(method: string, url: string, body?: unknown, rev?: number
 }
 
 export type CollectionName = 'characters' | 'rewards' | 'worlds' | 'scenes' | 'greetings';
+export type ChapterAction =
+  | { type: 'investigate'; worldId: string; hotspotId: string }
+  | { type: 'choose'; worldId: string; optionId: string }
+  | { type: 'hint'; worldId: string }
+  | { type: 'solve'; worldId: string; answer: unknown }
+  | { type: 'score'; worldId: string; score: number };
 
 export const api = {
   health: () => call<{ ok: boolean; version: string; projects: number }>('GET', '/health'),

@@ -31,3 +31,6 @@ Thumbs.db
 # DEV-016 personal-content transfer files (contain private data) — never commit
 /transfer/
 *.gqtransfer
+
+# other agent working files (may hold personal notes)
+.kilo/

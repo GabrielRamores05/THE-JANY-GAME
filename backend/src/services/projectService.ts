@@ -30,6 +30,7 @@ import {
 } from '../../../shared/schema.ts';
 import { toPlayableSnapshot, validateProject } from '../../../shared/validate.ts';
 import { applyWorldCompletion, isWorldUnlocked } from '../../../shared/progress.ts';
+import { chapterReadyForPuzzle, checkPuzzleAnswer, emptyChapterProgress } from '../../../shared/chapter.ts';
 import { blankProject, type NewProjectInput } from '../../../shared/templates.ts';
 
 export const COLLECTIONS = {
@@ -48,6 +49,14 @@ const zNewProject = z.object({
   birthday: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   deliveryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
 });
+
+const zChapterAction = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('investigate'), worldId: zId, hotspotId: zId }),
+  z.object({ type: z.literal('choose'), worldId: zId, optionId: zId }),
+  z.object({ type: z.literal('hint'), worldId: zId }),
+  z.object({ type: z.literal('solve'), worldId: zId, answer: z.unknown() }),
+  z.object({ type: z.literal('score'), worldId: zId, score: z.number().int().min(0).max(100000) }),
+]);
 
 export class ProjectService {
   readonly repo: ProjectRepository;
@@ -241,6 +250,40 @@ export class ProjectService {
     return this.repo.getProgress(id, zId.parse(player));
   }
 
+  /** Persist one validated investigation/choice/puzzle action without trusting arbitrary progress patches. */
+  chapterAction(id: string, player: string, body: unknown): Progress {
+    const action = zChapterAction.parse(body);
+    const p = this.get(id);
+    const world = p.worlds.find((w) => w.id === action.worldId);
+    if (!world?.chapter) throw new HttpError(404, 'CHAPTER_NOT_FOUND', 'This world has no cinematic chapter.');
+    const chapter = world.chapter;
+    return tx(this.repo.db, () => {
+      const cur = this.repo.getProgress(id, player);
+      if (player !== PLAYER_IDS.preview && !isWorldUnlocked(cur, p, world.id) && !cur.completedWorldIds.includes(world.id)) throw new HttpError(409, 'LOCKED', 'That world is not unlocked yet.');
+      const before = cur.chapters[world.id] ?? emptyChapterProgress();
+      let state = before;
+      if (action.type === 'investigate') {
+        if (!chapter.hotspots.some((h) => h.id === action.hotspotId)) throw new HttpError(422, 'UNKNOWN_HOTSPOT', 'That investigation point does not exist.');
+        state = { ...before, investigatedIds: [...new Set([...before.investigatedIds, action.hotspotId])] };
+      } else if (action.type === 'choose') {
+        const option = chapter.choice.options.find((o) => o.id === action.optionId);
+        if (!option) throw new HttpError(422, 'UNKNOWN_CHOICE', 'That dialogue choice does not exist.');
+        state = { ...before, choiceId: option.id, choiceTags: option.tags };
+      } else if (action.type === 'hint') {
+        state = { ...before, hintsUsed: Math.min(chapter.puzzle.hints.length, before.hintsUsed + 1) };
+      } else if (action.type === 'solve') {
+        if (!chapterReadyForPuzzle(chapter, before)) throw new HttpError(409, 'CHAPTER_NOT_READY', 'Finish the required investigation and conversation first.');
+        const verdict = checkPuzzleAnswer(chapter.puzzle, action.answer);
+        if (!verdict.ok) throw new HttpError(422, 'WRONG_ANSWER', 'That solution does not fit the evidence yet. Review the clues or try a hint.');
+        state = { ...before, puzzleSolved: true, puzzleTags: verdict.tags, puzzleLines: verdict.futureLines };
+      } else {
+        if (!before.puzzleSolved || chapter.puzzle.challengeSeconds == null) throw new HttpError(409, 'CHALLENGE_LOCKED', 'Complete the story puzzle before scoring a challenge replay.');
+        state = { ...before, bestScore: Math.max(before.bestScore ?? 0, action.score) };
+      }
+      return this.repo.putProgress(id, player, { ...cur, chapters: { ...cur.chapters, [world.id]: state } });
+    });
+  }
+
   completeWorld(id: string, player: string, worldId: string): Progress {
     const p = this.get(id);
     return tx(this.repo.db, () => {
@@ -249,6 +292,8 @@ export class ProjectService {
       // The real player keeps the unlock order.
       if (player !== PLAYER_IDS.preview && !isWorldUnlocked(cur, p, worldId) && !cur.completedWorldIds.includes(worldId))
         throw new HttpError(409, 'LOCKED', 'That world is not unlocked yet.');
+      const world = p.worlds.find((w) => w.id === worldId);
+      if (world?.chapter && player !== PLAYER_IDS.preview && !cur.chapters[worldId]?.puzzleSolved) throw new HttpError(409, 'CHAPTER_INCOMPLETE', 'Restore this chapter’s message fragment before claiming its key.');
       return this.repo.putProgress(id, player, applyWorldCompletion(cur, p, worldId));
     });
   }

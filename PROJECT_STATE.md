@@ -18,3 +18,11 @@
 - **Branding:** platform identity in `shared/brand.json` (BRD-01).
 - **Next:** owner plays and evaluates on the desktop → feedback → iterative fixes and improvements → owner content (photos, greetings) → later: laptop install + rehearsal (guide §A–E), preferably by Dec 8 → Dec 9 acceptance.
 - **Open owner questions:** result of `CHECK_PREREQUISITES` on the laptop; venue display (projector/TV, HDMI?) once known.
+
+World 1 has a local seaside terrace visual trial ready for owner review.
+
+World 1’s current local preview includes a harbor, a revised walking avatar, and an expandable objective panel.
+
+The World 1 face refinement is available in the local preview for owner review.
+
+The World 1 preview now uses optional per-character facial proportions from the local project.

@@ -113,6 +113,11 @@ export const zCharacter = z.object({
       pearls: z.boolean().default(false),
       facialHair: z.boolean().default(false),
       glasses: z.boolean().default(false),
+      faceShape: z.object({
+        jawWidth: z.number().min(.8).max(1.2),
+        eyeTilt: z.number().min(-.3).max(.3),
+        smile: z.number().min(0).max(1),
+      }).optional(),
       /** relative size in the worlds (1 = normal), e.g. 1.3 for the biggest dog */
       size: z.number().min(0.6).max(1.6).default(1),
     })
@@ -232,8 +237,125 @@ export const zChallenge = z.object({
 });
 export type Challenge = z.infer<typeof zChallenge>;
 
+// ---------- Investigation chapters (optional, cinematic story mode) ----------
+/** A chapter is additive to a world: worlds without one keep the original Phaser mini-game. */
+export const zChapterHotspot = z.object({
+  id: zId,
+  label: str(80).min(1),
+  icon: str(16).default('🔎'),
+  /** Percentage positions on the cinematic investigation field. */
+  x: z.number().min(4).max(96),
+  y: z.number().min(12).max(92),
+  speakerId: zId.nullable().default(null),
+  text: str(1000).min(1),
+  clue: str(300).default(''),
+  optional: z.boolean().default(false),
+  futureLine: str(500).default(''),
+});
+export type ChapterHotspot = z.infer<typeof zChapterHotspot>;
+
+export const zChapterChoiceOption = z.object({
+  id: zId,
+  label: str(180).min(1),
+  response: str(1000).min(1),
+  tags: z.array(zId).max(4).default([]),
+  futureLine: str(500).default(''),
+});
+export type ChapterChoiceOption = z.infer<typeof zChapterChoiceOption>;
+export const zChapterChoice = z.object({
+  id: zId,
+  speakerId: zId.nullable().default(null),
+  prompt: str(500).min(1),
+  options: z.array(zChapterChoiceOption).min(2).max(4),
+});
+export type ChapterChoice = z.infer<typeof zChapterChoice>;
+
+const zChapterPuzzleOption = zToken.extend({
+  detail: str(240).default(''),
+  tags: z.array(zId).max(6).default([]),
+  futureLine: str(500).default(''),
+});
+export type ChapterPuzzleOption = z.infer<typeof zChapterPuzzleOption>;
+const chapterPuzzleBase = {
+  prompt: str(500).min(1),
+  hints: z.array(str(300)).max(4).default([]),
+  successText: str(600).default(''),
+  /** Null in the story. When set, a completed puzzle can be replayed against this optional clock. */
+  challengeSeconds: z.number().int().min(15).max(300).nullable().default(null),
+};
+export const zEvidencePuzzle = z.object({
+  ...chapterPuzzleBase,
+  kind: z.literal('evidence'),
+  options: z.array(zChapterPuzzleOption).min(3).max(12),
+  answerIds: z.array(zId).min(1).max(8),
+});
+export const zSequencePuzzle = z.object({
+  ...chapterPuzzleBase,
+  kind: z.literal('sequence'),
+  options: z.array(zChapterPuzzleOption).min(2).max(8),
+  answerIds: z.array(zId).min(2).max(8),
+});
+export const zChapterMatchPuzzle = z.object({
+  ...chapterPuzzleBase,
+  kind: z.literal('match'),
+  pairs: z.array(z.object({ id: zId, left: zChapterPuzzleOption, right: zChapterPuzzleOption })).min(2).max(8),
+});
+export const zCodePuzzle = z.object({
+  ...chapterPuzzleBase,
+  kind: z.literal('code'),
+  answer: str(24).min(1),
+  placeholder: str(40).default('Enter the decoded message'),
+});
+export const zDebugPuzzle = z.object({
+  ...chapterPuzzleBase,
+  kind: z.literal('debug'),
+  stages: z
+    .array(
+      z.object({
+        id: zId,
+        prompt: str(500).min(1),
+        options: z.array(zChapterPuzzleOption).min(2).max(4),
+        correctOptionId: zId,
+        successText: str(300).default(''),
+      }),
+    )
+    .min(1)
+    .max(5),
+});
+export const zStrategyPuzzle = z.object({
+  ...chapterPuzzleBase,
+  kind: z.literal('strategy'),
+  categories: z
+    .array(
+      z.object({
+        id: zId,
+        title: str(80).min(1),
+        options: z.array(zChapterPuzzleOption.extend({ cost: z.number().int().min(0).max(1000).default(0) })).min(2).max(5),
+      }),
+    )
+    .min(2)
+    .max(4),
+  budget: z.number().int().min(0).max(4000),
+  requiredTags: z.array(zId).min(1).max(12),
+});
+export const zChapterPuzzle = z.discriminatedUnion('kind', [zEvidencePuzzle, zSequencePuzzle, zChapterMatchPuzzle, zCodePuzzle, zDebugPuzzle, zStrategyPuzzle]);
+export type ChapterPuzzle = z.infer<typeof zChapterPuzzle>;
+
+export const zChapter = z.object({
+  briefing: str(700).min(1),
+  objective: str(300).min(1),
+  hotspots: z.array(zChapterHotspot).min(1).max(12),
+  choice: zChapterChoice,
+  puzzle: zChapterPuzzle,
+  resolution: str(800).min(1),
+  futureLine: str(500).min(1),
+});
+export type Chapter = z.infer<typeof zChapter>;
+
 // ---------- Worlds (FR-011, FR-012) ----------
 export const zTheme = z.object({
+  /** Opt-in block-room presentation for solid, item-to-furniture delivery rooms. */
+  view: z.enum(['first-person-blocks', 'third-person-blocks']).optional(),
   sky: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#BDE3FF'),
   ground: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#9BD67A'),
   accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#FFDC96'),
@@ -259,6 +381,8 @@ export const zWorld = z.object({
   musicAssetId: zId.nullable().default(null),
   cast: z.array(zCastMember).max(30).default([]),
   challenge: zChallenge,
+  /** Optional cinematic investigation/choice/puzzle layer. Absent = legacy challenge. */
+  chapter: zChapter.nullable().optional(),
 });
 export type World = z.infer<typeof zWorld>;
 
@@ -304,6 +428,14 @@ export const zFinale = z.object({
   title: str(120).default('The Grand Finale'),
   narratorLine: str(500).default(''),
   birthdayMessage: str(200).default(''),
+  futureMessage: z
+    .object({
+      enabled: z.boolean().default(false),
+      title: str(120).default('The restored transmission'),
+      opening: str(800).default(''),
+      closing: str(800).default(''),
+    })
+    .default({ enabled: false, title: 'The restored transmission', opening: '', closing: '' }),
   requiredRewardIds: z.array(zId).default([]),
   /** Characters shown in the reunion; empty = everyone. */
   reunionCharacterIds: z.array(zId).default([]),
@@ -385,6 +517,19 @@ export type ProjectSummary = {
 };
 
 // ---------- Player progress (FR-025) ----------
+export const zChapterProgress = z.object({
+  investigatedIds: z.array(zId).default([]),
+  choiceId: zId.nullable().default(null),
+  puzzleSolved: z.boolean().default(false),
+  /** Consequence vocabulary from the selected dialogue and puzzle options. */
+  choiceTags: z.array(zId).default([]),
+  puzzleTags: z.array(zId).default([]),
+  /** Future-message lines contributed by the accepted puzzle solution. */
+  puzzleLines: z.array(str(500)).max(12).default([]),
+  hintsUsed: z.number().int().min(0).max(4).default(0),
+  bestScore: z.number().int().min(0).max(100000).nullable().default(null),
+});
+export type ChapterProgress = z.infer<typeof zChapterProgress>;
 export const zProgress = z.object({
   prologueDone: z.boolean().default(false),
   completedWorldIds: z.array(zId).default([]),
@@ -396,6 +541,8 @@ export const zProgress = z.object({
   dashEnabled: z.boolean().default(true),
   /** Display preference for projector/TV viewing (DEV-018). */
   textSize: z.enum(['normal', 'large', 'xlarge']).default('normal'),
+  /** Optional cinematic chapter state, keyed by world ID. Legacy worlds need no entry. */
+  chapters: z.record(zId, zChapterProgress).default({}),
   updatedAt: z.string().default(''),
 });
 export type Progress = z.infer<typeof zProgress>;

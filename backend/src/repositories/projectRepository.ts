@@ -8,6 +8,7 @@ import { tx } from '../db/database.ts';
 import {
   SCHEMA_VERSION,
   zCharacter,
+  zChapter,
   zFinale,
   zGameSettings,
   zProfile,
@@ -149,6 +150,7 @@ export class ProjectRepository {
         musicAssetId: r.music_asset_id,
         cast: j(r.cast_members, []),
         challenge: { id: c.id, title: c.title, objective: c.objective, config: j(c.config, {}), rewardId: c.reward_id, risk: { timeLimitSec: null, lives: null, ...j(c.risk, {}) } },
+        chapter: r.chapter ? zChapter.parse(j(r.chapter, null)) : null,
       };
     });
 
@@ -331,13 +333,13 @@ export class ProjectRepository {
       }
       this.db
         .prepare(
-          `INSERT INTO worlds (project_id, id, sort_order, title, subtitle, dna_link, theme, background_asset_id, music_asset_id, cast_members)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO worlds (project_id, id, sort_order, title, subtitle, dna_link, theme, background_asset_id, music_asset_id, cast_members, chapter)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(project_id, id) DO UPDATE SET sort_order=excluded.sort_order, title=excluded.title, subtitle=excluded.subtitle,
              dna_link=excluded.dna_link, theme=excluded.theme, background_asset_id=excluded.background_asset_id,
-             music_asset_id=excluded.music_asset_id, cast_members=excluded.cast_members`,
+             music_asset_id=excluded.music_asset_id, cast_members=excluded.cast_members, chapter=excluded.chapter`,
         )
-        .run(pid, w.id, w.sortOrder, w.title, w.subtitle, w.dnaLink, JSON.stringify(w.theme), w.backgroundAssetId, w.musicAssetId, JSON.stringify(w.cast));
+        .run(pid, w.id, w.sortOrder, w.title, w.subtitle, w.dnaLink, JSON.stringify(w.theme), w.backgroundAssetId, w.musicAssetId, JSON.stringify(w.cast), w.chapter ? JSON.stringify(w.chapter) : null);
       const c = w.challenge;
       this.db.prepare('DELETE FROM challenges WHERE project_id = ? AND world_id = ? AND id <> ?').run(pid, w.id, c.id);
       this.db

@@ -174,3 +174,33 @@ Commands run, real results:
 | L-12 | Clock/heart values are first guesses (autopilot timing only), not tuned by a human | Gameplay | Owner playtest → adjust in Creator → ⚠️ Risk |
 | L-13 | Generated characters are now semi-realistic (FIX-07); real faces need the owner's photos | Content | Owner uploads any time |
 | L-11 | Real full screen on an external display and actual audio output could not be verified automatically | Rehearsal | Guide §E checklist on the laptop and projector |
+
+## 2026-12-05 — World 1 first-person block presentation trial
+
+The live first world uses its original timed collect-and-deliver challenge with an opt-in first-person camera. A local backup preceded the revision-checked world update. The readback matched the previous world except for its view setting; the other six world records matched exactly.
+
+Typecheck and production build passed. The 32 unit/backend tests passed. The existing 15-test Chrome suite passed with the private seed. A separate focused run passed both timed-room variants (overhead and first-person), including pause, failure, and retry. A Chrome check of the live first-person preview exercised turn, forward input, and pause/resume; QA steering completed all six deliveries with progress writes blocked. Owner evaluation of first-person controls, aesthetics and 40-second difficulty remains open.
+
+## 2026-12-05 — World 1 third-person block presentation trial
+
+The local World 1 preview uses a raised follow camera and a visible walking avatar. After backup, a revision-checked update selected the new view. World data readback confirmed only the first world's view changed. Chrome checks exercised walking, turning and pause/resume. Automated steering completed six deliveries with progress writes blocked. All 32 unit/backend tests and all 17 isolated Chrome tests passed, including the seven-world route to the finale. Owner evaluation of character proportions, camera comfort and delivery difficulty is pending.
+
+## 2026-12-05 — World 1 seaside visual trial
+
+32 unit/backend and 17 isolated Chrome tests passed during this iteration, including third-person retry and the private seven-world route. Typecheck and production build passed. Captured the live preview after the final terrace edge correction. Human visual acceptance is pending.
+
+## 2026-12-05 — World 1 harbor refinement
+
+Typecheck and production build passed. All 32 unit/backend tests and 17 isolated Chrome tests passed during this iteration, including private seven-world completion and third-person retry. Checked the expandable instructions in Chrome and captured the revised scene after steering and sidestepping. Owner visual review is pending.
+
+## 2026-12-05 — World 1 human faces
+
+Typecheck and production build passed. The 32 unit/backend tests and 17 isolated Chrome tests passed during this iteration. Captured front and side views by walking the avatar in the live preview, then inspected a crop of the final face. Owner likeness review is pending.
+
+## 2026-12-05 — Curved World 1 avatar and harbor palette
+
+Typecheck, build and 32 unit/backend tests passed. All 17 Chrome tests passed during the iteration. Backed up the local project before saving the hero appearance, verified the settings through the live API, and captured a front-facing gameplay frame in Chrome. Owner likeness and color review is pending.
+
+## 2026-12-08 — Checkpoint: World 1 third-person trial + dormant chapter foundation
+
+Combined working tree (World 1 visual trial, chapter schema/rules, migration 005, chapter progress endpoint; no world has a chapter configured, so play is unchanged). Updated the health test to expect migration 5. Typecheck clean · build passed · 32/32 unit+API · 17/17 Chrome E2E with `E2E_SEED_JANY=1` (incl. private seven-world route to the finale). Chapter player UI, chapter content and chapter tests are not built; no human playtest claimed.

@@ -77,3 +77,13 @@
 
 ## 2026-12-04 (morning)
 - Inspected the Development Starter Kit v1.0 (read-only); verified 84/84 SHA-256 checksums; readiness assessment and tracking files.
+
+## 2026-12-05 — World 1 seaside trial
+
+Updated the third-person block view with a raised camera, molded avatars, studded paths, contact shadows and an ocean backdrop.
+
+World 1 harbor refinement adds cottages, a beacon, a sailboat, water reflections and garden borders. Avatar legs, sleeves and long hair have segmented silhouettes. The stage title expands to show its objective and controls.
+
+Refined human avatar faces in the third-person trial with a shaped jaw, dimensional nose and ears, eyelids, blinking, brows and a swept hairline.
+
+Rounded the third-person body contours, reshaped long hair and rebalanced the harbor palette. Added optional facial proportions to the appearance contract.

@@ -2,7 +2,8 @@
  * Project validation (Doc 04 §3, Doc 05 "validateProject returns path/code/message").
  * Errors block play/release; warnings are shown on the release checklist.
  */
-import { MECHANICS, SLOT_KIND, type Issue, type Project } from './schema.ts';
+import { MECHANICS, SLOT_KIND, type Chapter, type Issue, type Project } from './schema.ts';
+import { checkPuzzleAnswer } from './chapter.ts';
 
 export function validateProject(p: Project): Issue[] {
   const issues: Issue[] = [];
@@ -96,6 +97,7 @@ export function validateProject(p: Project): Issue[] {
     if (c.mechanic === 'order') {
       if (new Set(c.steps.map((x) => x.id)).size !== c.steps.length) err(`${cfg}.steps`, 'DUPLICATE_ID', `${w.title}: duplicate step IDs.`);
     }
+    if (w.chapter) validateChapterConfig(w.chapter, `${base}.chapter`, err, refChar, refAsset);
   });
 
   // Scenes & dialogue
@@ -134,8 +136,66 @@ export function validateProject(p: Project): Issue[] {
   refAsset('finale.backgroundAssetId', f.backgroundAssetId, 'image');
   refAsset('finale.musicAssetId', f.musicAssetId, 'audio');
   if (p.worlds.length === 0) warn('worlds', 'NO_WORLDS', 'The adventure has no worlds yet.');
+  if (f.futureMessage?.enabled && !p.worlds.some((w) => w.chapter)) warn('finale.futureMessage', 'FUTURE_WITHOUT_CHAPTERS', 'The future-message finale is enabled, but no world has a cinematic chapter.');
 
   return issues;
+}
+
+function validateChapterConfig(
+  chapter: Chapter,
+  base: string,
+  err: (path: string, code: string, message: string) => void,
+  refChar: (path: string, id: string | null | undefined) => void,
+  refAsset: (path: string, id: string | null | undefined, kind?: string) => void,
+) {
+  const uniqueIds = (ids: string[], path: string) => {
+    if (new Set(ids).size !== ids.length) err(path, 'DUPLICATE_ID', 'IDs in this chapter section must be unique.');
+  };
+  uniqueIds(chapter.hotspots.map((h) => h.id), `${base}.hotspots`);
+  chapter.hotspots.forEach((h, i) => refChar(`${base}.hotspots[${i}].speakerId`, h.speakerId));
+  uniqueIds(chapter.choice.options.map((o) => o.id), `${base}.choice.options`);
+  refChar(`${base}.choice.speakerId`, chapter.choice.speakerId);
+  const puzzle = chapter.puzzle;
+  const optionAsset = (o: { assetId: string | null }, path: string) => refAsset(path, o.assetId, 'image');
+  if (puzzle.kind === 'evidence' || puzzle.kind === 'sequence') {
+    uniqueIds(puzzle.options.map((o) => o.id), `${base}.puzzle.options`);
+    puzzle.options.forEach((o, i) => optionAsset(o, `${base}.puzzle.options[${i}].assetId`));
+    const ids = new Set(puzzle.options.map((o) => o.id));
+    puzzle.answerIds.forEach((id, i) => {
+      if (!ids.has(id)) err(`${base}.puzzle.answerIds[${i}]`, 'UNKNOWN_ANSWER', `Answer option ${id} does not exist.`);
+    });
+    if (puzzle.kind === 'sequence' && (puzzle.answerIds.length !== puzzle.options.length || puzzle.options.some((o) => !puzzle.answerIds.includes(o.id))))
+      err(`${base}.puzzle.answerIds`, 'SEQUENCE_INCOMPLETE', 'The correct sequence must include every option exactly once.');
+  }
+  if (puzzle.kind === 'match') {
+    uniqueIds(puzzle.pairs.map((p) => p.id), `${base}.puzzle.pairs`);
+    uniqueIds(puzzle.pairs.map((p) => p.right.id), `${base}.puzzle.pairs.right`);
+    puzzle.pairs.forEach((p, i) => {
+      optionAsset(p.left, `${base}.puzzle.pairs[${i}].left.assetId`);
+      optionAsset(p.right, `${base}.puzzle.pairs[${i}].right.assetId`);
+    });
+  }
+  if (puzzle.kind === 'debug') {
+    uniqueIds(puzzle.stages.map((s) => s.id), `${base}.puzzle.stages`);
+    puzzle.stages.forEach((s, i) => {
+      uniqueIds(s.options.map((o) => o.id), `${base}.puzzle.stages[${i}].options`);
+      if (!s.options.some((o) => o.id === s.correctOptionId)) err(`${base}.puzzle.stages[${i}].correctOptionId`, 'UNKNOWN_ANSWER', 'The correct debug option does not exist.');
+      s.options.forEach((o, j) => optionAsset(o, `${base}.puzzle.stages[${i}].options[${j}].assetId`));
+    });
+  }
+  if (puzzle.kind === 'strategy') {
+    uniqueIds(puzzle.categories.map((c) => c.id), `${base}.puzzle.categories`);
+    puzzle.categories.forEach((c, i) => {
+      uniqueIds(c.options.map((o) => o.id), `${base}.puzzle.categories[${i}].options`);
+      c.options.forEach((o, j) => optionAsset(o, `${base}.puzzle.categories[${i}].options[${j}].assetId`));
+    });
+    const visit = (i: number, answer: Record<string, string>): boolean => {
+      if (i === puzzle.categories.length) return checkPuzzleAnswer(puzzle, answer).ok;
+      const category = puzzle.categories[i];
+      return category.options.some((o) => visit(i + 1, { ...answer, [category.id]: o.id }));
+    };
+    if (!visit(0, {})) err(`${base}.puzzle`, 'UNREACHABLE_PUZZLE', 'No combination satisfies the budget and every required outcome.');
+  }
 }
 
 function dupCheck(ids: string[], path: string, into: Set<string>, err: (p: string, c: string, m: string) => void) {

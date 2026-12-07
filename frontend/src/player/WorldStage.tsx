@@ -84,11 +84,16 @@ export function WorldStage({ project, world, settings, tutorial, onComplete, onE
   return (
     <div className="fill">
       <div className="phaser-host" ref={host} />
-      <div className="hud">
-        <div className="hud-box objective">
+      <div className={world.theme.view === 'third-person-blocks' ? 'hud terrace-hud' : 'hud'}>
+        {world.theme.view === 'third-person-blocks' ? <details className="hud-box objective">
+          <summary><b>{tutorial ? 'Practice' : world.title}</b></summary>
+          <div>{world.challenge.objective || world.challenge.title}</div>
+          <small>{touch ? 'Stick up/down to walk · left/right to turn' : '↑↓ or W/S walk · ←→ turn · A/D sidestep'}</small>
+        </details> : <div className="hud-box objective">
           <b>{tutorial ? 'Practice' : world.title}</b>
           <div>{world.challenge.objective || world.challenge.title}</div>
-        </div>
+          {world.theme.view && <small>{touch ? 'Stick up/down to walk · left/right to turn' : '↑↓ or W/S walk · ←→ turn · A/D sidestep'}</small>}
+        </div>}
         <div className="hud-box count" aria-live="polite">
           {count.done}/{count.target}
         </div>

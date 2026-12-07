@@ -101,3 +101,11 @@ Inherited closed decisions (source: Starter Kit DECISION_LOG.md, 4 Dec 2026): D0
 | TD-04 | File type is detected from magic bytes, not the client's MIME type | Upload safety |
 | TD-05 | QA autopilot in the engine, enabled only by the `?qa=1` URL flag | E2E plays the **real** mechanics end-to-end; off for normal players |
 | TD-06 | Progress is stored server-side per player id (`player`, `preview`) | Preview never changes the real save; progress survives restarts and is included in backups |
+
+The local World 1 visual trial uses the seaside reference for the setting. Delivery stations retain their existing functions. Owner artistic acceptance is pending.
+
+For the third-person trial, keep the title visible and let the player expand the instructions to give the playfield more space.
+
+World 1’s human avatar face uses the existing appearance settings and the existing full-body scale. Blinking respects reduced motion.
+
+The third-person renderer reads optional jaw width, eye tilt and smile from character appearance. Existing characters use defaults.
