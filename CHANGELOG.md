@@ -94,3 +94,8 @@ Rounded the third-person body contours, reshaped long hair and rebalanced the ha
 ## 2026-12-08 — Arcade screen and Yarn Grid (ARC-00, ARC-02)
 - One 🕹️ Arcade screen on the map lists the bonus games with best scores.
 - Yarn Grid: drag yarn shapes onto a loom, fill rows/columns to clear them, build combos; the cats cheer big clears.
+
+## 2026-12-08 — Easier to use (UX-01)
+- Clearer buttons and names everywhere (Play the game / Edit / Test play; About the birthday person; Photos & media …).
+- "How to play" card before each world, with a ❓ button to see it again; the game waits until you press Start.
+- Next ▶ button in conversations; Arcade button no longer covers the keys; softer face shading.

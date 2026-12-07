@@ -88,7 +88,7 @@ ${outline(id)}<g clip-path="url(#${id}clip)"><g filter="url(#${id}ol)"><g transf
 function sphere(id: string, name: string, c: string) {
   // FIX-13 cel shading: flat base colour with one crisp, cooler shadow band (light from the upper left) and a thin lit rim
   const sh = mix(dark(c, 0.3), '#3A2A6A', 0.12);
-  return `<linearGradient id="${id}${name}" gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="104" y2="0"><stop offset="0" stop-color="${light(c, 0.18)}"/><stop offset="0.24" stop-color="${light(c, 0.18)}"/><stop offset="0.24" stop-color="${c}"/><stop offset="0.7" stop-color="${c}"/><stop offset="0.7" stop-color="${sh}"/><stop offset="1" stop-color="${sh}"/></linearGradient>`;
+  return `<linearGradient id="${id}${name}" gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="104" y2="0"><stop offset="0" stop-color="${light(c, 0.18)}"/><stop offset="0.24" stop-color="${light(c, 0.18)}"/><stop offset="0.24" stop-color="${c}"/><stop offset="0.62" stop-color="${c}"/><stop offset="0.86" stop-color="${sh}"/><stop offset="1" stop-color="${sh}"/></linearGradient>`;
 }
 function soft(id: string) {
   return `<filter id="${id}sf" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1"/></filter><filter id="${id}sf2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>`;

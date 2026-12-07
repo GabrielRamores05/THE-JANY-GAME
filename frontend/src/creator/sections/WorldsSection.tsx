@@ -49,13 +49,13 @@ export function WorldsSection({ ctx }: { ctx: WorkspaceCtx }) {
               </div>
               <b>{w.title}</b>
               <div className="row" style={{ marginTop: 6 }}>
-                <button className="btn small ghost" onClick={(e) => (e.stopPropagation(), move(w.id, -1))} disabled={i === 0} aria-label="Move earlier">
-                  ←
+                <button className="btn small ghost" onClick={(e) => (e.stopPropagation(), move(w.id, -1))} disabled={i === 0} aria-label="Move earlier" title="Move this world one place earlier">
+                  ← Earlier
                 </button>
-                <button className="btn small ghost" onClick={(e) => (e.stopPropagation(), move(w.id, 1))} disabled={i === worlds.length - 1} aria-label="Move later">
-                  →
+                <button className="btn small ghost" onClick={(e) => (e.stopPropagation(), move(w.id, 1))} disabled={i === worlds.length - 1} aria-label="Move later" title="Move this world one place later">
+                  Later →
                 </button>
-                {w.challenge.rewardId ? <span className="pill ok">🔑</span> : <span className="pill warn">no reward</span>}
+                {w.challenge.rewardId ? <span className="pill ok" title="Finishing this world gives a key">🔑 key</span> : <span className="pill warn">no reward</span>}
               </div>
             </div>
           </div>

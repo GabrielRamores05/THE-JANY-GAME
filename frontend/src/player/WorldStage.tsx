@@ -10,6 +10,8 @@ type Props = {
   world: World;
   settings: Settings;
   tutorial?: boolean;
+  /** Show a "How to play" card before the challenge starts (normal entry from the map). */
+  howTo?: boolean;
   onComplete: () => void;
   onExit: () => void;
   onSettings: (s: Partial<Settings>) => void;
@@ -17,7 +19,9 @@ type Props = {
 
 const isTouch = () => typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
 
-export function WorldStage({ project, world, settings, tutorial, onComplete, onExit, onSettings }: Props) {
+export function WorldStage({ project, world, settings, tutorial, howTo, onComplete, onExit, onSettings }: Props) {
+  const qa = new URLSearchParams(location.search).get('qa') === '1';
+  const [ready, setReady] = useState(!howTo || qa);
   const host = useRef<HTMLDivElement>(null);
   const engine = useRef<EngineHandle | null>(null);
   const [count, setCount] = useState({ done: 0, target: 1 });
@@ -40,7 +44,7 @@ export function WorldStage({ project, world, settings, tutorial, onComplete, onE
       muted: settings.muted,
       dashEnabled: settings.dashEnabled,
       tutorial,
-      qaAutopilot: new URLSearchParams(location.search).get('qa') === '1',
+      qaAutopilot: qa,
       callbacks: {
         onProgress: (done, target) => setCount({ done, target }),
         onRisk: (r) => setRisk(r),
@@ -67,16 +71,19 @@ export function WorldStage({ project, world, settings, tutorial, onComplete, onE
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!readyRef.current) return;
       if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') setPaused((p) => !p);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
   useEffect(() => {
-    if (paused) engine.current?.pause();
+    if (paused || !ready) engine.current?.pause();
     else engine.current?.resume();
-  }, [paused]);
+  }, [paused, ready]);
 
   const mech = world.challenge.config.mechanic;
   const needsMove = mech === 'collect' || mech === 'rescue' || mech === 'catch';
@@ -113,12 +120,16 @@ export function WorldStage({ project, world, settings, tutorial, onComplete, onE
         <button className="icon-btn" title={settings.muted ? 'Sound on' : 'Mute'} onClick={() => onSettings({ muted: !settings.muted })}>
           {settings.muted ? '🔇' : '🔊'}
         </button>
+        <button className="icon-btn" title="How to play" aria-label="How to play" onClick={() => setReady(false)}>
+          ❓
+        </button>
         <button className="icon-btn" title="Pause (Esc)" onClick={() => setPaused(true)}>
           ⏸️
         </button>
       </div>
       {toast && <div className="toast">{toast}</div>}
       {touch && needsMove && !paused && <TouchControls engine={engine} horizontal={mech === 'catch'} dash={settings.dashEnabled && project.settings.abilities.dash} />}
+      {!ready && <HowToPlay world={world} touch={touch} onStart={() => setReady(true)} onExit={onExit} />}
       {failed && (
         <div className="overlay">
           <div className="panel fail-panel" role="alertdialog" aria-label="Stage failed">
@@ -184,6 +195,56 @@ export function WorldStage({ project, world, settings, tutorial, onComplete, onE
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+const CONTROLS: Record<string, { key: string; touch: string }> = {
+  collect: { key: 'Walk with the arrow keys (or W A S D). Walk into an item to pick it up, then take it where it belongs.', touch: 'Walk with the stick. Walk into an item to pick it up, then take it where it belongs.' },
+  rescue: { key: 'Walk with the arrow keys (or W A S D). Walk up to each friend to bring them along.', touch: 'Walk with the stick. Walk up to each friend to bring them along.' },
+  catch: { key: 'Move left and right with the arrow keys (or A / D) to catch what falls.', touch: 'Slide the stick left and right to catch what falls.' },
+  match: { key: 'Click a card on the left, then its partner on the right.', touch: 'Tap a card on the left, then its partner on the right.' },
+  order: { key: 'Click the steps in the right order.', touch: 'Tap the steps in the right order.' },
+  dialogue: { key: 'Press Space or click to read on.', touch: 'Tap to read on.' },
+};
+
+/** "How to play" card shown before a world starts and from the ❓ button. */
+function HowToPlay({ world, touch, onStart, onExit }: { world: World; touch: boolean; onStart: () => void; onExit: () => void }) {
+  const mech = world.challenge.config.mechanic;
+  const c = CONTROLS[mech] ?? CONTROLS.collect;
+  const r = world.challenge.risk;
+  const turnView = !!world.theme.view && (mech === 'collect' || mech === 'rescue');
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onStart();
+      }
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [onStart]);
+  return (
+    <div className="overlay">
+      <div className="panel howto" role="dialog" aria-label="How to play">
+        <h2>{world.title}</h2>
+        <p className="howto-goal">🎯 {world.challenge.objective || world.challenge.title}</p>
+        <ul>
+          <li>🎮 {turnView ? (touch ? 'Push the stick up to walk, left and right to turn.' : 'Up / down (W / S) to walk, left / right to turn, A / D to step sideways.') : touch ? c.touch : c.key}</li>
+          {r.timeLimitSec != null && <li>⏱ You have {r.timeLimitSec >= 60 ? `${Math.floor(r.timeLimitSec / 60)} min ${r.timeLimitSec % 60 ? `${r.timeLimitSec % 60} s` : ''}` : `${r.timeLimitSec} seconds`}. Watch the clock at the top.</li>}
+          {r.lives != null && <li>❤️ You have {r.lives} heart{r.lives > 1 ? 's' : ''}. Mistakes cost a heart.</li>}
+          {(r.timeLimitSec != null || r.lives != null) && <li>🔄 If you run out, the stage simply starts again. Keys you already have are safe.</li>}
+          <li>⏸ Esc pauses. The ❓ button shows this card again.</li>
+        </ul>
+        <div className="opts">
+          <button className="p-btn gold" autoFocus onClick={onStart}>
+            Start ▶
+          </button>
+          <button className="p-btn" onClick={onExit}>
+            Back to map
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

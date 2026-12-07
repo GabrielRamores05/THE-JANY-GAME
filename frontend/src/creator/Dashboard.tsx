@@ -86,7 +86,7 @@ export function Dashboard() {
             <button className="big-action cont" onClick={() => listRef.current?.scrollIntoView({ behavior: 'smooth' })} disabled={!list?.length}>
               <span className="ico">📂</span>
               <span>
-                <b>Continue Existing Game</b>Open and keep working
+                <b>Edit a Game</b>Change characters, worlds, photos and greetings
               </span>
             </button>
           </div>
@@ -116,16 +116,19 @@ export function Dashboard() {
                   <span>🕒 Saved {new Date(p.updatedAt).toLocaleString()}</span>
                 </div>
                 <div className="row">
-                  {p.issues.errors > 0 ? <span className="pill err">{p.issues.errors} to fix</span> : <span className="pill ok">Playable</span>}
-                  {p.issues.warnings > 0 && <span className="pill warn">{p.issues.warnings} to review</span>}
+                  {p.issues.errors > 0 ? <span className="pill err">{p.issues.errors} to fix</span> : <span className="pill ok" title="The game can be played from start to finish">✓ Ready to play</span>}
+                  {p.issues.warnings > 0 && <span className="pill warn" title="Optional things worth checking. Open ✏️ Edit → Start here to see them.">{p.issues.warnings} suggestion{p.issues.warnings > 1 ? 's' : ''}</span>}
                 </div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <a className="btn" href={`#/project/${p.id}/overview`}>
-                  Continue
+                <a className="btn gold" href={`#/play/${p.id}`} title="Play the finished game, exactly as the birthday person will see it">
+                  ▶ Play the game
                 </a>
-                <a className="btn gold" href={`#/play/${p.id}`}>
-                  ▶ Play
+                <a className="btn" href={`#/project/${p.id}/overview`} title="Change characters, worlds, photos, greetings and settings">
+                  ✏️ Edit
+                </a>
+                <a className="btn small ghost" href={`#/preview/${p.id}`} title="Try the game with a separate practice save and test tools; the real save is not touched">
+                  🧪 Test play
                 </a>
                 <div className="row">
                   <button className="btn small ghost" onClick={() => run('Duplicating', () => api.duplicate(p.id))} title="Make a separate copy">

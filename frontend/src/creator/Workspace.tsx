@@ -27,16 +27,16 @@ export type WorkspaceCtx = {
 };
 
 const NAV = [
-  { key: 'overview', ico: '✅', label: 'Overview & Checklist' },
-  { key: 'settings', ico: '⚙️', label: 'Game Settings' },
-  { key: 'dna', ico: '🧬', label: 'Celebrant DNA' },
+  { key: 'overview', ico: '✅', label: 'Start here: checklist' },
+  { key: 'settings', ico: '⚙️', label: 'Title & settings' },
+  { key: 'dna', ico: '🧬', label: 'About the birthday person' },
   { key: 'characters', ico: '👨‍👩‍👧', label: 'Characters' },
-  { key: 'story', ico: '📖', label: 'Story & Dialogue' },
-  { key: 'worlds', ico: '🗺️', label: 'Worlds & Challenges' },
-  { key: 'rewards', ico: '🔑', label: 'Rewards / Keys' },
-  { key: 'finale', ico: '🏰', label: 'Finale & Greetings' },
-  { key: 'assets', ico: '🖼️', label: 'Asset Library' },
-  { key: 'backup', ico: '🛟', label: 'Export & Backup' },
+  { key: 'story', ico: '📖', label: 'Story & dialogue' },
+  { key: 'worlds', ico: '🗺️', label: 'Worlds & challenges' },
+  { key: 'rewards', ico: '🔑', label: 'Keys (rewards)' },
+  { key: 'finale', ico: '🏰', label: 'Finale & greetings' },
+  { key: 'assets', ico: '🖼️', label: 'Photos & media' },
+  { key: 'backup', ico: '🛟', label: 'Backup & copy' },
 ] as const;
 
 export function Workspace({ projectId, section }: { projectId: string; section: string }) {
@@ -139,23 +139,23 @@ export function Workspace({ projectId, section }: { projectId: string; section: 
         ))}
         <div className="nav-sep">Play</div>
         <a className="nav-item" href={`#/preview/${project.id}`}>
-          <span className="ico">🧪</span> Preview (test progress)
+          <span className="ico">🧪</span> Test play (practice save)
         </a>
         <a className="nav-item" href={`#/play/${project.id}`}>
-          <span className="ico">▶️</span> Play the game
+          <span className="ico">▶️</span> Play the real game
         </a>
+        <p className="nav-help">Test play has its own save and test tools, so you can jump anywhere without changing the real game.</p>
       </aside>
       <main className="main">
         <div className="topbar">
           <h1>{NAV.find((n) => n.key === section)?.label ?? 'Overview'}</h1>
-          <span className="pill">{project.status === 'approved' ? 'Approved' : 'Draft'}</span>
-          <span className="small muted">rev {project.revision}</span>
+
           <div className="spacer" />
           <span className={`save-state ${status.kind}`} role="status" aria-live="polite">
             {status.kind === 'saving' ? status.msg ?? 'Saving…' : status.kind === 'saved' ? `✓ ${status.msg}` : status.kind === 'error' ? `⚠ ${status.msg}` : 'All changes saved'}
           </span>
-          <a className="btn small gold" href={`#/preview/${project.id}`}>
-            🧪 Preview
+          <a className="btn small gold" href={`#/preview/${project.id}`} title="Try the game with a practice save; the real save is not touched">
+            🧪 Test play
           </a>
         </div>
         <div className="page">

@@ -24,11 +24,18 @@ export function startWorld(container: HTMLElement, cfg: WorldRunConfig): EngineH
   game.scene.add('world', WorldScene, true, cfg);
   const scene = () => game.scene.getScene('world') as WorldScene | null;
   let destroyed = false;
+  let wantPaused = false;
+  // a pause requested before the scene has booted (e.g. the "How to play" card) must still hold
+  game.events.on('poststep', () => {
+    if (wantPaused && game.scene.isActive('world')) game.scene.pause('world');
+  });
   return {
     pause() {
+      wantPaused = true;
       if (!destroyed) game.scene.pause('world');
     },
     resume() {
+      wantPaused = false;
       if (!destroyed) game.scene.resume('world');
     },
     retry() {

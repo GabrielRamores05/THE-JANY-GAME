@@ -48,11 +48,6 @@ export function MapScreen({ project, progress, onWorld, onFinale, onArcade, onMe
         <button className="icon-btn" title="Menu" onClick={onMenu}>
           🏠
         </button>
-        {onArcade && (
-          <button className="p-btn gold small arcade-btn" onClick={onArcade} title="Bonus games — beat your best score">
-            🕹️ Arcade
-          </button>
-        )}
         <button className="icon-btn" title={progress.muted ? 'Sound on' : 'Mute'} onClick={onToggleMute}>
           {progress.muted ? '🔇' : '🔊'}
         </button>
@@ -69,7 +64,7 @@ export function MapScreen({ project, progress, onWorld, onFinale, onArcade, onMe
             style={{ left: `${p.x}%`, top: `${p.y}%` }}
             onClick={() => open && onWorld(w.id)}
             aria-disabled={!open}
-            title={open ? w.title : 'Locked — finish the previous world first'}
+            title={open ? w.title : i === 0 ? 'Locked — play the story start first (Menu → Continue Adventure)' : 'Locked — finish the previous world first'}
           >
             <div className="disc">{open ? icon : '🔒'}</div>
             <div className="lbl">
@@ -94,6 +89,11 @@ export function MapScreen({ project, progress, onWorld, onFinale, onArcade, onMe
           </button>
         );
       })()}
+      {onArcade && (
+        <button className="p-btn gold arcade-btn" onClick={onArcade} title="Bonus games — beat your best score">
+          🕹️ Arcade
+        </button>
+      )}
       {hero && curIndex < worlds.length && <img className="map-hero" src={portraitUrl(project, hero)} alt="" style={{ left: `${heroPos.x}%`, top: `${heroPos.y}%` }} />}
     </div>
   );

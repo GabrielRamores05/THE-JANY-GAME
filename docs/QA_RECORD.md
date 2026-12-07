@@ -212,3 +212,7 @@ Endless one-button game unlocked on the map after the finale has been seen (alwa
 ## 2026-12-08 — ARC-00 Arcade screen + ARC-02 Yarn Grid
 
 The map's 🕹️ Arcade button (after the finale; always in Preview) opens one screen listing every game with its best score. Yarn Grid: 8×8 block-placement puzzle, row/column clears, combos, cats cheer big clears, ends when nothing fits; mouse/touch drag or keyboard (1-3, arrows, Enter). Typecheck clean · build passed · 36/36 unit+API (new Yarn Grid rule tests) · 18/18 Chrome E2E with `E2E_SEED_JANY=1` (ARC-01 test now also opens the Arcade and places a Yarn Grid shape by keyboard). Screenshots inspected. Fun and difficulty not human-tested.
+
+## 2026-12-08 — UX-01 usability pass (owner: "not understandable, not easy to use")
+
+Plain-language labels (dashboard: ▶ Play the game / ✏️ Edit / 🧪 Test play; sidebar names without jargon; no "rev"/"Draft"; checklist without code paths). Dialogue has a visible Next ▶ button. Every world entered from the map opens a "How to play" card (goal, controls, clock/hearts, retry is safe) and the engine stays paused until Start; ❓ reopens it. Arcade button moved off the key bar. Softer cartoon shadow edge on portraits (no hard strip). Typecheck clean · build passed · 36/36 unit+API · 18/18 Chrome E2E (`E2E_SEED_JANY=1`). Screenshots of dashboard, map and How-to-play inspected. Owner has not yet confirmed which specific spots were confusing.

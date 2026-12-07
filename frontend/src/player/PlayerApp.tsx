@@ -26,7 +26,7 @@ type Screen =
   | { s: 'prologue' }
   | { s: 'tutorial' }
   | { s: 'intro'; world: World }
-  | { s: 'play'; world: World }
+  | { s: 'play'; world: World; howTo?: boolean }
   | { s: 'reward'; world: World }
   | { s: 'outro'; world: World }
   | { s: 'map' }
@@ -116,7 +116,7 @@ export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; m
   const enterWorld = (id: string) => {
     const w = project.worlds.find((x) => x.id === id)!;
     patch({ lastWorldId: id });
-    setScreen(scenesFor('world-intro', w.id).length ? { s: 'intro', world: w } : { s: 'play', world: w });
+    setScreen(scenesFor('world-intro', w.id).length ? { s: 'intro', world: w } : { s: 'play', world: w, howTo: true });
   };
   const completeWorld = async (w: World) => {
     try {
@@ -247,11 +247,11 @@ export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; m
           reducedMotion={settings.reducedMotion}
           preview={mode === 'preview'}
           background={themeBg(screen.world)}
-          onDone={() => setScreen({ s: 'play', world: screen.world })}
+          onDone={() => setScreen({ s: 'play', world: screen.world, howTo: true })}
         />
       )}
       {screen.s === 'play' && (
-        <WorldStage key={screen.world.id + nonce} project={project} world={screen.world} settings={settings} onComplete={() => completeWorld(screen.world)} onExit={() => setScreen({ s: 'map' })} onSettings={patch} />
+        <WorldStage key={screen.world.id + nonce} project={project} world={screen.world} settings={settings} howTo={screen.howTo} onComplete={() => completeWorld(screen.world)} onExit={() => setScreen({ s: 'map' })} onSettings={patch} />
       )}
       {screen.s === 'reward' && (
         <div className="fill" style={{ background: themeBg(screen.world) }}>

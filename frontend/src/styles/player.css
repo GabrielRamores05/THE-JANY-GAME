@@ -860,7 +860,7 @@ img.hero-figure {
 .dd-final { font-size: 2.2cqw; }
 @keyframes dd-pulse { 50% { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .dd-go { animation: none; } }
-.arcade-btn { margin-left: auto; margin-right: 1cqw; }
+.arcade-btn { position: absolute; right: 2cqw; bottom: 2cqw; z-index: 3; font-size: 2cqw; }
 
 /* ARC-00 Arcade hub, ARC-02 Yarn Grid */
 .arcade-hub { background: linear-gradient(180deg, #6b4fd8 0%, #b48cff 60%, #ffd3a8 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
@@ -874,3 +874,8 @@ img.hero-figure {
 .ac-how { font-size: 1.4cqw; text-align: center; min-height: 4cqw; }
 .ac-best { font-size: 1.6cqw; font-weight: 800; }
 .yarngrid { background: #ffe1ec; }
+.howto { max-width: 60cqw; text-align: left; }
+.howto h2 { text-align: center; }
+.howto-goal { font-size: 1.9cqw; font-weight: 800; }
+.howto ul { list-style: none; padding: 0; margin: 1cqw 0; display: grid; gap: 0.7cqw; font-size: 1.55cqw; }
+.howto .opts { justify-content: center; }

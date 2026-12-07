@@ -82,8 +82,18 @@ export function DialogueScene({ project, scenes, reducedMotion, muted, preview, 
         </div>
         <div className="controls">
           <span>
-            {i + 1}/{lines.length} · Space ▶
+            {i + 1}/{lines.length}
           </span>
+          <button
+            className="p-btn small gold"
+            onClick={(e) => {
+              e.stopPropagation();
+              next();
+            }}
+            title="Next (Space or Enter)"
+          >
+            Next ▶
+          </button>
           <button
             className="p-btn small"
             onClick={(e) => {

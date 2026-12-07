@@ -87,9 +87,6 @@ export function Overview({ ctx }: { ctx: WorkspaceCtx }) {
             <span className={`pill ${i.severity === 'error' ? 'err' : 'warn'}`}>{i.severity === 'error' ? 'Fix' : 'Review'}</span>
             <div>
               <a href={`#/project/${p.id}/${link(i.path)}`}>{i.message}</a>
-              <div>
-                <code>{i.path}</code>
-              </div>
             </div>
           </div>
         ))}

@@ -98,3 +98,5 @@ Legend: [ ] pending · [~] in progress · [x] done (evidence in `docs/QA_RECORD.
 - [x] ARC-00 Arcade screen + ARC-02 Yarn Grid (evidence: QA_RECORD 2026-12-08)
 - [ ] After Dec 9 (owner chose all): Food Rush, Garden Merge, Bug Squash, Tidy Up, Shop Stack; Daily Surprise, Daily Challenge, Trophies, Collection album. Device: laptop only.
 - [ ] Owner: list the parts of the app that are hard to understand or use (reported 2026-12-08)
+
+- [x] UX-01 first usability pass (QA_RECORD 2026-12-08); owner to point out any remaining confusing spots
