@@ -531,7 +531,7 @@ export const zChapterProgress = z.object({
 });
 export type ChapterProgress = z.infer<typeof zChapterProgress>;
 /** ARC-01: replayable arcade games unlocked after the finale. */
-export const ARCADE_GAMES = ['dog-dash', 'yarn-grid'] as const;
+export const ARCADE_GAMES = ['dog-dash', 'yarn-grid', 'food-rush', 'garden-merge', 'bug-squash', 'tidy-up', 'shop-stack'] as const;
 export type ArcadeGame = (typeof ARCADE_GAMES)[number];
 
 export const zProgress = z.object({

@@ -17,6 +17,11 @@ import { FinaleScreen } from './FinaleScreen.tsx';
 import { DogDash } from './DogDash.tsx';
 import { YarnGrid } from './YarnGrid.tsx';
 import { ArcadeHub } from './ArcadeHub.tsx';
+import { FoodRush } from './arcade/FoodRush.tsx';
+import { GardenMerge } from './arcade/GardenMerge.tsx';
+import { BugSquash } from './arcade/BugSquash.tsx';
+import { TidyUp } from './arcade/TidyUp.tsx';
+import { ShopStack } from './arcade/ShopStack.tsx';
 import '../styles/player.css';
 
 type Screen =
@@ -240,7 +245,8 @@ export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; m
             },
             onExit: () => setScreen({ s: 'arcade' }),
           };
-          return game === 'dog-dash' ? <DogDash {...common} /> : <YarnGrid {...common} />;
+          const Game = { 'dog-dash': DogDash, 'yarn-grid': YarnGrid, 'food-rush': FoodRush, 'garden-merge': GardenMerge, 'bug-squash': BugSquash, 'tidy-up': TidyUp, 'shop-stack': ShopStack }[game];
+          return <Game {...common} />;
         })()}
       {screen.s === 'intro' && (
         <DialogueScene

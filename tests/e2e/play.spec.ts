@@ -451,3 +451,33 @@ test('ARC-01: Dog Dash — unlocked after the finale, one-button play, game over
   await expect(page.getByRole('button', { name: /Yarn Grid/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('ARC-03…07: every arcade game opens, starts and returns to the arcade', async ({ page }) => {
+  const id = await projectId(page, DEMO);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`/#/preview/${id}/map`);
+  await page.getByRole('button', { name: /Arcade/ }).click();
+  for (const name of ['Food Rush', 'Bug Squash', 'Tidy Up']) {
+    await page.getByRole('button', { name: new RegExp(name) }).click();
+    await expect(page.locator('.dd-card')).toContainText(name);
+    await page.keyboard.press('Space');
+    await expect(page.locator('.dd-card')).toHaveCount(0);
+    await page.waitForTimeout(800);
+    await page.getByRole('button', { name: 'Back to the arcade' }).first().click();
+  }
+  // Garden Merge: a few slides always change the board and eventually merge
+  await page.getByRole('button', { name: /Garden Merge/ }).click();
+  for (let i = 0; i < 30; i++) await page.keyboard.press(['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp'][i % 4]);
+  await expect(page.getByTestId('gm-score')).not.toHaveText('Score 0');
+  await page.getByRole('button', { name: 'Back to the arcade' }).first().click();
+  // Shop Stack: the first box overlaps the base after a moment
+  await page.getByRole('button', { name: /Shop Stack/ }).click();
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(900);
+  await page.keyboard.press('Space');
+  await expect(page.getByTestId('ss-score')).not.toHaveText('Score 0');
+  await page.getByRole('button', { name: 'Back to the arcade' }).first().click();
+  await expect(page.getByRole('button', { name: /Shop Stack/ })).toBeVisible();
+  expect(errors).toEqual([]);
+});

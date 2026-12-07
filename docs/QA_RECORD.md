@@ -220,3 +220,7 @@ Plain-language labels (dashboard: ▶ Play the game / ✏️ Edit / 🧪 Test pl
 ## 2026-12-08 — UX-02 editor and player wording (round 2)
 
 No internal IDs in the editor (character lists, dropdowns, keys); page headings match the menu; Play/Test play links at the top of the sidebar; clicking a character scrolls to its editor; clearer greeting approval ("Real message …", guidance until it will appear, green confirmation when it will); "Preview" renamed "Test play" everywhere a person reads it; title screen has a visible sound on/off button (sound is off by default); dash renamed "Run faster with Shift". Checked in the owner's Chrome on the live app (characters, finale & greetings, settings, test tools, finale). 36/36 unit+API · 18/18 Chrome E2E (`E2E_SEED_JANY=1`).
+
+## 2026-12-08 — ARC-03…07 five more arcade games
+
+Food Rush (catch), Garden Merge (2048-style), Bug Squash (whack-a-mole), Tidy Up (sorting), Shop Stack (stacker), built on a shared arcade kit; every game has a start card, best score, game-over panel and keyboard + mouse/touch controls. Found and fixed in the owner's Chrome: the start key also dropped the first Shop Stack box (now ignored for 250 ms), colour emoji drawn faded (now always opaque), duplicate hearts. Typecheck clean · 40/40 unit+API (new rules tests for Garden Merge, Shop Stack, difficulty curves) · 19/19 Chrome E2E (`E2E_SEED_JANY=1`, new test opens and starts every game). Fun and difficulty not human-tested.

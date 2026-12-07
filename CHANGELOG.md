@@ -104,3 +104,6 @@ Rounded the third-person body contours, reshaped long hair and rebalanced the ha
 - No codes like "H01" or "(D01)" anywhere; menu names and page headings match; Play links at the top of the menu.
 - Greetings say exactly how to make them appear in the finale, and confirm when they will.
 - "Preview" is now called "Test play"; a Sound on/off button on the title screen.
+
+## 2026-12-08 — Five more arcade games (ARC-03…07)
+- Food Rush, Garden Merge, Bug Squash, Tidy Up and Shop Stack join Dog Dash and Yarn Grid in the 🕹️ Arcade: one game for every world.

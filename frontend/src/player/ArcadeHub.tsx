@@ -4,6 +4,11 @@ import type { ArcadeGame, Progress } from '../../../shared/schema.ts';
 export const ARCADE_INFO: Record<ArcadeGame, { icon: string; title: string; how: string }> = {
   'dog-dash': { icon: '🐶', title: 'Dog Dash', how: 'Tap or press Space to float up through the gaps. Collect pups on the way.' },
   'yarn-grid': { icon: '🧶', title: 'Yarn Grid', how: 'Drag yarn shapes onto the loom. Fill a row or column to clear it.' },
+  'food-rush': { icon: '🍕', title: 'Food Rush', how: 'Slide the tray to catch the dishes. Dodge the germs!' },
+  'garden-merge': { icon: '🌱', title: 'Garden Merge', how: 'Slide with the arrows. Two of the same plant grow into the next.' },
+  'bug-squash': { icon: '🐛', title: 'Bug Squash', how: 'Squash the bugs on the screens. Leave the ✅ working code alone.' },
+  'tidy-up': { icon: '🧺', title: 'Tidy Up', how: 'Send clothes, dishes and toys to the right place before they land.' },
+  'shop-stack': { icon: '📦', title: 'Shop Stack', how: 'Drop the sliding box on the tower. Perfect drops score more.' },
 };
 
 export function ArcadeHub({ progress, onPlay, onExit }: { progress: Progress; onPlay: (g: ArcadeGame) => void; onExit: () => void }) {
