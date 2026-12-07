@@ -208,3 +208,7 @@ Combined working tree (World 1 visual trial, chapter schema/rules, migration 005
 ## 2026-12-08 — ARC-01 Dog Dash (arcade bonus game)
 
 Endless one-button game unlocked on the map after the finale has been seen (always in Preview). Best score kept server-side per player (`POST …/progress/:player/arcade`, keeps the max; PATCH cannot set it). Typecheck clean · build passed · 33/33 unit+API (new ARC-01 test: best kept, bad game/score rejected, preview separate) · 18/18 Chrome E2E with `E2E_SEED_JANY=1` (new ARC-01 test: locked in Play before the finale, start, game over, score saved, instant retry, back to map). Screenshots of ready/run inspected. Difficulty and fun are **not** human-tested yet.
+
+## 2026-12-08 — ARC-00 Arcade screen + ARC-02 Yarn Grid
+
+The map's 🕹️ Arcade button (after the finale; always in Preview) opens one screen listing every game with its best score. Yarn Grid: 8×8 block-placement puzzle, row/column clears, combos, cats cheer big clears, ends when nothing fits; mouse/touch drag or keyboard (1-3, arrows, Enter). Typecheck clean · build passed · 36/36 unit+API (new Yarn Grid rule tests) · 18/18 Chrome E2E with `E2E_SEED_JANY=1` (ARC-01 test now also opens the Arcade and places a Yarn Grid shape by keyboard). Screenshots inspected. Fun and difficulty not human-tested.

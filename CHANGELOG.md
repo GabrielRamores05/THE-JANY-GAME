@@ -90,3 +90,7 @@ Rounded the third-person body contours, reshaped long hair and rebalanced the ha
 
 ## 2026-12-08 — Dog Dash (ARC-01)
 - New bonus game unlocked after the finale: a dog floats on birthday balloons; tap or Space to rise, pass gates, grab treats, and a pup from the cast joins every 5 gates. Short rounds, instant retry, best score saved. Choose which dog flies. Also in Preview → Test tools.
+
+## 2026-12-08 — Arcade screen and Yarn Grid (ARC-00, ARC-02)
+- One 🕹️ Arcade screen on the map lists the bonus games with best scores.
+- Yarn Grid: drag yarn shapes onto a loom, fill rows/columns to clear them, build combos; the cats cheer big clears.

@@ -419,8 +419,8 @@ export function DogDash({ project, best, muted, reducedMotion, onScore, onExit }
         <button className="icon-btn" title="Pause (Esc)" onClick={() => phase === 'run' && setPaused(true)}>
           ⏸️
         </button>
-        <button className="icon-btn" title="Back to map" onClick={onExit}>
-          🗺️
+        <button className="icon-btn" title="Back to the arcade" aria-label="Back to the arcade" onClick={onExit}>
+          🕹️
         </button>
       </div>
       {phase === 'ready' && (
@@ -454,7 +454,7 @@ export function DogDash({ project, best, muted, reducedMotion, onScore, onExit }
                 Play again
               </button>
               <button className="p-btn" onClick={onExit}>
-                Back to map
+                Back to the arcade
               </button>
             </div>
             <p className="small">Space or tap also plays again.</p>
@@ -470,7 +470,7 @@ export function DogDash({ project, best, muted, reducedMotion, onScore, onExit }
                 Resume
               </button>
               <button className="p-btn" onClick={onExit}>
-                Back to map
+                Back to the arcade
               </button>
             </div>
           </div>

@@ -861,3 +861,16 @@ img.hero-figure {
 @keyframes dd-pulse { 50% { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .dd-go { animation: none; } }
 .arcade-btn { margin-left: auto; margin-right: 1cqw; }
+
+/* ARC-00 Arcade hub, ARC-02 Yarn Grid */
+.arcade-hub { background: linear-gradient(180deg, #6b4fd8 0%, #b48cff 60%, #ffd3a8 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
+.arcade-title { font-size: 5.5cqw; margin: 0; text-shadow: 0 0.4cqw 0 #29213f; }
+.arcade-sub { font-size: 1.8cqw; margin: 0.4cqw 0 2cqw; }
+.arcade-cards { display: flex; gap: 2.4cqw; }
+.arcade-card { width: 24cqw; display: flex; flex-direction: column; align-items: center; gap: 0.8cqw; padding: 2cqw; border-radius: 2cqw; background: #fff; color: #29213f; border: 0.35cqw solid #29213f; box-shadow: 0 0.6cqw 0 #29213f; cursor: pointer; font: inherit; }
+.arcade-card:hover, .arcade-card:focus-visible { transform: translateY(-0.4cqw); }
+.arcade-card b { font-size: 2.6cqw; }
+.ac-icon { font-size: 6cqw; line-height: 1; }
+.ac-how { font-size: 1.4cqw; text-align: center; min-height: 4cqw; }
+.ac-best { font-size: 1.6cqw; font-weight: 800; }
+.yarngrid { background: #ffe1ec; }

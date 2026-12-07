@@ -94,3 +94,7 @@ Legend: [ ] pending · [~] in progress · [x] done (evidence in `docs/QA_RECORD.
 - [ ] Owner plays Dog Dash and tunes difficulty (gap/speed in `frontend/src/player/DogDash.tsx`: `gapFor`, `speedFor`)
 - [ ] Laptop install + rehearsal (docs/INSTALL_AND_TRANSFER.md) — before Dec 9
 - [ ] After Dec 9: more arcade games (e.g. Yarn Grid, Food Rush); decide on the paused mystery redesign
+
+- [x] ARC-00 Arcade screen + ARC-02 Yarn Grid (evidence: QA_RECORD 2026-12-08)
+- [ ] After Dec 9 (owner chose all): Food Rush, Garden Merge, Bug Squash, Tidy Up, Shop Stack; Daily Surprise, Daily Challenge, Trophies, Collection album. Device: laptop only.
+- [ ] Owner: list the parts of the app that are hard to understand or use (reported 2026-12-08)

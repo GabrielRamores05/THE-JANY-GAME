@@ -423,10 +423,11 @@ test('ARC-01: Dog Dash — unlocked after the finale, one-button play, game over
   await page.goto(`/#/play/${id}`);
   await page.getByRole('button', { name: /Continue Adventure|Play Adventure/ }).click();
   await expect(page.locator('.map-node').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: /Dog Dash/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Arcade/ })).toHaveCount(0);
   // preview: always available from the map
   await page.request.delete(`/api/v1/projects/${id}/progress/preview`, O);
   await page.goto(`/#/preview/${id}/map`);
+  await page.getByRole('button', { name: /Arcade/ }).click();
   await page.getByRole('button', { name: /Dog Dash/ }).click();
   await expect(page.locator('.dd-card')).toContainText('Tap to start');
   await page.keyboard.press('Space'); // start; with no more taps the dog drifts down and lands
@@ -438,7 +439,15 @@ test('ARC-01: Dog Dash — unlocked after the finale, one-button play, game over
   await page.keyboard.press('Space');
   await expect(page.getByRole('alertdialog', { name: 'Game over' })).toHaveCount(0);
   await expect(page.getByRole('alertdialog', { name: 'Game over' })).toBeVisible({ timeout: 8000 });
-  await page.getByRole('button', { name: 'Back to map' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Back to the arcade' }).click();
   await expect(page.getByRole('button', { name: /Dog Dash/ })).toBeVisible();
+  // ARC-02 Yarn Grid: keyboard placement (pick shape 1, place at the cursor) scores points
+  await page.getByRole('button', { name: /Yarn Grid/ }).click();
+  await expect(page.getByTestId('yg-score')).toHaveText('Score 0');
+  await page.keyboard.press('1');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('yg-score')).not.toHaveText('Score 0');
+  await page.getByRole('button', { name: 'Back to the arcade' }).click();
+  await expect(page.getByRole('button', { name: /Yarn Grid/ })).toBeVisible();
   expect(errors).toEqual([]);
 });

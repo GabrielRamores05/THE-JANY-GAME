@@ -49,8 +49,8 @@ export function MapScreen({ project, progress, onWorld, onFinale, onArcade, onMe
           🏠
         </button>
         {onArcade && (
-          <button className="p-btn gold small arcade-btn" onClick={onArcade} title="Endless bonus game — beat your best score">
-            🐶 Dog Dash{progress.arcadeBest['dog-dash'] ? ` · 🏆 ${progress.arcadeBest['dog-dash']}` : ''}
+          <button className="p-btn gold small arcade-btn" onClick={onArcade} title="Bonus games — beat your best score">
+            🕹️ Arcade
           </button>
         )}
         <button className="icon-btn" title={progress.muted ? 'Sound on' : 'Mute'} onClick={onToggleMute}>

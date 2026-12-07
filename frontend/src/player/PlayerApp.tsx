@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { soundTest } from '../../../engine/src/sfx.ts';
 import { BRAND, brandText } from '../../../shared/brand.ts';
-import { PLAYER_IDS, type Progress, type Project, type World } from '../../../shared/schema.ts';
+import { PLAYER_IDS, type ArcadeGame, type Progress, type Project, type World } from '../../../shared/schema.ts';
 import { isFinaleUnlocked } from '../../../shared/progress.ts';
 import { orderedWorlds } from '../../../shared/validate.ts';
 import { api, assetUrl, ApiError } from '../api/client.ts';
@@ -15,6 +15,8 @@ import { WorldStage } from './WorldStage.tsx';
 import { MapScreen } from './MapScreen.tsx';
 import { FinaleScreen } from './FinaleScreen.tsx';
 import { DogDash } from './DogDash.tsx';
+import { YarnGrid } from './YarnGrid.tsx';
+import { ArcadeHub } from './ArcadeHub.tsx';
 import '../styles/player.css';
 
 type Screen =
@@ -29,7 +31,8 @@ type Screen =
   | { s: 'outro'; world: World }
   | { s: 'map' }
   | { s: 'finale' }
-  | { s: 'arcade' };
+  | { s: 'arcade' }
+  | { s: 'arcade-game'; game: ArcadeGame };
 
 /** jump (preview only): ['world', worldId] | ['finale'] | ['map'] — deep links for testing, e.g. #/preview/<id>/world/<worldId> */
 export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; mode: 'play' | 'preview'; jump?: string[] }) {
@@ -215,23 +218,27 @@ export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; m
           onToggleMute={() => patch({ muted: !progress.muted })}
         />
       )}
-      {screen.s === 'arcade' && (
-        <DogDash
-          key={'a' + nonce}
-          project={project}
-          best={progress.arcadeBest['dog-dash'] ?? 0}
-          muted={settings.muted}
-          reducedMotion={settings.reducedMotion}
-          onScore={async (score) => {
-            try {
-              setProgress(await api.arcadeScore(projectId, player, 'dog-dash', score));
-            } catch (e) {
-              setSaveError(e instanceof ApiError ? e.message : 'Score could not be saved.');
-            }
-          }}
-          onExit={() => setScreen({ s: 'map' })}
-        />
-      )}
+      {screen.s === 'arcade' && <ArcadeHub progress={progress} onPlay={(game) => setScreen({ s: 'arcade-game', game })} onExit={() => setScreen({ s: 'map' })} />}
+      {screen.s === 'arcade-game' &&
+        (() => {
+          const game = screen.game;
+          const common = {
+            key: game + nonce,
+            project,
+            best: progress.arcadeBest[game] ?? 0,
+            muted: settings.muted,
+            reducedMotion: settings.reducedMotion,
+            onScore: async (score: number) => {
+              try {
+                setProgress(await api.arcadeScore(projectId, player, game, score));
+              } catch (e) {
+                setSaveError(e instanceof ApiError ? e.message : 'Score could not be saved.');
+              }
+            },
+            onExit: () => setScreen({ s: 'arcade' }),
+          };
+          return game === 'dog-dash' ? <DogDash {...common} /> : <YarnGrid {...common} />;
+        })()}
       {screen.s === 'intro' && (
         <DialogueScene
           project={project}
@@ -506,7 +513,7 @@ function TestTools(props: {
           📜 Prologue
         </button>
         <button className="p-btn small" onClick={() => props.go({ s: 'arcade' })}>
-          🐶 Dog Dash
+          🕹️ Arcade
         </button>
         <button className="p-btn small" onClick={() => props.go({ s: 'map' })}>
           🗺️ Map
