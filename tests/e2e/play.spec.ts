@@ -411,3 +411,34 @@ test('DEV-009: backup via the UI, change data, restore via the UI → change und
   const backups = await (await page.request.get('/api/v1/backups')).json();
   expect(backups.some((b: { name: string }) => b.name.endsWith('before-restore'))).toBe(true);
 });
+
+test('ARC-01: Dog Dash — unlocked after the finale, one-button play, game over, best score saved', async ({ page }) => {
+  const id = await projectId(page, DEMO);
+  const O = { headers: { origin: 'http://127.0.0.1:4299' } };
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  // real player: locked until the finale has been seen
+  await page.request.delete(`/api/v1/projects/${id}/progress/player`, O);
+  await page.request.patch(`/api/v1/projects/${id}/progress/player`, { ...O, data: { prologueDone: true } });
+  await page.goto(`/#/play/${id}`);
+  await page.getByRole('button', { name: /Continue Adventure|Play Adventure/ }).click();
+  await expect(page.locator('.map-node').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /Dog Dash/ })).toHaveCount(0);
+  // preview: always available from the map
+  await page.request.delete(`/api/v1/projects/${id}/progress/preview`, O);
+  await page.goto(`/#/preview/${id}/map`);
+  await page.getByRole('button', { name: /Dog Dash/ }).click();
+  await expect(page.locator('.dd-card')).toContainText('Tap to start');
+  await page.keyboard.press('Space'); // start; with no more taps the dog drifts down and lands
+  await expect(page.getByRole('alertdialog', { name: 'Game over' })).toBeVisible({ timeout: 8000 });
+  await expect(page.getByTestId('dd-final')).toHaveText('0');
+  await expect.poll(async () => (await (await page.request.get(`/api/v1/projects/${id}/progress/preview`)).json()).arcadeBest['dog-dash']).toBe(0);
+  // instant retry with the same button, then back to the map
+  await page.waitForTimeout(700);
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('alertdialog', { name: 'Game over' })).toHaveCount(0);
+  await expect(page.getByRole('alertdialog', { name: 'Game over' })).toBeVisible({ timeout: 8000 });
+  await page.getByRole('button', { name: 'Back to map' }).click();
+  await expect(page.getByRole('button', { name: /Dog Dash/ })).toBeVisible();
+  expect(errors).toEqual([]);
+});

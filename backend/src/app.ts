@@ -125,6 +125,9 @@ export async function buildApp(opts: AppOptions = {}): Promise<{ app: FastifyIns
   app.patch<{ Params: { id: string; player: string } }>('/api/v1/projects/:id/progress/:player', async (req) =>
     P().updateProgress(req.params.id, player(req.params.player), req.body),
   );
+  app.post<{ Params: { id: string; player: string } }>('/api/v1/projects/:id/progress/:player/arcade', async (req) =>
+    P().arcadeScore(req.params.id, player(req.params.player), req.body),
+  );
   app.post<{ Params: { id: string; player: string } }>('/api/v1/projects/:id/progress/:player/chapter', async (req) =>
     P().chapterAction(req.params.id, player(req.params.player), req.body),
   );

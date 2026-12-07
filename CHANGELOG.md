@@ -87,3 +87,6 @@ World 1 harbor refinement adds cottages, a beacon, a sailboat, water reflections
 Refined human avatar faces in the third-person trial with a shaped jaw, dimensional nose and ears, eyelids, blinking, brows and a swept hairline.
 
 Rounded the third-person body contours, reshaped long hair and rebalanced the harbor palette. Added optional facial proportions to the appearance contract.
+
+## 2026-12-08 — Dog Dash (ARC-01)
+- New bonus game unlocked after the finale: a dog floats on birthday balloons; tap or Space to rise, pass gates, grab treats, and a pup from the cast joins every 5 gates. Short rounds, instant retry, best score saved. Choose which dog flies. Also in Preview → Test tools.

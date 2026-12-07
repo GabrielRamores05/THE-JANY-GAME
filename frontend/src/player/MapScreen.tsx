@@ -9,12 +9,14 @@ type Props = {
   progress: Progress;
   onWorld: (worldId: string) => void;
   onFinale: () => void;
+  /** ARC-01: present once the finale has been seen (always in preview). */
+  onArcade?: () => void;
   onMenu: () => void;
   onToggleMute: () => void;
 };
 
 /** World map (VIS-11): seven worlds along a winding path, locked/unlocked/completed, collected keys. */
-export function MapScreen({ project, progress, onWorld, onFinale, onMenu, onToggleMute }: Props) {
+export function MapScreen({ project, progress, onWorld, onFinale, onArcade, onMenu, onToggleMute }: Props) {
   const worlds = orderedWorlds(project);
   const n = worlds.length + 1;
   const pos = (i: number) => {
@@ -46,6 +48,11 @@ export function MapScreen({ project, progress, onWorld, onFinale, onMenu, onTogg
         <button className="icon-btn" title="Menu" onClick={onMenu}>
           🏠
         </button>
+        {onArcade && (
+          <button className="p-btn gold small arcade-btn" onClick={onArcade} title="Endless bonus game — beat your best score">
+            🐶 Dog Dash{progress.arcadeBest['dog-dash'] ? ` · 🏆 ${progress.arcadeBest['dog-dash']}` : ''}
+          </button>
+        )}
         <button className="icon-btn" title={progress.muted ? 'Sound on' : 'Mute'} onClick={onToggleMute}>
           {progress.muted ? '🔇' : '🔊'}
         </button>

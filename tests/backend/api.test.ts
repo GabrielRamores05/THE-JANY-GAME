@@ -280,6 +280,22 @@ describe('robustness', () => {
   });
 });
 
+describe('ARC-01 arcade best score', () => {
+  it('keeps the best score per player and rejects unknown games or bad scores', async () => {
+    const demo = await importDemo();
+    const url = `/api/v1/projects/${demo.id}/progress/player/arcade`;
+    expect((await req('POST', url, { game: 'dog-dash', score: 12 })).json().arcadeBest).toEqual({ 'dog-dash': 12 });
+    expect((await req('POST', url, { game: 'dog-dash', score: 5 })).json().arcadeBest).toEqual({ 'dog-dash': 12 });
+    expect((await req('POST', url, { game: 'dog-dash', score: 20 })).json().arcadeBest).toEqual({ 'dog-dash': 20 });
+    expect((await req('POST', url, { game: 'other', score: 1 })).statusCode).toBe(422);
+    expect((await req('POST', url, { game: 'dog-dash', score: -1 })).statusCode).toBe(422);
+    expect((await req('POST', url, { game: 'dog-dash', score: 1.5 })).statusCode).toBe(422);
+    // preview score is separate; progress PATCH cannot forge a best score
+    expect((await req('GET', `/api/v1/projects/${demo.id}/progress/preview`)).json().arcadeBest).toEqual({});
+    expect((await req('PATCH', `/api/v1/projects/${demo.id}/progress/player`, { arcadeBest: { 'dog-dash': 999 } })).statusCode).toBe(422);
+  });
+});
+
 describe('TST-01 preview test progress', () => {
   it('preview may complete a world out of order; the real player may not', async () => {
     const demo = await importDemo();

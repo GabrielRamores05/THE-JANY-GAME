@@ -14,6 +14,7 @@ import { DialogueScene } from './DialogueScene.tsx';
 import { WorldStage } from './WorldStage.tsx';
 import { MapScreen } from './MapScreen.tsx';
 import { FinaleScreen } from './FinaleScreen.tsx';
+import { DogDash } from './DogDash.tsx';
 import '../styles/player.css';
 
 type Screen =
@@ -27,7 +28,8 @@ type Screen =
   | { s: 'reward'; world: World }
   | { s: 'outro'; world: World }
   | { s: 'map' }
-  | { s: 'finale' };
+  | { s: 'finale' }
+  | { s: 'arcade' };
 
 /** jump (preview only): ['world', worldId] | ['finale'] | ['map'] — deep links for testing, e.g. #/preview/<id>/world/<worldId> */
 export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; mode: 'play' | 'preview'; jump?: string[] }) {
@@ -203,7 +205,32 @@ export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; m
         <WorldStage key={'t' + nonce} project={project} world={tutorialWorld} settings={settings} tutorial onComplete={finishPrologue} onExit={finishPrologue} onSettings={patch} />
       )}
       {screen.s === 'map' && (
-        <MapScreen project={project} progress={progress} onWorld={enterWorld} onFinale={() => setScreen({ s: 'finale' })} onMenu={() => setScreen({ s: 'title' })} onToggleMute={() => patch({ muted: !progress.muted })} />
+        <MapScreen
+          project={project}
+          progress={progress}
+          onWorld={enterWorld}
+          onFinale={() => setScreen({ s: 'finale' })}
+          onArcade={progress.finaleSeen || mode === 'preview' ? () => setScreen({ s: 'arcade' }) : undefined}
+          onMenu={() => setScreen({ s: 'title' })}
+          onToggleMute={() => patch({ muted: !progress.muted })}
+        />
+      )}
+      {screen.s === 'arcade' && (
+        <DogDash
+          key={'a' + nonce}
+          project={project}
+          best={progress.arcadeBest['dog-dash'] ?? 0}
+          muted={settings.muted}
+          reducedMotion={settings.reducedMotion}
+          onScore={async (score) => {
+            try {
+              setProgress(await api.arcadeScore(projectId, player, 'dog-dash', score));
+            } catch (e) {
+              setSaveError(e instanceof ApiError ? e.message : 'Score could not be saved.');
+            }
+          }}
+          onExit={() => setScreen({ s: 'map' })}
+        />
       )}
       {screen.s === 'intro' && (
         <DialogueScene
@@ -477,6 +504,9 @@ function TestTools(props: {
         </button>
         <button className="p-btn small" onClick={() => props.go({ s: 'prologue' })}>
           📜 Prologue
+        </button>
+        <button className="p-btn small" onClick={() => props.go({ s: 'arcade' })}>
+          🐶 Dog Dash
         </button>
         <button className="p-btn small" onClick={() => props.go({ s: 'map' })}>
           🗺️ Map

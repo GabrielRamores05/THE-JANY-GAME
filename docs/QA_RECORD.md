@@ -204,3 +204,7 @@ Typecheck, build and 32 unit/backend tests passed. All 17 Chrome tests passed du
 ## 2026-12-08 — Checkpoint: World 1 third-person trial + dormant chapter foundation
 
 Combined working tree (World 1 visual trial, chapter schema/rules, migration 005, chapter progress endpoint; no world has a chapter configured, so play is unchanged). Updated the health test to expect migration 5. Typecheck clean · build passed · 32/32 unit+API · 17/17 Chrome E2E with `E2E_SEED_JANY=1` (incl. private seven-world route to the finale). Chapter player UI, chapter content and chapter tests are not built; no human playtest claimed.
+
+## 2026-12-08 — ARC-01 Dog Dash (arcade bonus game)
+
+Endless one-button game unlocked on the map after the finale has been seen (always in Preview). Best score kept server-side per player (`POST …/progress/:player/arcade`, keeps the max; PATCH cannot set it). Typecheck clean · build passed · 33/33 unit+API (new ARC-01 test: best kept, bad game/score rejected, preview separate) · 18/18 Chrome E2E with `E2E_SEED_JANY=1` (new ARC-01 test: locked in Play before the finale, start, game over, score saved, instant retry, back to map). Screenshots of ready/run inspected. Difficulty and fun are **not** human-tested yet.

@@ -109,3 +109,5 @@ For the third-person trial, keep the title visible and let the player expand the
 World 1’s human avatar face uses the existing appearance settings and the existing full-body scale. Blinking respects reduced motion.
 
 The third-person renderer reads optional jaw width, eye tilt and smile from character appearance. Existing characters use defaults.
+
+| ARC-01 | 2026-12-08: replay value comes from an Arcade unlocked after the finale (Dog Dash first). Short rounds, instant retry, personal best; no streaks, timers that punish absence, fake rewards or ads. The college mystery redesign is paused until after Dec 9 | Owner wants a game Jany keeps playing; Dec 9 presentation must stay safe |

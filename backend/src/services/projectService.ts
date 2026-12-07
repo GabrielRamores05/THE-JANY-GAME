@@ -19,6 +19,7 @@ import {
   zId,
   zProfile,
   zProgress,
+  ARCADE_GAMES,
   zProjectMeta,
   zReward,
   zScene,
@@ -315,6 +316,17 @@ export class ProjectService {
     return tx(this.repo.db, () => {
       const cur = this.repo.getProgress(id, player);
       return this.repo.putProgress(id, player, zProgress.parse({ ...cur, ...allowed }));
+    });
+  }
+
+  /** ARC-01: record an arcade score; the server keeps the best. */
+  arcadeScore(id: string, player: string, body: unknown): Progress {
+    this.get(id);
+    const { game, score } = z.object({ game: z.enum(ARCADE_GAMES), score: z.number().int().min(0).max(1_000_000) }).strict().parse(body);
+    return tx(this.repo.db, () => {
+      const cur = this.repo.getProgress(id, player);
+      if ((cur.arcadeBest[game] ?? -1) >= score) return cur;
+      return this.repo.putProgress(id, player, { ...cur, arcadeBest: { ...cur.arcadeBest, [game]: score } });
     });
   }
 

@@ -530,6 +530,10 @@ export const zChapterProgress = z.object({
   bestScore: z.number().int().min(0).max(100000).nullable().default(null),
 });
 export type ChapterProgress = z.infer<typeof zChapterProgress>;
+/** ARC-01: replayable arcade games unlocked after the finale. */
+export const ARCADE_GAMES = ['dog-dash'] as const;
+export type ArcadeGame = (typeof ARCADE_GAMES)[number];
+
 export const zProgress = z.object({
   prologueDone: z.boolean().default(false),
   completedWorldIds: z.array(zId).default([]),
@@ -543,6 +547,8 @@ export const zProgress = z.object({
   textSize: z.enum(['normal', 'large', 'xlarge']).default('normal'),
   /** Optional cinematic chapter state, keyed by world ID. Legacy worlds need no entry. */
   chapters: z.record(zId, zChapterProgress).default({}),
+  /** ARC-01: best score per arcade game (unlocked after the finale). */
+  arcadeBest: z.partialRecord(z.enum(ARCADE_GAMES), z.number().int().min(0).max(1_000_000)).default({}),
   updatedAt: z.string().default(''),
 });
 export type Progress = z.infer<typeof zProgress>;

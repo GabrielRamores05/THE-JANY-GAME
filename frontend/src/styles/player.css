@@ -847,3 +847,17 @@ img.hero-figure {
   color: #ffdc96;
   text-shadow: 0 0.2cqw 0 #29213f;
 }
+
+/* ARC-01 Dog Dash */
+.dogdash { background: #5fc7ff; }
+.dogdash-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+.dd-card { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); width: 46cqw; padding: 2cqw 2.6cqw; border-radius: 2cqw; background: rgba(255, 255, 255, 0.94); border: 0.35cqw solid #29213f; box-shadow: 0 0.6cqw 0 #29213f; text-align: center; color: #29213f; cursor: pointer; }
+.dd-card h2 { margin: 0 0 0.8cqw; font-size: 4cqw; }
+.dd-card p { font-size: 1.6cqw; margin: 0.6cqw 0; }
+.dd-pick { display: flex; align-items: center; justify-content: center; gap: 1.2cqw; font-size: 2cqw; font-weight: 800; }
+.dd-go { font-weight: 900; color: #ff5c8a; animation: dd-pulse 1s ease-in-out infinite; }
+.dd-best { color: #e0a000; }
+.dd-final { font-size: 2.2cqw; }
+@keyframes dd-pulse { 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .dd-go { animation: none; } }
+.arcade-btn { margin-left: auto; margin-right: 1cqw; }

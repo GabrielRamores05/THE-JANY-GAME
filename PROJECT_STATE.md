@@ -26,3 +26,5 @@ World 1’s current local preview includes a harbor, a revised walking avatar, a
 The World 1 face refinement is available in the local preview for owner review.
 
 The World 1 preview now uses optional per-character facial proportions from the local project.
+
+**2026-12-08:** Checkpoint committed and pushed (`f0a3b95`, 32/32 + 17/17). New **Dog Dash** bonus game (ARC-01): unlocked on the map after the finale, best score saved; 33/33 unit+API, 18/18 Chrome. The college mystery redesign (Kilo plan, chapter backend dormant) is paused until after Dec 9. **Next:** laptop install + rehearsal, owner plays Dog Dash.

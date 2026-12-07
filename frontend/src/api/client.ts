@@ -1,5 +1,5 @@
 /** Typed client for the local GIFTQUEST API (same origin). */
-import type { Asset, Issue, Progress, Project, ProjectSummary } from '../../../shared/schema.ts';
+import type { ArcadeGame, Asset, Issue, Progress, Project, ProjectSummary } from '../../../shared/schema.ts';
 import { BRAND } from '../../../shared/brand.ts';
 
 export class ApiError extends Error {
@@ -70,6 +70,7 @@ export const api = {
   progress: (id: string, player: string) => call<Progress>('GET', `/projects/${id}/progress/${player}`),
   patchProgress: (id: string, player: string, patch: Partial<Progress>) => call<Progress>('PATCH', `/projects/${id}/progress/${player}`, patch),
   completeWorld: (id: string, player: string, worldId: string) => call<Progress>('POST', `/projects/${id}/progress/${player}/complete`, { worldId }),
+  arcadeScore: (id: string, player: string, game: ArcadeGame, score: number) => call<Progress>('POST', `/projects/${id}/progress/${player}/arcade`, { game, score }),
   resetProgress: (id: string, player: string) => call<Progress>('DELETE', `/projects/${id}/progress/${player}`),
   importPackage: (file: File) => {
     const fd = new FormData();
