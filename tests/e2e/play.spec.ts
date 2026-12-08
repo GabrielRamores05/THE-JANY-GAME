@@ -428,7 +428,7 @@ test('ARC-01: Dog Dash — unlocked after the finale, one-button play, game over
   await page.request.delete(`/api/v1/projects/${id}/progress/preview`, O);
   await page.goto(`/#/preview/${id}/map`);
   await page.getByRole('button', { name: /Arcade/ }).click();
-  await page.getByRole('button', { name: /Dog Dash/ }).click();
+  await page.locator('.arcade-card', { hasText: 'Dog Dash' }).click();
   await expect(page.locator('.dd-card')).toContainText('Tap to start');
   await page.keyboard.press('Space'); // start; with no more taps the dog drifts down and lands
   await expect(page.getByRole('alertdialog', { name: 'Game over' })).toBeVisible({ timeout: 8000 });
@@ -440,15 +440,15 @@ test('ARC-01: Dog Dash — unlocked after the finale, one-button play, game over
   await expect(page.getByRole('alertdialog', { name: 'Game over' })).toHaveCount(0);
   await expect(page.getByRole('alertdialog', { name: 'Game over' })).toBeVisible({ timeout: 8000 });
   await page.getByRole('alertdialog').getByRole('button', { name: 'Back to the arcade' }).click();
-  await expect(page.getByRole('button', { name: /Dog Dash/ })).toBeVisible();
+  await expect(page.locator('.arcade-card', { hasText: 'Dog Dash' })).toBeVisible();
   // ARC-02 Yarn Grid: keyboard placement (pick shape 1, place at the cursor) scores points
-  await page.getByRole('button', { name: /Yarn Grid/ }).click();
+  await page.locator('.arcade-card', { hasText: 'Yarn Grid' }).click();
   await expect(page.getByTestId('yg-score')).toHaveText('Score 0');
   await page.keyboard.press('1');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('yg-score')).not.toHaveText('Score 0');
   await page.getByRole('button', { name: 'Back to the arcade' }).click();
-  await expect(page.getByRole('button', { name: /Yarn Grid/ })).toBeVisible();
+  await expect(page.locator('.arcade-card', { hasText: 'Yarn Grid' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -467,17 +467,45 @@ test('ARC-03…07: every arcade game opens, starts and returns to the arcade', a
     await page.getByRole('button', { name: 'Back to the arcade' }).first().click();
   }
   // Garden Merge: a few slides always change the board and eventually merge
-  await page.getByRole('button', { name: /Garden Merge/ }).click();
+  await page.locator('.arcade-card', { hasText: 'Garden Merge' }).click();
   for (let i = 0; i < 30; i++) await page.keyboard.press(['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp'][i % 4]);
   await expect(page.getByTestId('gm-score')).not.toHaveText('Score 0');
   await page.getByRole('button', { name: 'Back to the arcade' }).first().click();
   // Shop Stack: the first box overlaps the base after a moment
-  await page.getByRole('button', { name: /Shop Stack/ }).click();
+  await page.locator('.arcade-card', { hasText: 'Shop Stack' }).click();
   await page.keyboard.press('Space');
   await page.waitForTimeout(900);
   await page.keyboard.press('Space');
   await expect(page.getByTestId('ss-score')).not.toHaveText('Score 0');
   await page.getByRole('button', { name: 'Back to the arcade' }).first().click();
-  await expect(page.getByRole('button', { name: /Shop Stack/ })).toBeVisible();
+  await expect(page.locator('.arcade-card', { hasText: 'Shop Stack' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('DAY-01…04: daily challenge, trophies, album and a daily surprise written in the editor', async ({ page }) => {
+  const id = await projectId(page, DEMO);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  // write a surprise that opens today
+  await page.goto(`/#/project/${id}/surprises`);
+  await page.locator('input[type=date]').fill(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10));
+  await page.getByRole('button', { name: '+ Add a message' }).click();
+  await page.locator('textarea').last().fill('A little note for today.');
+  await page.getByRole('checkbox', { name: /Ready/ }).last().check();
+  await page.getByRole('button', { name: 'Save surprises' }).click();
+  await expect(page.getByRole('button', { name: 'Save surprises' })).toBeDisabled();
+  await expect(page.getByText('(today)').first()).toBeVisible();
+  // the game: surprise on the map, challenge + trophies + album in the arcade
+  await page.goto(`/#/preview/${id}/map`);
+  await page.getByRole('button', { name: /Today's surprise/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Daily surprise' })).toContainText('A little note for today.');
+  await page.getByRole('dialog', { name: 'Daily surprise' }).getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: /Arcade/ }).click();
+  await expect(page.getByTestId('daily-banner')).toContainText("Today's challenge");
+  await page.getByRole('button', { name: /Trophies/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Trophies' })).toContainText('Tried them all');
+  await page.getByRole('dialog', { name: 'Trophies' }).getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: /Album/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Album' })).toBeVisible();
   expect(errors).toEqual([]);
 });

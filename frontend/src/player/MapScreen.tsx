@@ -11,12 +11,15 @@ type Props = {
   onFinale: () => void;
   /** ARC-01: present once the finale has been seen (always in preview). */
   onArcade?: () => void;
+  /** DAY-01: present when a daily surprise is available. */
+  onSurprise?: () => void;
+  surpriseNew?: boolean;
   onMenu: () => void;
   onToggleMute: () => void;
 };
 
 /** World map (VIS-11): seven worlds along a winding path, locked/unlocked/completed, collected keys. */
-export function MapScreen({ project, progress, onWorld, onFinale, onArcade, onMenu, onToggleMute }: Props) {
+export function MapScreen({ project, progress, onWorld, onFinale, onArcade, onSurprise, surpriseNew, onMenu, onToggleMute }: Props) {
   const worlds = orderedWorlds(project);
   const n = worlds.length + 1;
   const pos = (i: number) => {
@@ -89,6 +92,11 @@ export function MapScreen({ project, progress, onWorld, onFinale, onArcade, onMe
           </button>
         );
       })()}
+      {onSurprise && (
+        <button className="p-btn surprise-btn" onClick={onSurprise} title="A new message every day">
+          🎁 Today's surprise{surpriseNew && <span className="new-dot">NEW</span>}
+        </button>
+      )}
       {onArcade && (
         <button className="p-btn gold arcade-btn" onClick={onArcade} title="Bonus games — beat your best score">
           🕹️ Arcade

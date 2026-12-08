@@ -879,3 +879,28 @@ img.hero-figure {
 .howto-goal { font-size: 1.9cqw; font-weight: 800; }
 .howto ul { list-style: none; padding: 0; margin: 1cqw 0; display: grid; gap: 0.7cqw; font-size: 1.55cqw; }
 .howto .opts { justify-content: center; }
+
+/* DAY-01…04 */
+.daily-banner { margin: 0.4cqw 0 1cqw; padding: 0.6cqw 1.6cqw; border-radius: 99px; border: 0.3cqw solid #29213f; background: #fff3c4; color: #29213f; font: inherit; font-size: 1.4cqw; cursor: pointer; box-shadow: 0 0.4cqw 0 #29213f; }
+.daily-banner.done { background: #c9f0b0; }
+.arcade-card { position: relative; }
+.ac-today { position: absolute; top: -0.9cqw; right: -0.6cqw; background: #ffc93c; border: 0.25cqw solid #29213f; border-radius: 99px; padding: 0.1cqw 0.7cqw; font-size: 1.1cqw; font-weight: 900; }
+.arcade-hub .hud .p-btn.small { margin-left: 0.6cqw; }
+.arcade-panel { max-width: 80cqw; max-height: 48cqw; overflow: auto; }
+.trophy-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8cqw; margin: 1cqw 0; }
+.trophy { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0.6cqw; border-radius: 1cqw; background: #f1ecf8; opacity: 0.55; font-size: 1.1cqw; }
+.trophy.got { background: #fff3c4; opacity: 1; }
+.tr-icon { font-size: 2.6cqw; }
+.album-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.8cqw; margin: 1cqw 0; }
+.sticker { display: flex; flex-direction: column; align-items: center; font-size: 1cqw; }
+.sticker img, .st-q { width: 6cqw; height: 6cqw; border-radius: 50%; border: 0.25cqw solid #29213f; background: #fff; object-fit: cover; }
+.st-q { display: grid; place-items: center; font-size: 2.6cqw; font-weight: 900; color: #b8b0c8; background: #ece6f5; }
+.sticker:not(.got) small { color: #b8b0c8; }
+.toast.celebrate { top: 6cqw; bottom: auto; background: #ffc93c; color: #29213f; font-weight: 900; }
+.surprise-btn { position: absolute; left: 2cqw; bottom: 4.5cqw; z-index: 3; font-size: 2cqw; background: #ff5c8a; color: #fff; }
+.new-dot { margin-left: 0.8cqw; background: #fff; color: #ff5c8a; border-radius: 99px; padding: 0 0.6cqw; font-size: 1.2cqw; font-weight: 900; }
+.surprise { max-width: 56cqw; text-align: center; }
+.sp-head { font-size: 2.4cqw; font-weight: 900; }
+.sp-portrait { width: 9cqw; height: 9cqw; border-radius: 50%; border: 0.3cqw solid #29213f; margin: 0.8cqw auto 0; display: block; }
+.sp-text { font-size: 2cqw; line-height: 1.4; white-space: pre-wrap; }
+.sp-sign { font-style: italic; font-size: 1.6cqw; }

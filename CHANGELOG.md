@@ -107,3 +107,8 @@ Rounded the third-person body contours, reshaped long hair and rebalanced the ha
 
 ## 2026-12-08 — Five more arcade games (ARC-03…07)
 - Food Rush, Garden Merge, Bug Squash, Tidy Up and Shop Stack join Dog Dash and Yarn Grid in the 🕹️ Arcade: one game for every world.
+
+## 2026-12-08 — Everyday features (DAY-01…04)
+- 🎁 Today's surprise on the map after the finale: one new message a day, written under Creator → Daily surprises.
+- Daily challenge in the Arcade: one featured game a day with a target score.
+- Trophies and a sticker album of the cast, earned by playing.

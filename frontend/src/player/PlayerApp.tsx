@@ -17,6 +17,8 @@ import { FinaleScreen } from './FinaleScreen.tsx';
 import { DogDash } from './DogDash.tsx';
 import { YarnGrid } from './YarnGrid.tsx';
 import { ArcadeHub } from './ArcadeHub.tsx';
+import { SurpriseModal } from './SurpriseModal.tsx';
+import { localDate, unlockedStickers, unlockedSurprises } from '../../../shared/daily.ts';
 import { FoodRush } from './arcade/FoodRush.tsx';
 import { GardenMerge } from './arcade/GardenMerge.tsx';
 import { BugSquash } from './arcade/BugSquash.tsx';
@@ -49,6 +51,8 @@ export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; m
   const [nonce, setNonce] = useState(0); // remounts scenes when Test tools jump to the same kind of screen
   const [toolMsg, setToolMsg] = useState('');
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [celebrate, setCelebrate] = useState<string | null>(null);
+  const [surprise, setSurprise] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -158,6 +162,21 @@ export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; m
 
   return (
     <Shell mode={mode} textSize={progress.textSize} onTools={() => (setToolMsg(''), setMenu('tools'))}>
+      {celebrate && (
+        <div className="toast celebrate" role="status">
+          {celebrate}
+        </div>
+      )}
+      {surprise && (
+        <SurpriseModal
+          project={project}
+          preview={mode === 'preview'}
+          onClose={() => {
+            setSurprise(false);
+            patch({ surpriseSeenDate: localDate() });
+          }}
+        />
+      )}
       {saveError && (
         <div className="toast" style={{ top: '1cqw', bottom: 'auto', background: '#B3261E', color: '#fff' }} role="alert">
           {saveError}
@@ -222,11 +241,13 @@ export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; m
           onWorld={enterWorld}
           onFinale={() => setScreen({ s: 'finale' })}
           onArcade={progress.finaleSeen || mode === 'preview' ? () => setScreen({ s: 'arcade' }) : undefined}
+          onSurprise={(progress.finaleSeen || mode === 'preview') && unlockedSurprises(project, localDate(), mode === 'preview').length ? () => setSurprise(true) : undefined}
+          surpriseNew={progress.surpriseSeenDate !== localDate()}
           onMenu={() => setScreen({ s: 'title' })}
           onToggleMute={() => patch({ muted: !progress.muted })}
         />
       )}
-      {screen.s === 'arcade' && <ArcadeHub progress={progress} onPlay={(game) => setScreen({ s: 'arcade-game', game })} onExit={() => setScreen({ s: 'map' })} />}
+      {screen.s === 'arcade' && <ArcadeHub project={project} progress={progress} onPlay={(game) => setScreen({ s: 'arcade-game', game })} onExit={() => setScreen({ s: 'map' })} />}
       {screen.s === 'arcade-game' &&
         (() => {
           const game = screen.game;
@@ -238,7 +259,19 @@ export function PlayerApp({ projectId, mode, jump = [] }: { projectId: string; m
             reducedMotion: settings.reducedMotion,
             onScore: async (score: number) => {
               try {
-                setProgress(await api.arcadeScore(projectId, player, game, score));
+                const before = progress;
+                const next = await api.arcadeScore(projectId, player, game, score);
+                setProgress(next);
+                // DAY-02/03: celebrate today's challenge and the new album sticker
+                const had = unlockedStickers(project, before).length;
+                const now = unlockedStickers(project, next);
+                const msgs: string[] = [];
+                if (next.daily.done && !(before.daily.date === next.daily.date && before.daily.done)) msgs.push("⭐ Today's challenge complete!");
+                if (now.length > had) msgs.push(`📒 New sticker: ${now.slice(had).map((c) => c.name).join(', ')}!`);
+                if (msgs.length) {
+                  setCelebrate(msgs.join('  '));
+                  setTimeout(() => setCelebrate(null), 3500);
+                }
               } catch (e) {
                 setSaveError(e instanceof ApiError ? e.message : 'Score could not be saved.');
               }

@@ -111,3 +111,5 @@ World 1’s human avatar face uses the existing appearance settings and the exis
 The third-person renderer reads optional jaw width, eye tilt and smile from character appearance. Existing characters use defaults.
 
 | ARC-01 | 2026-12-08: replay value comes from an Arcade unlocked after the finale (Dog Dash first). Short rounds, instant retry, personal best; no streaks, timers that punish absence, fake rewards or ads. The college mystery redesign is paused until after Dec 9 | Owner wants a game Jany keeps playing; Dec 9 presentation must stay safe |
+
+| DAY-01…04 | 2026-12-08: everyday features are gentle: a daily message, one featured game, trophies and a sticker album. Missing a day costs nothing (no streak resets); unready or future messages never leave the server for the real player | Owner chose all four; healthy hooks only (ARC-01) |

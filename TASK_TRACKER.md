@@ -102,4 +102,5 @@ Legend: [ ] pending · [~] in progress · [x] done (evidence in `docs/QA_RECORD.
 - [x] UX-01 first usability pass (QA_RECORD 2026-12-08); owner to point out any remaining confusing spots
 
 - [x] ARC-03…07 Food Rush, Garden Merge, Bug Squash, Tidy Up, Shop Stack (QA_RECORD 2026-12-08)
-- [ ] Daily Surprise, Daily Challenge, Trophies, Collection album
+- [x] DAY-01…04 Daily Surprise, Daily Challenge, Trophies, Collection album (QA_RECORD 2026-12-08)
+- [ ] Owner: write the daily surprise messages (Creator → Daily surprises) and tick Ready

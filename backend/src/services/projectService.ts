@@ -31,6 +31,7 @@ import {
 } from '../../../shared/schema.ts';
 import { toPlayableSnapshot, validateProject } from '../../../shared/validate.ts';
 import { applyWorldCompletion, isWorldUnlocked } from '../../../shared/progress.ts';
+import { applyArcadeScore, localDate } from '../../../shared/daily.ts';
 import { chapterReadyForPuzzle, checkPuzzleAnswer, emptyChapterProgress } from '../../../shared/chapter.ts';
 import { blankProject, type NewProjectInput } from '../../../shared/templates.ts';
 
@@ -310,6 +311,7 @@ export class ProjectService {
         dashEnabled: z.boolean().optional(),
         textSize: z.enum(['normal', 'large', 'xlarge']).optional(),
         lastWorldId: zId.nullable().optional(),
+        surpriseSeenDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
       .strict()
       .parse(patch);
@@ -325,8 +327,7 @@ export class ProjectService {
     const { game, score } = z.object({ game: z.enum(ARCADE_GAMES), score: z.number().int().min(0).max(1_000_000) }).strict().parse(body);
     return tx(this.repo.db, () => {
       const cur = this.repo.getProgress(id, player);
-      if ((cur.arcadeBest[game] ?? -1) >= score) return cur;
-      return this.repo.putProgress(id, player, { ...cur, arcadeBest: { ...cur.arcadeBest, [game]: score } });
+      return this.repo.putProgress(id, player, applyArcadeScore(cur, game, score, localDate()));
     });
   }
 

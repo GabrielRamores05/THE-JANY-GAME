@@ -6,6 +6,7 @@ import { validateProject } from '../../../shared/validate.ts';
 import { api, ApiError } from '../api/client.ts';
 import { Overview } from './sections/Overview.tsx';
 import { GameSettings } from './sections/GameSettings.tsx';
+import { DailySection } from './sections/DailySection.tsx';
 import { DnaSection } from './sections/DnaSection.tsx';
 import { CharactersSection } from './sections/CharactersSection.tsx';
 import { StorySection } from './sections/StorySection.tsx';
@@ -35,6 +36,7 @@ const NAV = [
   { key: 'worlds', ico: '🗺️', label: 'Worlds & challenges' },
   { key: 'rewards', ico: '🔑', label: 'Keys (rewards)' },
   { key: 'finale', ico: '🏰', label: 'Finale & greetings' },
+  { key: 'surprises', ico: '🎁', label: 'Daily surprises' },
   { key: 'assets', ico: '🖼️', label: 'Photos & media' },
   { key: 'backup', ico: '🛟', label: 'Backup & copy' },
 ] as const;
@@ -115,6 +117,7 @@ export function Workspace({ projectId, section }: { projectId: string; section: 
     story: project.scenes.length,
     rewards: project.rewards.length,
     finale: project.greetings.length,
+    surprises: project.settings.daily.surprises.length,
     assets: project.assets.length,
   };
 
@@ -161,6 +164,7 @@ export function Workspace({ projectId, section }: { projectId: string; section: 
         <div className="page">
           {section === 'overview' && <Overview ctx={ctx} />}
           {section === 'settings' && <GameSettings ctx={ctx} />}
+          {section === 'surprises' && <DailySection ctx={ctx} />}
           {section === 'dna' && <DnaSection ctx={ctx} />}
           {section === 'characters' && <CharactersSection ctx={ctx} />}
           {section === 'story' && <StorySection ctx={ctx} />}

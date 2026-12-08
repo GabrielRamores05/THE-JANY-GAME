@@ -4,6 +4,7 @@
  */
 import { MECHANICS, SLOT_KIND, type Chapter, type Issue, type Project } from './schema.ts';
 import { checkPuzzleAnswer } from './chapter.ts';
+import { localDate, unlockedSurprises } from './daily.ts';
 
 export function validateProject(p: Project): Issue[] {
   const issues: Issue[] = [];
@@ -216,9 +217,21 @@ export function orderedWorlds(p: Pick<Project, 'worlds'>) {
  */
 export function toPlayableSnapshot(p: Project, mode: 'play' | 'preview'): Project {
   if (mode === 'preview') return p;
+  const unlocked = new Set(unlockedSurprises(p, localDate()).map((s) => s.id));
   return {
     ...p,
     scenes: p.scenes.map((s) => ({ ...s, lines: s.lines.filter((l) => l.kind === 'fiction' || l.approved) })),
     greetings: p.greetings.filter((g) => g.approved),
+    // DAY-01: the real player only receives approved surprises whose day has come (no peeking ahead)
+    // (locked ones become empty placeholders so every surprise keeps its day)
+    settings: {
+      ...p.settings,
+      daily: {
+        ...p.settings.daily,
+        surprises: p.settings.daily.surprises.map((s) =>
+          unlocked.has(s.id) ? s : { id: s.id, text: '', fromCharacterId: null, signedAs: '', approved: false },
+        ),
+      },
+    },
   };
 }

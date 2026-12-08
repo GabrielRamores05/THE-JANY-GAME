@@ -455,6 +455,16 @@ export const zFinale = z.object({
 export type Finale = z.infer<typeof zFinale>;
 
 // ---------- Project-level game settings ----------
+export const zDailySurprise = z.object({
+  id: zId,
+  text: str(1200).default(''),
+  fromCharacterId: zId.nullable().default(null),
+  signedAs: str(80).default(''),
+  /** Only approved surprises are ever sent to the real player. */
+  approved: z.boolean().default(false),
+});
+export type DailySurprise = z.infer<typeof zDailySurprise>;
+
 export const zGameSettings = z.object({
   heroCharacterId: zId.nullable().default(null),
   /** Character who delivers the prologue message (e.g. a pet). */
@@ -469,6 +479,13 @@ export const zGameSettings = z.object({
     .default({ enabled: true, practiceItem: { id: 'practice', label: 'Practice star', icon: '⭐', assetId: null } }),
   titleBackgroundAssetId: zId.nullable().default(null),
   titleMusicAssetId: zId.nullable().default(null),
+  /** DAY-01 Daily surprises: one message unlocks per day from the start date (empty = the birthday). */
+  daily: z
+    .object({
+      startDate: isoDate.default(null),
+      surprises: z.array(zDailySurprise).max(400).default([]),
+    })
+    .default({ startDate: null, surprises: [] }),
 });
 export type GameSettings = z.infer<typeof zGameSettings>;
 
@@ -549,6 +566,13 @@ export const zProgress = z.object({
   chapters: z.record(zId, zChapterProgress).default({}),
   /** ARC-01: best score per arcade game (unlocked after the finale). */
   arcadeBest: z.partialRecord(z.enum(ARCADE_GAMES), z.number().int().min(0).max(1_000_000)).default({}),
+  /** ARC: finished arcade rounds (each one unlocks an album sticker). */
+  arcadePlays: z.number().int().min(0).default(0),
+  /** DAY-02 today's challenge (server's local date) and how many were completed in total. */
+  daily: z.object({ date: z.string().default(''), best: z.number().int().min(0).default(0), done: z.boolean().default(false) }).default({ date: '', best: 0, done: false }),
+  dailyWins: z.number().int().min(0).default(0),
+  /** DAY-01 last date the player opened the daily surprise (for the "new" badge). */
+  surpriseSeenDate: z.string().default(''),
   updatedAt: z.string().default(''),
 });
 export type Progress = z.infer<typeof zProgress>;
