@@ -101,7 +101,7 @@ export function Workspace({ projectId, section }: { projectId: string; section: 
     return (
       <div className="page">
         <div className="notice err">{loadError}</div>
-        <a className="btn" href="#/">
+        <a className="btn" href="#/editor">
           Back to dashboard
         </a>
       </div>
@@ -130,7 +130,7 @@ export function Workspace({ projectId, section }: { projectId: string; section: 
             {project.title}
           </div>
         </div>
-        <a className="nav-item" href="#/">
+        <a className="nav-item" href="#/editor">
           <span className="ico">🏠</span> Dashboard
         </a>
         <div className="nav-sep">Play</div>

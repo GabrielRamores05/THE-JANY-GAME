@@ -7,7 +7,7 @@ import { Workspace } from './creator/Workspace.tsx';
 import { PlayerApp } from './player/PlayerApp.tsx';
 import { api } from './api/client.ts';
 
-/** Minimal hash router: #/game  ·  #/  ·  #/project/:id/:section  ·  #/play/:id  ·  #/preview/:id */
+/** Minimal hash router: #/ and #/game (the game)  ·  #/editor  ·  #/project/:id/:section  ·  #/play/:id  ·  #/preview/:id */
 function useRoute() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -26,7 +26,7 @@ function StartGame() {
       .startGame()
       .then((r) => {
         if (r.projectId) location.replace(`#/play/${r.projectId}`);
-        else setMsg('No game has been made yet. Open the editor (OPEN_EDITOR) to create one.');
+        else setMsg('No game has been made yet. Double-click OPEN_EDITOR to create one.');
       })
       .catch(() => setMsg('The game service is not running. Close this window and start the game again.'));
   }, []);
@@ -39,11 +39,13 @@ function StartGame() {
 
 function App() {
   const [a, b, c, d] = useRoute();
-  if (a === 'game') return <StartGame />;
+  // PLAY-01: the plain address is the game; the editor lives at #/editor (OPEN_EDITOR).
+  if (!a || a === 'game') return <StartGame />;
+  if (a === 'editor') return <Dashboard />;
   if (a === 'play' && b) return <PlayerApp key={'play' + b} projectId={b} mode="play" />;
   if (a === 'preview' && b) return <PlayerApp key={'prev' + b + (c ?? '') + (d ?? '')} projectId={b} mode="preview" jump={[c, d].filter(Boolean) as string[]} />;
   if (a === 'project' && b) return <Workspace key={b} projectId={b} section={c ?? 'overview'} />;
-  return <Dashboard />;
+  return <StartGame />;
 }
 
 applyBrand();

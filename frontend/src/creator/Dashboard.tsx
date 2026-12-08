@@ -50,7 +50,7 @@ export function Dashboard() {
           <BrandLogo />
           <div className="tag">{BRAND.subtitle}</div>
         </div>
-        <a className="nav-item active" href="#/">
+        <a className="nav-item active" href="#/editor">
           <span className="ico">🏠</span> Dashboard
         </a>
         <button className="nav-item" onClick={() => setCreating(true)}>
@@ -59,7 +59,7 @@ export function Dashboard() {
         <button className="nav-item" onClick={() => importInput.current?.click()}>
           <span className="ico">📦</span> Import Project
         </button>
-        <a className="nav-item" href="#/project/_/backup" onClick={(e) => (e.preventDefault(), (location.hash = list?.[0] ? `#/project/${list[0].id}/backup` : '#/'))}>
+        <a className="nav-item" href="#/project/_/backup" onClick={(e) => (e.preventDefault(), (location.hash = list?.[0] ? `#/project/${list[0].id}/backup` : '#/editor'))}>
           <span className="ico">🛟</span> Backups
         </a>
         <div style={{ flex: 1 }} />

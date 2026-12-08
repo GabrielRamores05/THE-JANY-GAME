@@ -66,7 +66,7 @@ export async function playThrough(page: Page, id: string) {
 }
 
 test('dashboard lists the demo project and the creator opens', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#/editor');
   await expect(page.getByText('Create New Game').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: new RegExp(DEMO) })).toBeVisible();
   const id = await projectId(page, DEMO);
@@ -376,7 +376,7 @@ test('FR-003/009/011/017: creator editors save and persist (DNA, story, world, f
 
 test('DEV-009: export a package from the dashboard and import it back as a separate copy', async ({ page }) => {
   const before = await (await page.request.get('/api/v1/projects')).json();
-  await page.goto('/');
+  await page.goto('/#/editor');
   const card = page.locator('.project-card', { hasText: DEMO }).first();
   const [download] = await Promise.all([page.waitForEvent('download'), card.getByRole('link', { name: 'Export' }).click()]);
   expect(download.suggestedFilename()).toMatch(/\.giftquest\.zip$/);
@@ -521,7 +521,7 @@ test('PLAY-01: the launcher page opens straight into the game, with nothing from
   await expect(page.getByText(/starts from the very beginning/)).toBeVisible();
   const prog = await (await page.request.get(`/api/v1/projects/${id}/progress/player`)).json();
   expect(prog).toMatchObject({ prologueDone: false, muted: false });
-  await page.goto('/#/game');
+  await page.goto('/');
   await expect(page).toHaveURL(new RegExp(`#/play/${id}$`));
   await expect(page.getByRole('button', { name: /Play Adventure/ })).toBeVisible();
   await expect(page.locator('.preview-badge')).toHaveCount(0);

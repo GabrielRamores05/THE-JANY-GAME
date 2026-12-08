@@ -8,7 +8,7 @@ Set-Location $Root
 $Port = 4222
 $Url = "http://127.0.0.1:$Port/"
 # PLAY-01: the game opens straight into the player; OPEN_EDITOR.cmd opens the editor instead.
-$OpenUrl = if ($Editor) { $Url } else { "${Url}#/game" }
+$OpenUrl = if ($Editor) { "${Url}#/editor" } else { "${Url}#/game" }
 $Health = "http://127.0.0.1:$Port/api/v1/health"
 $DataDir = Join-Path $Root 'data'
 $LogDir = Join-Path $DataDir 'logs'

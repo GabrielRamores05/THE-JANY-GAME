@@ -7,7 +7,7 @@ GIFTQUEST turns someone's story into a small, cute, cartoon video game. A **Crea
 ## For the owner: start the game
 1. Double-click **`START_JANY_GAME.cmd`**.
 2. Wait for five green `OK` lines. Chrome then opens **straight into the game**: the title screen, without the editor. This is what the birthday person uses.
-3. To change the game, double-click **`OPEN_EDITOR.cmd`** instead. It opens the editor.
+3. To change the game, double-click **`OPEN_EDITOR.cmd`** instead. It opens the editor at http://127.0.0.1:4222/#/editor. The plain address http://127.0.0.1:4222 always opens the game.
 
 **Before the presentation:** open the editor → **Start here: checklist** → **🎁 Get ready for the presentation** → *Start Jany's game fresh*. Her progress goes back to the beginning; your content is not changed. If there is more than one game, press **⭐ Open this one at start** on the dashboard card of the game START should open.
 

@@ -7,7 +7,7 @@ const page = await b.newPage({ viewport: { width: 1366, height: 768 } });
 const list = await (await page.request.get(base + '/api/v1/projects')).json();
 const id = list[0].id;
 await page.request.delete(`${base}/api/v1/projects/${id}/progress/preview`);
-await page.goto(base + '/');
+await page.goto(base + '/#/editor');
 await page.screenshot({ path: `${out}/01-dashboard.png` });
 await page.goto(`${base}/#/project/${id}/worlds`);
 await page.waitForTimeout(500);
