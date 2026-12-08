@@ -103,4 +103,6 @@ Legend: [ ] pending · [~] in progress · [x] done (evidence in `docs/QA_RECORD.
 
 - [x] ARC-03…07 Food Rush, Garden Merge, Bug Squash, Tidy Up, Shop Stack (QA_RECORD 2026-12-08)
 - [x] DAY-01…04 Daily Surprise, Daily Challenge, Trophies, Collection album (QA_RECORD 2026-12-08)
+- [x] PLAY-01 START opens the game only; OPEN_EDITOR for editing; fresh start before the presentation (QA_RECORD 2026-12-08)
+- [ ] Owner: real finale greetings (9 samples are hidden; finale shows none until real ones are approved)
 - [ ] Owner: write the daily surprise messages (Creator → Daily surprises) and tick Ready

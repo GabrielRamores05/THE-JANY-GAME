@@ -113,3 +113,5 @@ The third-person renderer reads optional jaw width, eye tilt and smile from char
 | ARC-01 | 2026-12-08: replay value comes from an Arcade unlocked after the finale (Dog Dash first). Short rounds, instant retry, personal best; no streaks, timers that punish absence, fake rewards or ads. The college mystery redesign is paused until after Dec 9 | Owner wants a game Jany keeps playing; Dec 9 presentation must stay safe |
 
 | DAY-01…04 | 2026-12-08: everyday features are gentle: a daily message, one featured game, trophies and a sticker album. Missing a day costs nothing (no streak resets); unready or future messages never leave the server for the real player | Owner chose all four; healthy hooks only (ARC-01) |
+
+| PLAY-01 | 2026-12-08: owner wants "just the game she will play" for the presentation. START opens play mode directly (`#/game`); the editor moves to OPEN_EDITOR. The start game is stored in `data/start-game.json` (falls back to the most-edited game). Defaults chosen by owner's "go": keep the cartoon look, editor on its own shortcut, finale shows no greetings until real ones are approved | Owner request; no fabricated greetings (CNT-06) |

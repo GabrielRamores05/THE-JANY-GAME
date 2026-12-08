@@ -307,3 +307,19 @@ describe('TST-01 preview test progress', () => {
     expect((await req('POST', `/api/v1/projects/${demo.id}/progress/player/complete`, { worldId: last })).statusCode).toBe(409);
   });
 });
+
+describe('PLAY-01 the game that opens at start', () => {
+  it('opens the chosen game, falls back to the most-edited one, and rejects unknown games', async () => {
+    const a = await importDemo();
+    const b = await importDemo();
+    expect((await req('GET', '/api/v1/start-game')).json().projectId).toBeTruthy();
+    expect((await req('PUT', '/api/v1/start-game', { projectId: b.id })).json()).toEqual({ projectId: b.id, chosen: true });
+    expect((await req('GET', '/api/v1/start-game')).json()).toEqual({ projectId: b.id, chosen: true });
+    expect((await req('PUT', '/api/v1/start-game', { projectId: 'nope' })).statusCode).toBe(404);
+    await req('DELETE', `/api/v1/projects/${b.id}`);
+    const after = (await req('GET', '/api/v1/start-game')).json();
+    expect(after.chosen).toBe(false);
+    expect(after.projectId).not.toBe(b.id);
+    void a;
+  });
+});

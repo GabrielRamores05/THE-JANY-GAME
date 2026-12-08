@@ -44,6 +44,8 @@ export type ChapterAction =
 export const api = {
   health: () => call<{ ok: boolean; version: string; projects: number }>('GET', '/health'),
   list: () => call<ProjectSummary[]>('GET', '/projects'),
+  startGame: () => call<{ projectId: string | null; chosen: boolean }>('GET', '/start-game'),
+  setStartGame: (projectId: string) => call<{ projectId: string; chosen: boolean }>('PUT', '/start-game', { projectId }),
   create: (input: { title: string; celebrantName: string; occasion?: string; birthday?: string | null; deliveryDate?: string | null }) =>
     call<Project>('POST', '/projects', input),
   get: (id: string) => call<Project>('GET', `/projects/${id}`),

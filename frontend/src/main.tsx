@@ -5,8 +5,9 @@ import { applyBrand } from './components/BrandLogo.tsx';
 import { Dashboard } from './creator/Dashboard.tsx';
 import { Workspace } from './creator/Workspace.tsx';
 import { PlayerApp } from './player/PlayerApp.tsx';
+import { api } from './api/client.ts';
 
-/** Minimal hash router: #/  ·  #/project/:id/:section  ·  #/play/:id  ·  #/preview/:id */
+/** Minimal hash router: #/game  ·  #/  ·  #/project/:id/:section  ·  #/play/:id  ·  #/preview/:id */
 function useRoute() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -17,8 +18,28 @@ function useRoute() {
   return hash.replace(/^#\/?/, '').split('/').filter(Boolean);
 }
 
+/** PLAY-01: the launcher opens #/game — straight into the chosen game, never the editor. */
+function StartGame() {
+  const [msg, setMsg] = useState('Loading the game…');
+  useEffect(() => {
+    api
+      .startGame()
+      .then((r) => {
+        if (r.projectId) location.replace(`#/play/${r.projectId}`);
+        else setMsg('No game has been made yet. Open the editor (OPEN_EDITOR) to create one.');
+      })
+      .catch(() => setMsg('The game service is not running. Close this window and start the game again.'));
+  }, []);
+  return (
+    <div style={{ display: 'grid', placeItems: 'center', minHeight: '100vh', font: '600 22px system-ui', color: '#2b2d42', background: '#bfe3ff' }}>
+      {msg}
+    </div>
+  );
+}
+
 function App() {
   const [a, b, c, d] = useRoute();
+  if (a === 'game') return <StartGame />;
   if (a === 'play' && b) return <PlayerApp key={'play' + b} projectId={b} mode="play" />;
   if (a === 'preview' && b) return <PlayerApp key={'prev' + b + (c ?? '') + (d ?? '')} projectId={b} mode="preview" jump={[c, d].filter(Boolean) as string[]} />;
   if (a === 'project' && b) return <Workspace key={b} projectId={b} section={c ?? 'overview'} />;

@@ -98,6 +98,8 @@
   align-items: center;
   padding: 0 6cqw;
 }
+.title-more { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.6cqw; width: 26cqw; margin: 0.6cqw 0 0 0.4cqw; }
+.title-more .p-btn { font-size: calc(1.3cqw * var(--ts, 1)); margin: 0.35cqw 0; min-width: 0; width: 100%; padding-left: 0.6cqw; padding-right: 0.6cqw; }
 .title-screen .portrait {
   width: 34cqw;
   height: 34cqw;
@@ -866,12 +868,13 @@ img.hero-figure {
 .arcade-hub { background: linear-gradient(180deg, #6b4fd8 0%, #b48cff 60%, #ffd3a8 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
 .arcade-title { font-size: 4cqw; margin: 0; text-shadow: 0 0.4cqw 0 #29213f; }
 .arcade-sub { font-size: 1.6cqw; margin: 0.2cqw 0 1.4cqw; }
-.arcade-cards { display: grid; grid-template-columns: repeat(4, 20cqw); gap: 1.4cqw; justify-content: center; }
-.arcade-card { display: flex; flex-direction: column; align-items: center; gap: 0.4cqw; padding: 1cqw 1.2cqw; border-radius: 2cqw; background: #fff; color: #29213f; border: 0.35cqw solid #29213f; box-shadow: 0 0.6cqw 0 #29213f; cursor: pointer; font: inherit; }
+.arcade-cards { display: grid; grid-template-columns: repeat(4, 20cqw); gap: 1.1cqw; justify-content: center; }
+.arcade-card { display: flex; flex-direction: column; align-items: center; gap: 0.25cqw; padding: 0.7cqw 1.1cqw; border-radius: 2cqw; background: #fff; color: #29213f; border: 0.35cqw solid #29213f; box-shadow: 0 0.6cqw 0 #29213f; cursor: pointer; font: inherit; }
 .arcade-card:hover, .arcade-card:focus-visible { transform: translateY(-0.4cqw); }
 .arcade-card b { font-size: 1.9cqw; }
-.ac-icon { font-size: 3.6cqw; line-height: 1; }
-.ac-how { font-size: 1.15cqw; text-align: center; min-height: 3cqw; }
+.ac-icon { font-size: 3cqw; line-height: 1; }
+.ac-how { font-size: 1.15cqw; text-align: center; min-height: 3cqw; margin: 0; }
+.arcade-hub .arcade-sub:last-of-type { margin: 1.6cqw 0 0; text-shadow: 0 0.15cqw 0 #29213f; }
 .ac-best { font-size: 1.3cqw; font-weight: 800; }
 .yarngrid { background: #ffe1ec; }
 .howto { max-width: 60cqw; text-align: left; }

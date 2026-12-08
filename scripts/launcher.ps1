@@ -1,12 +1,14 @@
 # GIFTQUEST one-click launcher (DEV-012 amended, DEV-015). Local only: binds to 127.0.0.1:4222.
-# Usage: START_JANY_GAME.cmd   |   powershell -ExecutionPolicy Bypass -File scripts\launcher.ps1 [-NoBrowser] [-Stop] [-Backup] [-TransferExport] [-TransferImport [-File <path>]]
+# Usage: START_JANY_GAME.cmd   |   powershell -ExecutionPolicy Bypass -File scripts\launcher.ps1 [-NoBrowser] [-Editor] [-Stop] [-Backup] [-TransferExport] [-TransferImport [-File <path>]]
 # Portable: every path is relative to this folder. Nothing here is specific to one PC.
-param([switch]$NoBrowser, [switch]$Stop, [switch]$Backup, [switch]$TransferExport, [switch]$TransferImport, [string]$File, [string]$Title = '', [switch]$UsbKit, [string]$Target = '')
+param([switch]$NoBrowser, [switch]$Editor, [switch]$Stop, [switch]$Backup, [switch]$TransferExport, [switch]$TransferImport, [string]$File, [string]$Title = '', [switch]$UsbKit, [string]$Target = '')
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 $Port = 4222
 $Url = "http://127.0.0.1:$Port/"
+# PLAY-01: the game opens straight into the player; OPEN_EDITOR.cmd opens the editor instead.
+$OpenUrl = if ($Editor) { $Url } else { "${Url}#/game" }
 $Health = "http://127.0.0.1:$Port/api/v1/health"
 $DataDir = Join-Path $Root 'data'
 $LogDir = Join-Path $DataDir 'logs'
@@ -64,7 +66,7 @@ function Install-Deps {
 function Open-Browser {
   if ($NoBrowser) { return }
   $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LocalAppData\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
-  if ($chrome) { Start-Process $chrome $Url } else { Start-Process $Url }
+  if ($chrome) { Start-Process $chrome $OpenUrl } else { Start-Process $OpenUrl }
 }
 
 Say ''

@@ -1,4 +1,6 @@
-import { DNA_CATEGORIES } from '../../../../shared/schema.ts';
+import { useEffect, useState } from 'react';
+import { DNA_CATEGORIES, type Progress } from '../../../../shared/schema.ts';
+import { api } from '../../api/client.ts';
 import type { WorkspaceCtx } from '../Workspace.tsx';
 
 /** Overview, completion indicators and release checklist (FR-001, FR-023, FR-026, FR-036). */
@@ -60,6 +62,7 @@ export function Overview({ ctx }: { ctx: WorkspaceCtx }) {
           </div>
         </div>
       </div>
+      <PresentationCard projectId={p.id} worlds={p.worlds.length} name={p.profile.celebrantName || 'the birthday person'} />
 
       <div className="card">
         <h3>Completion</h3>
@@ -95,5 +98,54 @@ export function Overview({ ctx }: { ctx: WorkspaceCtx }) {
         </p>
       </div>
     </>
+  );
+}
+
+/** PLAY-01: the real save, and a fresh start before the presentation (keeps sound, text size and dash settings). */
+function PresentationCard({ projectId, worlds, name }: { projectId: string; worlds: number; name: string }) {
+  const [prog, setProg] = useState<Progress | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    api.progress(projectId, 'player').then(setProg, () => setProg(null));
+  }, [projectId]);
+  const fresh = async () => {
+    const keep = prog ? { muted: prog.muted, textSize: prog.textSize, dashEnabled: prog.dashEnabled, reducedMotion: prog.reducedMotion } : {};
+    await api.resetProgress(projectId, 'player');
+    setProg(await api.patchProgress(projectId, 'player', keep));
+    setAsking(false);
+    setMsg(`Done. ${name}'s game starts from the very beginning. Your story, characters and greetings were not changed.`);
+  };
+  const started = prog && (prog.prologueDone || prog.completedWorldIds.length > 0 || prog.finaleSeen || prog.arcadePlays > 0);
+  return (
+    <div className="card">
+      <h3 style={{ marginTop: 0 }}>🎁 Get ready for the presentation</h3>
+      <p>
+        {prog === null
+          ? 'Loading…'
+          : !started
+            ? `${name}'s game is fresh: it starts from the beginning.`
+            : `${name}'s game has been played: ${prog.completedWorldIds.length} of ${worlds} worlds done${prog.finaleSeen ? ', finale seen' : ''}. Start it fresh so the presentation begins at the start.`}
+      </p>
+      <p className="small muted">
+        Start the game with <b>START_JANY_GAME</b>: it opens straight into the game, without this editor. To come back here, use <b>OPEN_EDITOR</b>.
+      </p>
+      {asking ? (
+        <div className="row">
+          <button className="btn gold" onClick={fresh}>
+            Yes, start {name}'s game fresh
+          </button>
+          <button className="btn ghost" onClick={() => setAsking(false)}>
+            Cancel
+          </button>
+          <span className="small muted">Worlds, keys, arcade scores and trophies in the real save go back to zero.</span>
+        </div>
+      ) : (
+        <button className="btn" disabled={!started} onClick={() => setAsking(true)}>
+          ↺ Start {name}'s game fresh
+        </button>
+      )}
+      {msg && <div className="notice ok" style={{ marginTop: 8 }}>{msg}</div>}
+    </div>
   );
 }

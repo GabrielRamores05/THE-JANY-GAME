@@ -13,15 +13,17 @@ export function Dashboard() {
   const [creating, setCreating] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<ProjectSummary | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [startId, setStartId] = useState<string | null>(null);
   const importInput = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   const load = () =>
     api
       .list()
-      .then((l) => {
+      .then(async (l) => {
         setList(l);
         setError(null);
+        setStartId((await api.startGame()).projectId);
       })
       .catch((e) => setError(e.message));
   useEffect(() => {
@@ -117,6 +119,11 @@ export function Dashboard() {
                 </div>
                 <div className="row">
                   {p.issues.errors > 0 ? <span className="pill err">{p.issues.errors} to fix</span> : <span className="pill ok" title="The game can be played from start to finish">✓ Ready to play</span>}
+                  {p.id === startId && (
+                    <span className="pill ok" title="START_JANY_GAME opens this game directly, without the editor">
+                      ⭐ Opens at start
+                    </span>
+                  )}
                   {p.issues.warnings > 0 && <span className="pill warn" title="Optional things worth checking. Open ✏️ Edit → Start here to see them.">{p.issues.warnings} suggestion{p.issues.warnings > 1 ? 's' : ''}</span>}
                 </div>
               </div>
@@ -130,6 +137,11 @@ export function Dashboard() {
                 <a className="btn small ghost" href={`#/preview/${p.id}`} title="Try the game with a separate practice save and test tools; the real save is not touched">
                   🧪 Test play
                 </a>
+                {p.id !== startId && (
+                  <button className="btn small ghost" onClick={() => run('Saving', () => api.setStartGame(p.id))} title="START_JANY_GAME will open this game directly, without the editor">
+                    ⭐ Open this one at start
+                  </button>
+                )}
                 <div className="row">
                   <button className="btn small ghost" onClick={() => run('Duplicating', () => api.duplicate(p.id))} title="Make a separate copy">
                     Duplicate

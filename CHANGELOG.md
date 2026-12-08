@@ -112,3 +112,8 @@ Rounded the third-person body contours, reshaped long hair and rebalanced the ha
 - 🎁 Today's surprise on the map after the finale: one new message a day, written under Creator → Daily surprises.
 - Daily challenge in the Arcade: one featured game a day with a target score.
 - Trophies and a sticker album of the cast, earned by playing.
+
+## 2026-12-08 — Presentation-ready start (PLAY-01)
+- `START_JANY_GAME` opens straight into the game; the new `OPEN_EDITOR` opens the editor.
+- Editor → Start here → "Get ready for the presentation": start Jany's game fresh with one click.
+- Title screen buttons fit on screen; Arcade footer no longer hidden; World 2 intro counts 13 dogs.

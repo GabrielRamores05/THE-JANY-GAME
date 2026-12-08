@@ -509,3 +509,21 @@ test('DAY-01…04: daily challenge, trophies, album and a daily surprise written
   await expect(page.getByRole('dialog', { name: 'Album' })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('PLAY-01: the launcher page opens straight into the game, with nothing from testing; editor can start it fresh', async ({ page }) => {
+  const id = await projectId(page, DEMO);
+  await page.request.put('/api/v1/start-game', { data: { projectId: id } });
+  await page.request.patch(`/api/v1/projects/${id}/progress/player`, { data: { prologueDone: true, muted: false } });
+  await page.goto(`/#/project/${id}/overview`);
+  await expect(page.getByText(/game has been played/)).toBeVisible();
+  await page.getByRole('button', { name: /Start .* game fresh/ }).click();
+  await page.getByRole('button', { name: /Yes, start .* game fresh/ }).click();
+  await expect(page.getByText(/starts from the very beginning/)).toBeVisible();
+  const prog = await (await page.request.get(`/api/v1/projects/${id}/progress/player`)).json();
+  expect(prog).toMatchObject({ prologueDone: false, muted: false });
+  await page.goto('/#/game');
+  await expect(page).toHaveURL(new RegExp(`#/play/${id}$`));
+  await expect(page.getByRole('button', { name: /Play Adventure/ })).toBeVisible();
+  await expect(page.locator('.preview-badge')).toHaveCount(0);
+  await expect(page.getByText(/Test tools|TEST PLAY|PREVIEW/)).toHaveCount(0);
+});

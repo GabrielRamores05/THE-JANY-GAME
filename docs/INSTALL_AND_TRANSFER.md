@@ -24,7 +24,7 @@ Once installed, the laptop is completely independent. During play it needs no in
    | Google Chrome not installed | google.com/chrome, or `winget install Google.Chrome` |
    | Git (setup only) – warning | git-scm.com (only needed for `git clone`/updates; the ZIP download works without it) |
    | Port 4222 used by another program | Close that program, or restart the laptop |
-3. **Double-click `START_JANY_GAME.cmd`.** The first run installs components (about 30–60 s, needs internet) and builds the game screens. Wait for five green `OK` lines; Chrome then opens. The dashboard is empty until step B.
+3. **Double-click `START_JANY_GAME.cmd`.** The first run installs components (about 30–60 s, needs internet) and builds the game screens. Wait for five green `OK` lines; Chrome then opens. Until step B there is no game yet, so it says so; `OPEN_EDITOR.cmd` opens the (empty) editor.
    - If Windows shows "Windows protected your PC", click *More info → Run anyway*. It is your own local script.
 
 ## B. Moving the personal content (desktop → laptop)
@@ -39,7 +39,7 @@ Once installed, the laptop is completely independent. During play it needs no in
    - Every file is checked before anything changes. A wrong passphrase or a damaged file changes nothing.
    - The laptop's previous state is saved first as a `before-restore` backup.
    - The import **replaces** the laptop's games; it does not merge.
-3. Double-click **`START_JANY_GAME.cmd`**.
+3. Double-click **`START_JANY_GAME.cmd`**. It opens straight into the game. To check or change content, use **`OPEN_EDITOR.cmd`**; there, *Start here: checklist* → **Start Jany's game fresh** before the presentation.
 4. After the event, delete the transfer file from the stick.
 
 > **Edit on one computer at a time.** If you edit on the laptop, send those changes back (export on the laptop, import on the desktop) before editing on the desktop again. Otherwise the next import overwrites them.

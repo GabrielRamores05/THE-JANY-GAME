@@ -61,6 +61,28 @@ export async function buildApp(opts: AppOptions = {}): Promise<{ app: FastifyIns
     return { ok: true, app: 'giftquest', version: APP_VERSION, schemaVersion: SCHEMA_VERSION, dbMigration: mig.v, projects: n, time: new Date().toISOString() };
   });
 
+  // ---------------- the game that opens at start (PLAY-01) ----------------
+  // START_JANY_GAME opens #/game: the chosen game, or else the most-edited one. Kept in data/, never in git.
+  const startFile = path.join(ctx.paths.dataDir, 'start-game.json');
+  app.get('/api/v1/start-game', async () => {
+    const rows = ctx.db.prepare('SELECT id, revision FROM projects ORDER BY revision DESC').all() as { id: string; revision: number }[];
+    const ids = rows.map((r) => r.id);
+    let chosen: string | null = null;
+    try {
+      chosen = JSON.parse(fs.readFileSync(startFile, 'utf8')).projectId ?? null;
+    } catch {
+      chosen = null;
+    }
+    if (chosen && ids.includes(chosen)) return { projectId: chosen, chosen: true };
+    return { projectId: ids[0] ?? null, chosen: false };
+  });
+  app.put('/api/v1/start-game', async (req) => {
+    const { projectId } = z.object({ projectId: z.string().min(1).max(80) }).strict().parse(req.body);
+    if (!ctx.db.prepare('SELECT 1 FROM projects WHERE id = ?').get(projectId)) throw new HttpError(404, 'NOT_FOUND', 'That game no longer exists.');
+    fs.writeFileSync(startFile, JSON.stringify({ projectId }));
+    return { projectId, chosen: true };
+  });
+
   // ---------------- projects ----------------
   app.get('/api/v1/projects', async () => P().list());
   app.post('/api/v1/projects', async (req, reply) => reply.code(201).send(P().create(req.body)));

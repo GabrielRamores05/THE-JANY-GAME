@@ -30,3 +30,5 @@ The World 1 preview now uses optional per-character facial proportions from the 
 **2026-12-08:** Checkpoint committed and pushed (`f0a3b95`, 32/32 + 17/17). New **Dog Dash** bonus game (ARC-01): unlocked on the map after the finale, best score saved; 33/33 unit+API, 18/18 Chrome. The college mystery redesign (Kilo plan, chapter backend dormant) is paused until after Dec 9. **Next:** laptop install + rehearsal, owner plays Dog Dash.
 
 **2026-12-08 (later):** Arcade has 7 games (ARC-01…07) plus everyday features (DAY-01…04: daily surprise, daily challenge, trophies, sticker album); `e40e4ca`, 46/46 unit+API, 20/20 Chrome. **Next:** owner writes the daily surprise messages, laptop install + rehearsal for Dec 9, human playtest.
+
+**2026-12-08 (evening):** PLAY-01: START opens the game only, OPEN_EDITOR opens the editor, one-click fresh start; full play-mode walkthrough of the live game clean. 47/47, 21/21. **Next (owner):** real greetings, laptop install via `git pull` + transfer file, Start Jany's game fresh, rehearsal.
