@@ -5,6 +5,7 @@ coverage/
 playwright-report/
 test-results/
 *.tsbuildinfo
+.vercel/
 
 # Live application data — SQLite DB, media, exports, backups (PRIVATE)
 data/
@@ -34,3 +35,6 @@ Thumbs.db
 
 # other agent working files (may hold personal notes)
 .kilo/
+
+.vercel
+.env*

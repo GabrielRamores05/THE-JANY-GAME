@@ -1,7 +1,7 @@
-# GIFTQUEST one-click launcher (DEV-012 amended, DEV-015). Local only: binds to 127.0.0.1:4222.
-# Usage: START_JANY_GAME.cmd   |   powershell -ExecutionPolicy Bypass -File scripts\launcher.ps1 [-NoBrowser] [-Editor] [-Stop] [-Backup] [-TransferExport] [-TransferImport [-File <path>]]
+# GIFTQUEST one-click launcher (DEV-012 amended, DEV-015). Local only by default: binds to 127.0.0.1:4222.
+# Usage: START_JANY_GAME.cmd   |   powershell -ExecutionPolicy Bypass -File scripts\launcher.ps1 [-NoBrowser] [-Editor] [-Lan] [-Stop] [-Backup] [-TransferExport] [-TransferImport [-File <path>]]
 # Portable: every path is relative to this folder. Nothing here is specific to one PC.
-param([switch]$NoBrowser, [switch]$Editor, [switch]$Stop, [switch]$Backup, [switch]$TransferExport, [switch]$TransferImport, [string]$File, [string]$Title = '', [switch]$UsbKit, [string]$Target = '')
+param([switch]$NoBrowser, [switch]$Editor, [switch]$Lan, [switch]$Stop, [switch]$Backup, [switch]$TransferExport, [switch]$TransferImport, [string]$File, [string]$Title = '', [switch]$UsbKit, [string]$Target = '')
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
@@ -222,7 +222,8 @@ if ($hasToday -and -not (Get-ChildItem (Join-Path $DataDir 'backups') -Directory
 # 6. Start the server (hidden) and wait until it answers
 $log = Join-Path $LogDir 'server.log'
 $err = Join-Path $LogDir 'server-error.log'
-$proc = Start-Process -FilePath $node.Source -ArgumentList 'backend/src/main.ts' -WorkingDirectory $Root -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError $err -PassThru
+$serverArgs = if ($Lan) { @('backend/src/main.ts', '--lan') } else { @('backend/src/main.ts') }
+$proc = Start-Process -FilePath $node.Source -ArgumentList $serverArgs -WorkingDirectory $Root -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError $err -PassThru
 Set-Content -Path $PidFile -Value $proc.Id
 $ok = $false
 for ($i = 0; $i -lt 40; $i++) {
@@ -236,6 +237,13 @@ if (-not $ok) {
 }
 Say "  [5/5] Game service ............. running at $Url" 'Green'
 Open-Browser
+if ($Lan) {
+  $ips = [System.Net.Dns]::GetHostAddresses([System.Net.Dns]::GetHostName()) | Where-Object { $_.AddressFamily -eq 'InterNetwork' -and -not $_.IsIPv6Loopback } | ForEach-Object { $_.IPAddressToString }
+  Say ''
+  Say '  LAN mode: other devices on this network can play too. Open one of these in their browser:' 'Yellow'
+  foreach ($ip in $ips) { Say "    http://${ip}:$Port" 'Yellow' }
+  Say '  (If it does not open, allow Node.js through the Windows firewall for private networks.)' 'Gray'
+}
 Say ''
 if ($NoBrowser) { Say "  Open $Url in Chrome. You can close this window." 'Cyan' } else { Say '  The game is open in Chrome. You can close this window.' 'Cyan' }
 Say '  To stop the game service later: double-click STOP_JANY_GAME.' 'Cyan'

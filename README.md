@@ -14,6 +14,7 @@ GIFTQUEST turns someone's story into a small, cute, cartoon video game. A **Crea
 | Need | Do |
 |---|---|
 | Stop the game service | double-click `STOP_JANY_GAME.cmd` |
+| Play from a phone, tablet or TV on the same Wi-Fi | double-click `START_JANY_GAME_LAN.cmd` (stop the game first if it is running); the window lists the address to open. Only on a network you trust. |
 | Make a backup now | double-click `BACKUP_JANY_GAME.cmd` (also automatic once a day on start) |
 | Restore a backup | Creator → **Export & Backup** → *Restore…* (a safety backup is taken first) |
 | **Test the game (jump to worlds, finale, reset)** | Creator → **🧪 Preview** → click **PREVIEW · 🧪 Test tools** (see `docs/OWNER_TESTING_GUIDE.md`) |

@@ -14,7 +14,23 @@ import { HttpError, toHttpError } from './errors.ts';
 import { COLLECTIONS, ProjectService, type CollectionName } from './services/projectService.ts';
 import { SCHEMA_VERSION } from '../../shared/schema.ts';
 
-export type AppOptions = { dataDir?: string; serveFrontend?: boolean; allowedPorts?: number[]; logger?: boolean };
+export type AppOptions = { dataDir?: string; serveFrontend?: boolean; allowedPorts?: number[]; logger?: boolean; lan?: boolean };
+
+/**
+ * Loopback is always allowed. With `lan` (opt-in), also private IPv4 addresses, `.local`
+ * mDNS names and plain machine names, so phones and TVs on the same network can play.
+ * Public domains stay blocked (DNS rebinding).
+ */
+function hostAllowed(hostHeader: string, lan: boolean): boolean {
+  const host = hostHeader.toLowerCase();
+  if (/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(host)) return true;
+  if (!lan) return false;
+  return (
+    /^((10|127)\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(:\d+)?$/.test(host) ||
+    /^[a-z0-9-]+(\.[a-z0-9-]+)*\.local(:\d+)?$/.test(host) ||
+    /^[a-z0-9-]+(:\d+)?$/.test(host)
+  );
+}
 
 export async function buildApp(opts: AppOptions = {}): Promise<{ app: FastifyInstance; ctx: AppContext }> {
   const ctx = new AppContext(opts.dataDir);
@@ -24,13 +40,19 @@ export async function buildApp(opts: AppOptions = {}): Promise<{ app: FastifyIns
 
   // --- Local-only protections: reject foreign Host headers (DNS rebinding) and cross-site writes. ---
   app.addHook('onRequest', async (req, reply) => {
-    const host = (req.headers.host ?? '').toLowerCase();
-    const okHost = /^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host);
-    if (!okHost) return reply.code(403).send({ code: 'FORBIDDEN_HOST', message: 'Local access only.' });
+    if (!hostAllowed(req.headers.host ?? '', !!opts.lan)) return reply.code(403).send({ code: 'FORBIDDEN_HOST', message: 'Local access only.' });
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       const origin = req.headers.origin;
-      if (origin && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin))
-        return reply.code(403).send({ code: 'FORBIDDEN_ORIGIN', message: 'Cross-site request blocked.' });
+      if (origin) {
+        let ok = false;
+        try {
+          const u = new URL(origin);
+          ok = u.protocol === 'http:' && hostAllowed(u.host, !!opts.lan);
+        } catch {
+          ok = false;
+        }
+        if (!ok) return reply.code(403).send({ code: 'FORBIDDEN_ORIGIN', message: 'Cross-site request blocked.' });
+      }
     }
   });
 
