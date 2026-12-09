@@ -1,22 +1,15 @@
-/** Typed client for the local GIFTQUEST API (same origin). */
+/** Typed client for the local GIFTQUEST API (same origin), or the static demo when hosted elsewhere. */
 import type { ArcadeGame, Asset, Issue, Progress, Project, ProjectSummary } from '../../../shared/schema.ts';
 import { BRAND } from '../../../shared/brand.ts';
+import { ApiError } from './errors.ts';
+import { DEMO_MODE, demoCall } from './demo.ts';
 
-export class ApiError extends Error {
-  readonly status: number;
-  readonly code: string;
-  readonly details: unknown;
-  constructor(status: number, code: string, message: string, details?: unknown) {
-    super(message);
-    this.status = status;
-    this.code = code;
-    this.details = details;
-  }
-}
+export { ApiError } from './errors.ts';
 
 const BASE = '/api/v1';
 
 async function call<T>(method: string, url: string, body?: unknown, rev?: number | null): Promise<T> {
+  if (DEMO_MODE) return demoCall<T>(method, url, body);
   const headers: Record<string, string> = {};
   if (body !== undefined && !(body instanceof FormData)) headers['content-type'] = 'application/json';
   if (rev != null) headers['x-expected-revision'] = String(rev);
@@ -85,4 +78,5 @@ export const api = {
   restoreBackup: (name: string) => call<{ restored: { name: string }; safetyBackup: { name: string } }>('POST', `/backups/${name}/restore`),
 };
 
-export const assetUrl = (projectId: string) => (aid: string | null | undefined) => (aid ? `${BASE}/projects/${projectId}/assets/${aid}/file` : null);
+export const assetUrl = (projectId: string) => (aid: string | null | undefined) =>
+  aid && !DEMO_MODE ? `${BASE}/projects/${projectId}/assets/${aid}/file` : null;

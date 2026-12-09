@@ -1,0 +1,11 @@
+# Everything Vercel does not need. private/ IS uploaded on purpose for a CLI deploy:
+# the demo build reads the game content from it at build time (it is never committed).
+node_modules
+dist
+data
+coverage
+playwright-report
+test-results
+.kilo
+transfer
+*.log

@@ -6,6 +6,7 @@ import { Dashboard } from './creator/Dashboard.tsx';
 import { Workspace } from './creator/Workspace.tsx';
 import { PlayerApp } from './player/PlayerApp.tsx';
 import { api } from './api/client.ts';
+import { DEMO_MODE } from './api/demo.ts';
 
 /** Minimal hash router: #/ and #/game (the game)  ·  #/editor  ·  #/project/:id/:section  ·  #/play/:id  ·  #/preview/:id */
 function useRoute() {
@@ -26,9 +27,9 @@ function StartGame() {
       .startGame()
       .then((r) => {
         if (r.projectId) location.replace(`#/play/${r.projectId}`);
-        else setMsg('No game has been made yet. Double-click OPEN_EDITOR to create one.');
+        else setMsg(DEMO_MODE ? 'This deployment does not include the demo game.' : 'No game has been made yet. Double-click OPEN_EDITOR to create one.');
       })
-      .catch(() => setMsg('The game service is not running. Close this window and start the game again.'));
+      .catch(() => setMsg(DEMO_MODE ? 'The demo game could not be loaded.' : 'The game service is not running. Close this window and start the game again.'));
   }, []);
   return (
     <div style={{ display: 'grid', placeItems: 'center', minHeight: '100vh', font: '600 22px system-ui', color: '#2b2d42', background: '#bfe3ff' }}>
